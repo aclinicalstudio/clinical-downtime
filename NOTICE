@@ -1,0 +1,38 @@
+Clinical Downtime
+Copyright (C) 2026 AClinical Studio / A Clinical Workspace
+https://aclinicaltool.com | https://aclinicalstudio.com
+
+LICENSE (GNU AGPLv3)
+--------------------
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, version 3 of the License (AGPL-3.0-only). See the full
+verbatim license text in LICENSE.
+
+Key conditions (Why GNU AGPLv3 instead of MIT):
+- Fully open source: every clinician, hospital, and IT team is encouraged to
+  inspect, fork, and adapt this tool for their own use.
+- Chosen solely to prevent proprietary lock-up or closed-source monetization:
+  any modified version distributed or made accessible to users over a network
+  (GNU AGPLv3 Section 13) must remain open source under GNU AGPLv3 with full
+  corresponding source code available and original copyright notices preserved,
+  so this tool remains free and available to all.
+- Provided WITHOUT ANY WARRANTY, including without limitation clinical fitness
+  or HIPAA turnkey compliance. See docs/SECURITY-LIMITATIONS.md.
+
+TRADEMARK & BRAND POLICY
+------------------------
+GNU AGPLv3 grants rights to the source code, NOT to our names, domains, or
+logos. "A Clinical Workspace", "AClinical Studio", "aclinicaltool.com",
+"aclinicalstudio.com", and associated crests/logos are reserved marks.
+
+- You MAY state accurately that your project is "based on Clinical Downtime by
+  A Clinical Workspace / AClinical Studio" and link to the original repository.
+- You MUST remove our brand marks and use your own project or hospital name on
+  modified forks and institutional clinical deployments so no modified clinical
+  formulary or workflow is mistaken for an official release.
+
+THIRD-PARTY COMPONENTS
+----------------------
+Vendored offline libraries (jsQR, Apache-2.0; qrcode-generator, MIT) are
+documented with full verbatim licenses in THIRD-PARTY-NOTICES.md.

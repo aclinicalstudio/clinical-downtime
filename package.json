@@ -1,0 +1,21 @@
+{
+  "name": "clinical-downtime",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "author": "AClinical Studio / A Clinical Workspace (https://aclinicaltool.com)",
+  "homepage": "https://aclinicaltool.com/?from=clinical-downtime-repo",
+  "engines": {
+    "node": ">=20.15.0"
+  },
+  "description": "Offline-capable clinical paper-order, QR handoff, and downtime workflow assistant by A Clinical Workspace & AClinical Studio.",
+  "scripts": {
+    "check": "node core/check.mjs",
+    "build:generic": "node core/build.mjs --pack packs/generic --paper letter --out dist/generic",
+    "build:generic:a4": "node core/build.mjs --pack packs/generic --paper a4 --out dist/generic-a4",
+    "build:demo": "node core/build.mjs --pack packs/demo --paper letter --out dist/demo",
+    "build:all": "npm run check && npm run build:generic && npm run build:generic:a4 && npm run build:demo",
+    "verify": "node tests/verify-public.mjs"
+  }
+}

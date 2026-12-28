@@ -1,0 +1,30 @@
+/* Generic Open-Source Theme — cohesive warm-slate / deep-teal clinical aesthetic */
+:root {
+  --ink: #112422;
+  --mute: #45605b;
+  --line: #c4d5d0;
+  --line-soft: #e0ebe8;
+  --bg: #e9f0ee;
+  --top: #f4faf8;
+  --bar: #134e4a;
+  --bar-hi: #1c6560;
+  --side: #115e59;
+  --act: #0f766e;
+  --act-hover: #0d625b;
+  --sel: #ddf2ee;
+}
+::selection { background: #bce8e0; color: var(--ink); }
+header { background: #134e4a; color: #f0fdfa; border-bottom: 2px solid #14b8a6; }
+header b { color: #f0fdfa; }
+header .sub { color: #a7f3d0; }
+#tabs button, header nav button { color: #ccfbf1; }
+#tabs button:hover, header nav button:hover { background: rgba(255,255,255,.16); color: #fff; }
+#tabs button[aria-current="true"],
+#tabs button[aria-current="page"],
+header nav button[aria-current="true"],
+header nav button[aria-current="page"] { background: #f0fdfa; color: #134e4a; border-bottom-color: #14b8a6; border-radius: 6px 6px 0 0; font-weight: 700; }
+#lbar .pill { background: #0f766e; color: #f0fdfa; border: 1px solid #5eead4; }
+#lbar button { background: rgba(255,255,255,.14); color: #f0fdfa; border-color: rgba(255,255,255,.35); }
+#lbar button:hover:not(:disabled) { background: rgba(255,255,255,.26); color: #fff; border-color: #99f6e4; }
+#homebtn:hover, #bedtabs button:hover { background: #227872; }
+#draft { background: #fef3c7; color: #78350f; border-bottom: 2px solid #d97706; font-weight: 700; }

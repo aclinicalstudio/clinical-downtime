@@ -1,0 +1,21 @@
+{
+  "id": "demo",
+  "private": false,
+  "title": "Clinical Downtime — Interactive Educational Demo",
+  "storagePrefix": "cddemo",
+  "paper": "letter",
+  "reviewed": "",
+  "library": "../generic/library.js",
+  "search": "../generic/search.js",
+  "formsDir": "../generic/forms",
+  "forms": {
+    "letter": ["generic-orders-letter.json", "generic-note-letter.json"]
+  },
+  "topSets": ["Example ICU Admission Bundle", "Example Sepsis Evaluation Bundle"],
+  "themeCss": "../generic/theme.css",
+  "extraCss": "./demo.css",
+  "extraJs": "./demo.js",
+  "licenseLabel": "License #",
+  "timeZone": "",
+  "demo": true
+}

@@ -1,0 +1,41 @@
+{
+  "label": {
+    "x": 5.82,
+    "y": 0.92,
+    "w": 1.91,
+    "h": 0.24,
+    "fs": 12,
+    "lh": 0.24
+  },
+  "use": "note",
+  "title": "Generic Clinical Progress Note (LETTER)",
+  "w": 8.5,
+  "h": 11,
+  "img": "generic-note-letter.png",
+  "plain": "generic-note-letter-plain.png",
+  "typedImg": "generic-note-letter-typed.png",
+  "plainTypedImg": "generic-note-letter-plain-typed.png",
+  "x": 2.07,
+  "right": 7.83,
+  "rule": 2.06,
+  "pitch": 0.32,
+  "rows": 23,
+  "frame": [
+    0.67,
+    1.82,
+    7.83,
+    10.12
+  ],
+  "page": [
+    [
+      3.43,
+      3.79
+    ],
+    [
+      4.13,
+      4.49
+    ]
+  ],
+  "pageY": 1.54,
+  "zones": []
+}

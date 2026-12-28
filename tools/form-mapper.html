@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Clinical Downtime — Hospital Form Zone Mapper</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f4f6f5; color: #132220; }
+  header { background: #134e4a; color: #f0fdfa; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; }
+  header small { color: #99f6e4; }
+  .wrap { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 16px; }
+  .card { background: #fff; border: 1px solid #cfd8d5; border-radius: 10px; padding: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 6px; }
+  button { background: #0f766e; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-weight: 600; margin-top: 8px; }
+  button.sec { background: #e2e8f0; color: #1e293b; }
+  .stage { position: relative; display: inline-block; border: 1px solid #64748b; background: #fff; cursor: crosshair; user-select: none; }
+  .stage img { display: block; max-width: 780px; height: auto; pointer-events: none; }
+  .box { position: absolute; border: 2px solid #0f766e; background: rgba(15,118,110,.14); font-size: 11px; font-weight: 700; color: #134e4a; pointer-events: none; box-sizing: border-box; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 12px; overflow: auto; max-height: 280px; }
+</style></head>
+<body>
+<header><div><b>Hospital Form Zone Mapper</b> <small>Offline tool — images never leave your browser</small></div></header>
+<div class="wrap">
+  <div class="card">
+    <label for="file">1. Load scanned form (PNG)</label>
+    <input id="file" type="file" accept="image/png">
+    <label for="use">2. Form type</label>
+    <select id="use"><option value="orders">Order sheet (use: "orders")</option><option value="note">Progress note (use: "note")</option></select>
+    <label for="title">3. Form title</label>
+    <input id="title" value="Hospital Downtime Order Sheet">
+    <label for="paper">4. Paper size</label>
+    <select id="paper"><option value="8.5,11">US Letter (8.5 × 11 in)</option><option value="8.27,11.69">A4 (8.27 × 11.69 in)</option></select>
+    <label for="zone">5. Active zone to draw (click &amp; drag on image)</label>
+    <select id="zone">
+      <option value="label">label (Patient Sticker / Bed)</option>
+      <option value="stat">stat (STAT stamp)</option>
+      <option value="allergies">allergies</option>
+      <option value="weight">weight</option>
+      <option value="renal">renal</option>
+      <option value="orders">orders (Main order body / Note frame)</option>
+    </select>
+    <div>
+      <button id="clear" class="sec" type="button">Clear zones</button>
+      <button id="copy" type="button">Copy JSON</button>
+      <button id="dl" type="button">Download JSON</button>
+    </div>
+    <label>Generated Form JSON (inches)</label>
+    <pre id="out">{}</pre>
+  </div>
+  <div class="card">
+    <p id="hint" style="margin-top:0;color:#475569">Load a blank hospital PNG form scan on the left, pick a zone, and drag a rectangle over the image.</p>
+    <div id="stage" class="stage" hidden><img id="img" alt="Scanned form preview"></div>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  let imgName = 'hospital-order-sheet.png', zones = {}, drag = null;
+  const dims = () => $('#paper').value.split(',').map(Number);
+  // Store normalized 0..1 coordinates so switching paper size rescales inches cleanly
+  const toInches = r => { const [pw, ph] = dims(); return { x: +(r.fx * pw).toFixed(2), y: +(r.fy * ph).toFixed(2), w: +(r.fw * pw).toFixed(2), h: +(r.fh * ph).toFixed(2) }; };
+  function buildJson() {
+    const [w, h] = dims(), use = $('#use').value;
+    const lbl = zones.label ? { ...toInches(zones.label), fs: 12, lh: 0.24 } : { x: +(w - 2.6).toFixed(2), y: 0.8, w: 2.0, h: 0.24, fs: 12, lh: 0.24 };
+    if (use === 'note') {
+      const fr = zones.orders ? toInches(zones.orders) : { x: 0.65, y: 1.85, w: +(w - 1.3).toFixed(2), h: +(h - 2.75).toFixed(2) };
+      const base = imgName.replace(/\.png$/i, '');
+      const rows = 23, rule = +(fr.y + 0.25).toFixed(2), pitch = +Math.max(0.22, Math.min(0.34, (fr.h - 0.35) / rows)).toFixed(3);
+      const pgCenter = +(w * 0.42).toFixed(2);
+      const j = {
+        label: lbl, use: 'note', title: $('#title').value.trim() || 'Hospital Progress Note', w, h,
+        img: imgName, plain: base + '-plain.png', typedImg: base + '-typed.png', plainTypedImg: base + '-plain-typed.png',
+        x: +(fr.x + 1.1).toFixed(2), right: +(fr.x + fr.w).toFixed(2), rule, pitch, rows,
+        frame: [fr.x, fr.y, +(fr.x + fr.w).toFixed(2), +(fr.y + fr.h).toFixed(2)],
+        page: [[pgCenter, +(pgCenter + 0.36).toFixed(2)], [+(pgCenter + 0.68).toFixed(2), +(pgCenter + 1.04).toFixed(2)]], pageY: +(Math.max(1.2, fr.y - 0.3)).toFixed(2), zones: []
+      };
+      $('#out').textContent = JSON.stringify(j, null, 2);
+      return j;
+    }
+    const list = Object.entries(zones).filter(([k]) => k !== 'label').map(([k, r]) => {
+      const b = toInches(r);
+      return {
+        k, ...(k === 'weight' ? { pre: 'Weight: ' } : k === 'renal' ? { pre: 'Renal: ' } : {}),
+        x: b.x, y: b.y, w: b.w, h: b.h, fs: k === 'stat' ? 28 : 10.5, lh: k === 'stat' ? 0.45 : 0.22
+      };
+    });
+    const j = { label: lbl, use: 'orders', title: $('#title').value.trim() || 'Hospital Order Sheet', w, h, img: imgName, zones: list };
+    $('#out').textContent = JSON.stringify(j, null, 2);
+    return j;
+  }
+  function renderBoxes() {
+    $('#stage').querySelectorAll('.box').forEach(b => b.remove());
+    Object.entries(zones).forEach(([k, r]) => {
+      const b = document.createElement('div');
+      b.className = 'box'; b.textContent = k;
+      b.style.left = (r.fx * 100) + '%'; b.style.top = (r.fy * 100) + '%';
+      b.style.width = (r.fw * 100) + '%'; b.style.height = (r.fh * 100) + '%';
+      $('#stage').appendChild(b);
+    });
+    buildJson();
+  }
+  $('#file').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    imgName = f.name;
+    const rd = new FileReader();
+    rd.onload = () => { $('#img').src = rd.result; $('#stage').hidden = false; $('#hint').textContent = 'Drag on the form to map the selected zone.'; renderBoxes(); };
+    rd.readAsDataURL(f);
+  });
+  $('#use').addEventListener('change', buildJson);
+  $('#title').addEventListener('input', buildJson);
+  $('#paper').addEventListener('change', renderBoxes);
+  $('#clear').addEventListener('click', () => { zones = {}; renderBoxes(); });
+  $('#copy').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText($('#out').textContent));
+  $('#dl').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([$('#out').textContent + '\n'], { type: 'application/json' }));
+    a.download = imgName.replace(/\.[^.]+$/, '') + '.json'; a.click();
+  });
+  $('#stage').addEventListener('pointerdown', e => {
+    const rc = $('#img').getBoundingClientRect(); if (!rc.width || !rc.height) return;
+    drag = { x0: Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)), y0: Math.max(0, Math.min(1, (e.clientY - rc.top) / rc.height)) };
+  });
+  window.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const rc = $('#img').getBoundingClientRect(); if (!rc.width || !rc.height) { drag = null; return; }
+    const x1 = Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width));
+    const y1 = Math.max(0, Math.min(1, (e.clientY - rc.top) / rc.height));
+    const fx = Math.min(drag.x0, x1), fy = Math.min(drag.y0, y1), fw = Math.abs(x1 - drag.x0), fh = Math.abs(y1 - drag.y0);
+    drag = null;
+    if (fw < 0.015 || fh < 0.015) return;
+    zones[$('#zone').value] = { fx, fy, fw, fh };
+    renderBoxes();
+  });
+  buildJson();
+})();
+</script></body></html>

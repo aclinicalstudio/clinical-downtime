@@ -1,0 +1,41 @@
+{
+  "label": {
+    "x": 5.59,
+    "y": 0.92,
+    "w": 1.91,
+    "h": 0.24,
+    "fs": 12,
+    "lh": 0.24
+  },
+  "use": "note",
+  "title": "Generic Clinical Progress Note (A4)",
+  "w": 8.27,
+  "h": 11.69,
+  "img": "generic-note-a4.png",
+  "plain": "generic-note-a4-plain.png",
+  "typedImg": "generic-note-a4-typed.png",
+  "plainTypedImg": "generic-note-a4-plain-typed.png",
+  "x": 2.07,
+  "right": 7.6,
+  "rule": 2.06,
+  "pitch": 0.32,
+  "rows": 23,
+  "frame": [
+    0.67,
+    1.82,
+    7.6,
+    10.81
+  ],
+  "page": [
+    [
+      3.43,
+      3.79
+    ],
+    [
+      4.13,
+      4.49
+    ]
+  ],
+  "pageY": 1.54,
+  "zones": []
+}

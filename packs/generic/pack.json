@@ -1,0 +1,20 @@
+{
+  "id": "generic",
+  "private": false,
+  "title": "Clinical Downtime Orders (Generic Example Pack)",
+  "storagePrefix": "cddt",
+  "paper": "letter",
+  "reviewed": "",
+  "library": "./library.js",
+  "search": "./search.js",
+  "formsDir": "./forms",
+  "forms": {
+    "letter": ["generic-orders-letter.json", "generic-note-letter.json"],
+    "a4": ["generic-orders-a4.json", "generic-note-a4.json"]
+  },
+  "topSets": ["Example ICU Admission Bundle"],
+  "themeCss": "./theme.css",
+  "licenseLabel": "License #",
+  "timeZone": "",
+  "demo": false
+}

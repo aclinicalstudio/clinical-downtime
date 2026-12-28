@@ -1,0 +1,20 @@
+name = "clinical-downtime-demo"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+[build]
+command = "npm run build:demo"
+cwd = ".."
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# Deploy ONLY to a dedicated isolated subdomain (example below) so browser storage is
+# strictly isolated from any other tool on the apex domain. Zero KV, D1, R2, or analytics bindings.
+# [[routes]]
+# pattern = "demo.example.org"
+# custom_domain = true
