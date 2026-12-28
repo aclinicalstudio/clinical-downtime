@@ -1,8 +1,10 @@
-/* Educational Demo Pack — synchronous CSS screen & print watermarks on EVERY page */
+/* Educational Demo Pack — synchronous CSS screen & print watermarks + 6-step Hands-on Walkthrough */
+html { scroll-padding-top: var(--demo-bh, 30px); }
+
 #demobanner {
   position: sticky; top: 0; z-index: 900;
   background: #991b1b; color: #fff; text-align: center;
-  padding: 5px 10px; font-weight: 800; font-size: 13px; letter-spacing: .04em;
+  padding: 5px 10px; font-weight: 800; font-size: 13px; line-height: 1.3; letter-spacing: .04em;
   border-bottom: 2px solid #fca5a5;
 }
 #demostudio {
@@ -21,24 +23,93 @@
   font-size: 12px; font-weight: 600; cursor: pointer;
 }
 #demostudio button:hover { background: rgba(255,255,255,.26); color: #fff; border-color: #99f6e4; }
+
+/* 6-Step Interactive Hands-on Walkthrough bar */
 #demotour {
-  background: #fffbeb; border-bottom: 1px solid #f59e0b; padding: 5px 12px;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: #78350f;
+  background: #fffbeb; border-bottom: 1px solid #f59e0b; padding: 6px 12px;
+  font-size: 13px; color: #78350f; display: flex; flex-direction: column; gap: 6px;
 }
+#demotour.is-collapsed { padding: 4px 12px; }
+#demotour.is-collapsed .dt-hide-col { display: none; }
+#demotour .dt-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+}
+#demotour .dt-title b { color: #92400e; }
+#demotour .dt-sub { color: #92400e; font-size: 12px; opacity: .88; }
+#demotour .dt-ind {
+  display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+  border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+}
+#demotour .dt-nav {
+  margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px;
+}
+#demotour.is-collapsed .dt-nav { margin-left: 0; }
+#demotour .dt-body { display: flex; flex-direction: column; gap: 5px; }
+#demotour .dt-body[hidden],
+#demotour .dt-endacts[hidden] { display: none !important; }
+#demotour .dt-endacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 2px; }
+#demotour .dt-endacts a { color: #0f3d39; font-weight: 700; text-decoration: underline; font-size: 12.5px; }
+#demotour .dt-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+#demotour button {
+  background: #fff; border: 1px solid #d97706; color: #92400e; border-radius: 6px;
+  padding: 4px 9px; min-height: 28px; font-size: 12px; line-height: 1.2; cursor: pointer; font-weight: 600;
+}
+#demotour button:hover:not(:disabled) { background: #fef3c7; border-color: #b45309; }
+#demotour button:disabled { opacity: .45; cursor: default; }
+#demotour button[data-tour].active {
+  background: #b45309; border-color: #92400e; color: #fff;
+  box-shadow: 0 1px 2px rgba(120, 53, 15, .25);
+}
+#demotour button[data-tour].active:hover { background: #92400e; color: #fff; }
+#demotour button#demotoggle {
+  background: #fef3c7; border-color: #d97706; color: #78350f;
+}
+#demotour button.reset {
+  background: #fef2f2; border-color: #dc2626; color: #991b1b;
+}
+#demotour button.reset:hover:not(:disabled) { background: #fee2e2; border-color: #991b1b; }
+#demotour .dt-prompt {
+  margin: 0; font-size: 12.5px; line-height: 1.35; color: #78350f;
+  background: rgba(255, 255, 255, .75); border-left: 3px solid #d97706;
+  padding: 4px 9px; border-radius: 0 4px 4px 0;
+}
+
+/* Keep sticky app chrome cleanly offset below sticky #demobanner (zero overlap at all widths) */
 body.demo-mode #draft { display: none !important; }
-#demotour b { color: #92400e; }
-#demotour button { background: #fff; border: 1px solid #d97706; color: #92400e; border-radius: 6px; padding: 4px 10px; font-size: 12px; cursor: pointer; font-weight: 600; }
-#demotour button:hover { background: #fef3c7; }
-#demotour button.reset { margin-left: auto; background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+body.demo-mode #wsp { top: var(--demo-bh, 30px); }
+body.demo-mode #story,
+body.demo-mode #cart {
+  top: calc(var(--demo-bh, 30px) + 96px);
+  max-height: calc(100vh - var(--demo-bh, 30px) - 108px);
+}
+
+@media (max-width: 680px) {
+  #demobanner { font-size: 11.5px; padding: 4px 8px; letter-spacing: .02em; }
+  #demostudio { padding: 4px 8px; gap: 4px 8px; font-size: 11.5px; }
+  #demostudio button { min-height: 24px; padding: 2px 8px; font-size: 11px; }
+  #demotour { padding: 5px 8px; gap: 5px; font-size: 12px; }
+  #demotour .dt-head { gap: 4px 6px; }
+  #demotour .dt-nav { margin-left: 0; width: 100%; }
+  #demotour.is-collapsed .dt-nav { width: auto; }
+  #demotour button { padding: 4px 8px; min-height: 30px; font-size: 11.5px; }
+  #demotour .dt-steps { flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  #demotour .dt-steps button { flex: none; white-space: nowrap; }
+  #demotour .dt-prompt { font-size: 12px; padding: 4px 8px; }
+}
 
 /* Synchronous CSS watermarks: impossible to beat with synchronous window.print() and fits cleanly inside printable margins */
+@media screen {
+  body.demo-mode #print { padding-top: 26px; }
+}
 body.demo-mode #print .pg { position: relative; }
+body.demo-mode #print .pg:not(.form) { padding-top: 0.34in; }
 body.demo-mode #print .pg::before {
   content: "EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE";
   position: absolute; top: 0.22in; left: 0.5in; right: 0.5in; text-align: center;
   font-size: 8.5pt; font-weight: 900; color: #991b1b; background: #fee2e2;
   border: 1px solid #dc2626; padding: 2px 6px; z-index: 90; pointer-events: none;
 }
+body.demo-mode #print .pg:not(.form)::before { top: 0.04in; left: 0; right: 0; }
 body.demo-mode #print .pg::after {
   content: "EDUCATIONAL DEMO — FAKE PATIENTS\A NOT FOR CLINICAL USE";
   white-space: pre; text-align: center;
