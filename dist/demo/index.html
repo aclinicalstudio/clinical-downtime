@@ -1,7 +1,7 @@
 <!-- Clinical Downtime | Copyright (C) 2026 AClinical Studio / A Clinical Workspace (https://aclinicaltool.com) | GNU AGPLv3 (see LICENSE & NOTICE) -->
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X1bBktxItmpH2k4fRy3YclYT8889gV8D0qs6gaZV35E='; style-src 'unsafe-inline'; img-src data: blob:; media-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wLSRkgsuKT9l0gWB9R0YXzLUCukKiV6w31jsnskfoIk='; style-src 'unsafe-inline'; img-src data: blob:; media-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Clinical Downtime — Interactive Educational Demo</title>
@@ -84,12 +84,16 @@ main,#cart{background:#fff;border:1px solid var(--line);border-radius:var(--r);p
 #bedfacts{display:none;font-size:13px}
 #bedtabs{display:flex;gap:4px;overflow-x:auto;min-width:0}
 #bedtabs button{border:0;border-radius:6px 6px 0 0;background:var(--bar-hi);color:#eaf4fb;white-space:nowrap;min-height:36px;padding:5px 14px;font-size:14px;font-weight:600}
+#bedtabs button:not(.addtab){text-transform:uppercase}
+#sum .av,#bed,#mvto{text-transform:uppercase}
 #bedtabs button:hover{background:#2d658f;color:#fff}
 #bedtabs button[aria-current=true]{background:var(--top);color:var(--bar);font-weight:700}
 #bedtabs button.addtab{background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.42);border-bottom:0;color:#fff;font-weight:600}
 #bedtabs button.addtab:hover:not(:disabled){background:rgba(255,255,255,.22);color:#fff}
 #cart{position:sticky;top:96px;max-height:calc(100vh - 108px);display:flex;flex-direction:column;padding:0;overflow:hidden}
-#cart h2{background:var(--sel);color:var(--bar);margin:0;padding:10px 14px;font-size:16px;font-weight:700;border-bottom:1px solid var(--line)}
+#cart .chead{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sel);padding:8px 12px 8px 14px;border-bottom:1px solid var(--line)}
+#cart h2{background:none;color:var(--bar);margin:0;padding:0;font-size:16px;font-weight:700;border:0}
+#clearcart{min-height:28px;padding:2px 9px;font-size:12.5px;white-space:nowrap}
 #clist{overflow:auto;padding:4px 12px;min-height:90px}
 #cfoot{border-top:1px solid var(--line);background:var(--top);padding:10px 12px}#cfoot p{margin:4px 0}#cfoot .bar{margin:8px 0 0;gap:6px;flex-wrap:nowrap}#cfoot .bar button{flex:1 1 auto;white-space:nowrap;padding:6px 10px;font-size:13.5px}
 .need[data-next]{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;background:var(--badbg);border:1.5px solid var(--bad);color:var(--bad);font-weight:700;margin-top:6px;min-height:40px}
@@ -98,6 +102,8 @@ main,#cart{background:#fff;border:1px solid var(--line);border-radius:var(--r);p
 .item.ord .ot{border:0;background:none;text-align:left;padding:7px 6px;font-size:14.5px;line-height:1.35;border-radius:4px}.item.ord .ot:hover{background:var(--sel)}
 .item.ord .ox{border:0;background:none;padding:0;min-height:38px;align-self:start;border-radius:4px}.item.ord .ox:hover{background:#fbe1e4}.item.ord .ox .ic{margin:0}.item.ord .warn{grid-column:1/-1;margin:2px 4px 6px}
 h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px;color:var(--bar)}h3{font-size:15px;font-weight:700;margin:16px 0 6px;color:var(--bar)}h3.sec{background:var(--sel);padding:6px 10px;margin:14px 0 0;border-radius:6px;font-size:14px}
+.blank-super{font-size:15.5px;font-weight:700;color:var(--bar);margin:20px 0 6px;padding:7px 11px;background:var(--top);border:1px solid var(--line);border-left:4px solid var(--bar);border-radius:6px;letter-spacing:-.01em}
+.blank-notes h3.sec{margin:10px 0 0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.top h2{margin:0}
 .bedsbar{padding-bottom:8px;border-bottom:1px solid var(--line-soft);margin-bottom:10px}
 .tools button{font-size:13.5px;min-height:34px;padding:5px 11px}
@@ -120,10 +126,14 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px;color:va
 .pr>.mv{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start;background:var(--top);border:1px solid var(--line);border-radius:6px;padding:10px;margin-top:6px}.mv label{font-weight:600}.mv input{width:150px}.mv .err{flex-basis:100%;margin:0}#movebed{margin-top:8px}
 .item{border-bottom:1px solid var(--line-soft);padding:10px 0;font-size:14.5px;overflow-wrap:anywhere}
 .item div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.item button{padding:5px 10px;min-height:34px;font-size:13.5px}
-.pr{display:grid;grid-template-columns:116px 1fr 70px .95fr 1.15fr minmax(360px,1.55fr);gap:4px 12px;align-items:center;padding:9px 8px}
+.pr{display:grid;grid-template-columns:108px minmax(110px,.55fr) 66px 1.75fr 1.15fr minmax(220px,1fr);gap:4px 10px;align-items:center;padding:9px 8px}
 .pr>div{margin:0;justify-content:flex-end;flex-wrap:wrap}
+.pr [data-h="Allergies"]{font-size:13px;line-height:1.32;overflow-wrap:anywhere}
+.pr .ccpmh{font-size:13px;line-height:1.35;min-width:0}.pr .ccrow{display:block;overflow-wrap:anywhere}.pr .ccrow b{color:var(--bar)}
+.pr-course{grid-column:1/-1;margin:5px 0 0;padding:5px 9px;background:var(--top);border:1px solid var(--line-soft);border-radius:5px;font-size:13px;line-height:1.38;display:flex;flex-wrap:wrap;gap:4px 14px;overflow-wrap:anywhere}
+.pr-course b{color:var(--bar)}
 .ph>:last-child{text-align:right}
-.pr .bedno{display:block;font-size:16px;font-weight:700;color:var(--bar);white-space:nowrap}
+.pr .bedno{display:block;font-size:16px;font-weight:700;color:var(--bar);white-space:nowrap;text-transform:uppercase}
 .pr .staypill{display:inline-block;margin-top:2px;font-size:11.5px;font-weight:600;color:var(--mute);background:var(--top);border:1px solid var(--line-soft);border-radius:4px;padding:0 5px}
 .pr .actcol{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .stpill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
@@ -132,12 +142,15 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px;color:va
 .stpill.st-done{background:var(--ok-soft);color:var(--ok);border:1px solid #b5dfc2}
 .cbadge{display:inline-block;font-size:11.5px;font-weight:600;background:var(--sel);color:var(--bar);border-radius:999px;padding:1px 7px;white-space:nowrap}
 .lbadge{display:inline-block;font-size:11.5px;font-weight:600;background:var(--ok-soft);color:var(--ok);border:1px solid #b5dfc2;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.nbadge{display:inline-block;font-size:11.5px;font-weight:600;background:#f1eefc;color:#4a3596;border:1px solid #cfc4f5;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.lqrsub{display:inline-flex;gap:4px;align-items:center;padding:2px 4px;background:var(--top);border:1px solid var(--line);border-radius:7px}
 .visually-hidden{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;margin:-1px;padding:0;border:0;white-space:nowrap}
 .rowacts button{min-height:31px;padding:4px 9px;font-size:13px;white-space:nowrap}
 .ph{background:var(--top);color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;padding:7px 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-top:4px}
+.item.pr[data-bcard]{cursor:pointer;transition:background-color .1s ease}.item.pr[data-bcard]:focus-visible{outline:2px solid var(--act);outline-offset:-2px;background:#f5f9fc}
 .item.pr:hover{background:#f5f9fc}.none{color:#526473;font-size:13.5px}
 .topmsg{display:none}.undo{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--warnbg);color:var(--warn);padding:6px 8px;min-height:48px;border-radius:6px}#bedfacts mark{background:var(--warnbg);color:var(--warn);padding:0 5px;border-radius:3px}
-.foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}.foot button{min-width:240px}#cart.note h2,#cart.note #clist,#cart.note .bar{display:none}#cart button:disabled:not(.go){color:#5d6d78;background:#eceff1}
+.foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}.foot button{min-width:240px}#cart.note .chead,#cart.note h2,#cart.note #clist,#cart.note .bar{display:none}#cart button:disabled:not(.go){color:#5d6d78;background:#eceff1}
 .qr{display:block;width:min(100%,520px);height:auto;margin:8px auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px}
 .rxconf{background:var(--warnbg);border:1.5px solid var(--warnln);border-radius:var(--r);padding:12px 14px;margin:10px 0}
 .rxconf-h{color:var(--warn);font-size:15px;margin-bottom:8px}
@@ -153,12 +166,27 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px;color:va
 .dn-sec{margin:0 0 10px}.dn-sec label{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:700;color:var(--bar);margin:0 0 3px}.dn-sec label span{font-size:11.5px;font-weight:500;color:var(--mute)}
 .dn-sec textarea{min-height:66px;resize:vertical;font-size:14px;line-height:1.4}
 .dn-sec textarea.tall{min-height:110px}
+.dn-attest{margin:4px 0 0;font-size:12px;line-height:1.38;color:var(--mute)}
+.dn-attest-prt{font-size:8pt;line-height:1.25;font-style:italic;color:#222}
+.citem-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.item.cediting{background:var(--sel);border-radius:6px;padding:8px 10px;border:1px solid var(--act)}
 .dn-tray{margin-top:16px;background:var(--top);border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px}
 .dn-tray h3{margin:0 0 4px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
 .dn-ref{background:#fff;border:1px solid var(--line-soft);border-radius:6px;padding:8px 10px;margin-top:8px}
 .dn-ref-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:13px;font-weight:700;color:var(--bar)}
 .dn-ref-h button{min-height:26px;padding:2px 9px;font-size:12px}
 .dn-ref pre{margin:0;white-space:pre-wrap;font:13.5px/1.38 inherit;color:var(--ink)}
+.dn-labs{background:var(--top);border:1px solid var(--line);border-radius:6px;padding:6px 9px;margin:0 0 6px}
+.dn-labs-prt{border:1px solid #888;border-radius:3px;padding:3px 6px;margin:2px 0 4px;font-size:8.5pt;line-height:1.2}
+.dn-labs-h{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--mute);margin-bottom:4px}.dn-labs-h b{color:var(--bar)}.dn-labs-prt .dn-labs-h{font-size:7.5pt;margin-bottom:2px;color:#333}.dn-labs-prt .dn-labs-h b{color:#000}
+.fbarrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.fb{display:inline-flex;align-items:center;gap:3px;font-size:12px;line-height:1.15}.dn-labs-prt .fb{font-size:8.5pt;gap:2px}
+.fb-lbl{font-size:10px;font-weight:700;color:var(--mute);text-transform:uppercase;margin-right:2px}.dn-labs-prt .fb-lbl{font-size:7pt;color:#444}
+.fb-grid{display:grid;grid-template-columns:repeat(3,auto)}.fb-stack{display:grid;grid-template-columns:auto}
+.fb-c{padding:1px 5px;text-align:center;min-width:24px;white-space:nowrap}.dn-labs-prt .fb-c{padding:0 4px;min-width:18px}
+.fb-t{border-bottom:1.5px solid #222}.fb-r{border-right:1.5px solid #222}
+.fb-fork{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}.fb-v{width:7px;height:24px;fill:none;stroke:#222;stroke-width:1.6;flex:none}.dn-labs-prt .fb-v{width:6px;height:20px}
+.fb-na{color:#8898a6}.fb-abn{color:var(--warn)}.fb-crit{color:var(--bad);text-decoration:underline}.dn-labs-prt .fb-abn,.dn-labs-prt .fb-crit{color:#000}
+.fb-other{margin-top:4px;padding-top:3px;border-top:1px dashed var(--line);font-size:12px;line-height:1.3;color:var(--ink)}.dn-labs-prt .fb-other{margin-top:2px;padding-top:2px;border-top:1px dashed #999;font-size:8pt;color:#000}
 .blanknote{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0}.blanknote div{margin:0}
 @media(max-width:680px){.rxconf-cmp{grid-template-columns:1fr}}
 .cam{display:block;width:min(100%,560px);background:#000;transform:scaleX(-1);border-radius:8px}
@@ -244,12 +272,12 @@ dialog::backdrop{background:rgba(11,28,39,.55);overflow:hidden;overscroll-behavi
 .form img{position:absolute;inset:0;width:100%;height:100%}.form.txt img{visibility:hidden}
 .tr{display:grid;max-width:4.9in;grid-template-columns:1.7fr repeat(6,1fr);text-align:center}.tr b{font-weight:normal}.tr b:first-child{text-align:left}.ln2{display:block}.tr.t2,.tr.t3{text-align:left;max-width:none;column-gap:.1in}.tr.t2{grid-template-columns:1fr 4fr}.tr.t3{grid-template-columns:1.1fr 1.7fr 2.8fr}
 .form .st{font-weight:bold;text-align:center}
-.form .z{white-space:pre-line}.form .nt{font-size:11pt;line-height:.2in;white-space:pre;overflow:visible}.form .nt.b{font-weight:bold}.form .nt.c{text-align:center;font-size:11pt}.form .ln1 .fill{display:inline-block;border-bottom:1px solid #000}.form .cert h1{font-size:13pt;margin:0}.form .cert{white-space:normal}.form .nf{text-align:right;font-weight:normal}
+.form .z{white-space:pre-line}.form .nt{font-size:11pt;line-height:.2in;white-space:pre;overflow:visible}.form .nt.b{font-weight:bold}.form .nt.c{text-align:center;font-size:11pt}.form .ccfine{font-size:7pt;line-height:1.22;font-style:italic;color:#222;white-space:normal}.form .ln1 .fill{display:inline-block;border-bottom:1px solid #000}.form .cert h1{font-size:13pt;margin:0}.form .cert{white-space:normal}.form .nf{text-align:right;font-weight:normal}
 .form .strip{position:absolute;left:.4in;right:.4in;bottom:.25in;font:bold 6pt/1.15 Arial,Helvetica,sans-serif;background:#fff;display:flex;justify-content:space-between;align-items:center}.form .strip b{font-size:13pt;line-height:1;white-space:nowrap}.form .strip span{text-align:right}
 .form .x{position:absolute;transform:translate(-50%,-50%);font:bold 12pt/1 Arial,Helvetica,sans-serif}
 .form .x.sm{font-size:11pt}.form .wr{white-space:nowrap}.form .wr.z{overflow-wrap:normal}.form .more{white-space:pre-line;font-weight:bold}
 .form .z{position:absolute;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:1180px){.pr{grid-template-columns:115px 1.2fr 70px 1fr;row-gap:6px}.pr>div,.item.pr>.actcol{grid-column:2/-1}.pr>div{justify-content:flex-start;flex-wrap:wrap}.ph>:nth-child(n+5){display:none}}
+@media(max-width:1180px){.pr{grid-template-columns:108px minmax(110px,.6fr) 66px 1.6fr;row-gap:6px}.pr>div,.item.pr>.actcol{grid-column:2/-1}.pr>div{justify-content:flex-start;flex-wrap:wrap}.pr>.rowacts [data-bqr]{margin-left:auto}.ph>:nth-child(n+5){display:none}}
 @media(max-width:1050px){.topmsg{display:block}#story{position:static;max-height:none}#cols,#cols.nocart{grid-template-columns:220px minmax(0,1fr)}#cols.nostory,#cols.nostory.nocart{grid-template-columns:minmax(0,1fr)}#cart{grid-column:1/-1;position:static;max-height:none}}
 body.demo-mode #story,body.demo-mode #cart{top:148px;max-height:calc(100vh - 160px)}
 @media(max-width:680px){#cols,#cols.nostory,#cols.nocart,#cols.nostory.nocart{grid-template-columns:minmax(0,1fr);padding:10px 8px 88px;gap:8px}
@@ -259,8 +287,8 @@ header{padding:4px 8px}header b{font-size:15px}header .sub{display:none}#lbar{ma
 #idwarn{font-size:12.5px;padding:4px 8px}#idwarn span{font-size:11.5px;margin-left:4px}
 #bedbar{flex-wrap:wrap;gap:4px 8px;padding:5px 8px}#homebtn{font-size:13px;min-height:34px;padding:4px 10px;margin-bottom:2px;border-radius:6px}#bedbar label{display:inline-block;margin:0;padding-bottom:2px}#bedbar select{display:block;flex:1;margin:0;padding-bottom:2px}#bedfacts{display:block;flex-basis:100%;margin-top:2px;color:#d6e9f6;line-height:1.35}#bedtabs{display:none}#acts{padding:0}#acts button{flex:1;padding:6px 4px;font-size:13.5px;min-height:40px}
 .foot{bottom:0}.foot button{width:100%;min-height:44px}#mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--top);border-top:1px solid var(--line);padding:8px}#mbar button{flex:1;min-height:44px;margin:0;font-weight:700}#cols:has(.foot)~#mbar{display:none}
-.pr{display:block;padding:10px 4px}.ph{display:none}.item.pr{padding:10px 4px}.item.pr>b{display:flex;align-items:center;gap:8px;padding:0;margin-bottom:4px}.item.pr>:first-child{padding:0}.item.pr>[data-h]{margin-right:12px;display:inline-block}.item.pr>[data-h]::before{content:attr(data-h) ': ';font-weight:600;color:var(--mute)}.item.pr>.actcol{margin-top:4px}.pr>div{margin-top:8px;flex-wrap:wrap}
-.tools{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}.tools button{width:100%}
+.pr{display:block;padding:10px}.ph{display:none}.item.pr{padding:11px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fff}.item.pr>b{display:flex;align-items:center;gap:8px;padding:0;margin-bottom:5px}.item.pr>:first-child{padding:0}.item.pr>[data-h]{margin-right:12px;display:inline-block;font-size:13.5px}.item.pr>[data-h]::before{content:attr(data-h) ': ';font-weight:600;color:var(--mute)}.item.pr>.ccpmh{display:block;margin:4px 0 0}.item.pr>.ccpmh::before{display:none}.item.pr>.actcol{margin-top:6px}.pr>.rowacts{margin-top:8px;justify-content:flex-start;gap:6px}.pr>.rowacts button{min-height:34px;padding:4px 10px}.pr>.rowacts [data-bqr]{margin-left:auto}.pr-course{margin-top:8px;display:block}.pr-course span{display:block}.pr-course span+span{margin-top:2px}
+.tools{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}.tools button{width:100%}.tools .go{grid-column:1/-1}
 .df button{flex:1}#edrm{flex-basis:100%;order:3}}
 .cert{font-size:10pt;line-height:1.35}.cert .cp{margin:4px 0}.cert .ck{display:flex;gap:7px;margin:5px 0}.cert .ck i{font-style:normal;font-size:13pt;line-height:1}.cert .fill{display:inline-block;width:2.1in;border-bottom:1px solid #000}.cert .fl{margin-top:7px}.cert .two{width:100%;border-collapse:collapse;margin-top:6px}.cert .two td{width:50%;border:1px solid #000;padding:8px;vertical-align:top}.cert .two p{margin:5px 0}.cert .two .sl{height:.42in;border-bottom:1px solid #000}
 .form .bedid{font-weight:bold;text-align:center;white-space:nowrap}
@@ -273,7 +301,7 @@ header{padding:4px 8px}header b{font-size:15px}header .sub{display:none}#lbar{ma
 .covsub{font-size:8pt;color:#333}.covwarn{border:2px solid #000;padding:6px 8px;margin:8px 0;font-size:9pt}
 .covlist{list-style:none;padding:0;margin:6px 0}.covlist li{padding:4px 0;border-bottom:1px solid #ccc;font-size:10pt}
 .covfoot{margin-top:auto;padding-top:8px;border-top:1px solid #000;font-size:8pt}
-.rtbl{width:100%;border-collapse:collapse;font-size:8.5pt;margin-top:6px}.rtbl th,.rtbl td{border:1px solid #000;padding:4px;vertical-align:top;text-align:left}
+.rtbl{width:100%;border-collapse:collapse;font-size:8.5pt;margin-top:6px}.rtbl th,.rtbl td{border:1px solid #000;padding:4px;vertical-align:top;text-align:left}.rround tr.rcourse td{background:#f7f7f7;border-top:1px dashed #666;border-bottom:2px solid #000;font-size:8pt;padding:4px 6px}
 .calbox{border:2px solid #000;padding:.2in;height:100%;display:flex;flex-direction:column}.calrow{display:flex;gap:.25in;align-items:center;margin:10px 0}.calin{border:2px solid #000;display:grid;place-items:center;text-align:center;font:bold 8pt/1.2 Arial,Helvetica,sans-serif}
 .calgray{display:flex;gap:4px;margin:8px 0}.calgray span{flex:1;text-align:center;padding:6px 0;font:bold 8pt Arial,Helvetica,sans-serif;border:1px solid #000}
 .opstrip{display:inline-flex;gap:8px;flex-wrap:wrap;font-size:13px;background:var(--top);border:1px solid var(--line-soft);border-radius:999px;padding:3px 12px;margin-bottom:8px;color:var(--mute)}.opstrip b{color:var(--bar)}
@@ -13280,6 +13308,10 @@ async function encodePackets(list, extra = null) { // first character says wheth
     const sortedL = extra.labs.map(cleanLabEntry).filter(Boolean).sort((a, b) => (Math.max(a.upd || 0, a.colT || 0) - Math.max(b.upd || 0, b.colT || 0)));
     if (sortedL.length) payload.labs = sortedL.slice(-300);
   }
+  if (extra && Array.isArray(extra.printed) && extra.printed.length) {
+    const cleanP = extra.printed.map(cleanPrintedReceipt).filter(Boolean).slice(-80);
+    if (cleanP.length) payload.printed = cleanP;
+  }
   const raw = new TextEncoder().encode(JSON.stringify(payload));
   if (raw.byteLength > MAX_RAW) throw new Error('Transfer is too large to send at once');
   const body = typeof CompressionStream === 'function' ? 'z' + b64(await pipe(raw, new CompressionStream('deflate-raw'))) : 'u' + b64(raw);
@@ -13291,7 +13323,10 @@ function cleanCourseEntry(e) {
   if (!e || typeof e !== 'object') return null;
   const s = (v, n) => typeof v === 'string' ? stripXmlCtrl(v).slice(0, n) : '';
   if (!/^[a-z0-9]{8,24}$/.test(e.entryId) || !/^[a-z0-9]{8,24}$/.test(e.ep)) return null;
-  const out = { entryId:e.entryId, ep:e.ep, bed:s(e.bed, 10), day:s(e.day, 20), t: Number.isFinite(e.t) && e.t > 0 && e.t <= clock() + 864e5 ? e.t : clock(), by: /^[A-Z]{2,4}$/.test(e.by) ? e.by : '', role: e.role === 'RN' ? 'RN' : 'MD/APP', events:s(e.events, 600), progress:s(e.progress, 1200), plan:s(e.plan, 800) };
+  const t = Number.isFinite(e.t) && e.t > 0 && e.t <= clock() + 864e5 ? e.t : clock();
+  const upd = Number.isFinite(e.upd) && e.upd > 0 && e.upd <= clock() + 864e5 ? e.upd : 0;
+  const edBy = /^[A-Z]{2,4}$/.test(e.edBy) ? e.edBy : '';
+  const out = { entryId:e.entryId, ep:e.ep, bed:s(e.bed, 10), day:s(e.day, 20), t, ...(upd ? { upd } : {}), ...(edBy ? { edBy } : {}), by: /^[A-Z]{2,4}$/.test(e.by) ? e.by : '', role: e.role === 'RN' ? 'RN' : 'MD/APP', events:s(e.events, 600), progress:s(e.progress, 1200), plan:s(e.plan, 800) };
   if (!out.events && !out.progress && !out.plan) return null;
   const probe = { bed:out.bed, wt:'', ht:'', all:'', renal:'', orders:[{ n:'', v:{ a:out.events, b:out.progress, c:out.plan, d:out.day } }], notes:{} };
   if (typeof idHits === 'function' && idHits(probe).length) return null; // drop identifier-flagged course entries (including day)
@@ -13340,6 +13375,11 @@ function cleanDailyNote(d) {
   if (typeof idHits === 'function' && idHits({ bed:noteObj.bed, wt:'', ht:'', all:'', renal:'', orders:[], notes:{ dnote: { ...f, _by: byClean } } }).length) return null;
   return noteObj;
 }
+function cleanPrintedReceipt(r) {
+  if (!r || typeof r !== 'object' || !/^[a-z0-9]{8,24}$/.test(r.id) || !/^[a-z0-9]{8,24}$/.test(r.ep) || !/^[0-9a-f]{8}$/.test(r.sig)) return null;
+  const done = Number.isFinite(r.done) && r.done > 0 && r.done <= clock() + 864e5 ? r.done : clock();
+  return { id:r.id, ep:r.ep, sig:r.sig, done };
+}
 async function decodePackets(body) {
   if (typeof body !== 'string' || body.length < 2 || body.length > MAX_BODY || !'zu'.includes(body[0])) throw new Error('Transfer is too large or not readable');
   let raw = unb64(body.slice(1));
@@ -13357,7 +13397,8 @@ async function decodePackets(body) {
   const bedsIn = Array.isArray(o.beds) ? o.beds.slice(0, 40).map(cleanBedSummary).filter(Boolean) : [];
   const dnotes = !isStn && Array.isArray(o.dnotes) ? o.dnotes.slice(0, 12).map(cleanDailyNote).filter(Boolean) : [];
   const labs = Array.isArray(o.labs) && typeof cleanLabEntry === 'function' ? o.labs.slice(-300).map(cleanLabEntry).filter(Boolean) : [];
-  rxExtra = (course.length || nurse.length || bedsIn.length || dnotes.length || labs.length) ? { course, nurse, beds:bedsIn, dnotes, labs } : null;
+  const printed = Array.isArray(o.printed) ? o.printed.slice(-80).map(cleanPrintedReceipt).filter(Boolean) : [];
+  rxExtra = (course.length || nurse.length || bedsIn.length || dnotes.length || labs.length || printed.length) ? { course, nurse, beds:bedsIn, dnotes, labs, printed } : null;
   return o.packets.map(p => cleanPacket(p));
 }
 function frames(body, chunk = CHUNK) {
@@ -13411,6 +13452,8 @@ function dupRevision(old, p) { // detect an already-imported or already-printed 
 }
 function plan(p) { // what accepting this packet would do
   const old = packets().find(x => x.id === p.id), sameClin = old && old.ep === p.ep && ordersSig(old) === ordersSig(p) && sameFacts(old, p);
+  // Already printed on this device with exact same orders (not a newer edit): never resurrect as active even if bed facts updated or stay merged
+  if (old && old.stage === 'archived' && wasPrinted(old) && ordersSig(old) === ordersSig(p) && (sameClin || p.made <= old.made + 1000)) return 'done';
   if (old && old.ep !== p.ep) { const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
   if (old && old.stage !== 'archived' && p.made <= old.made) { if (sameClin) return 'same'; const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
   const cur = bedRec(p.bed);
@@ -13574,6 +13617,10 @@ function renderReceivedView(list) {
   if (rxExtra && rxExtra.course && rxExtra.course.length) extraBits.push(`${rxExtra.course.length} Hospital Course entr${rxExtra.course.length === 1 ? 'y' : 'ies'}`);
   if (rxExtra && rxExtra.dnotes && rxExtra.dnotes.length) extraBits.push(`${rxExtra.dnotes.length} Daily Note${rxExtra.dnotes.length === 1 ? '' : 's'} (${rxExtra.dnotes.map(d => `Bed ${d.bed} ${d.type === 'hp' ? 'H&P' : 'APSO'}`).join(', ')})`);
   if (rxExtra && rxExtra.nurse && rxExtra.nurse.length) extraBits.push(`${rxExtra.nurse.length} nursing follow-up status update${rxExtra.nurse.length === 1 ? '' : 's'}`);
+  if (rxExtra && rxExtra.printed && rxExtra.printed.length) {
+    const matchN = rxExtra.printed.filter(r => { const locP = stored(r.id); return locP && !wasPrinted(locP) && ordersSig(locP) === r.sig; }).length;
+    if (matchN) extraBits.push(`${matchN} printed-order confirmation${matchN === 1 ? '' : 's'}`);
+  }
   const conflicts = typeof rxBedConflicts === 'function' ? rxBedConflicts(list, rxExtra) : [];
   const sameStayDiffs = typeof rxSameStayFactDiffs === 'function' ? rxSameStayFactDiffs(rxExtra) : [];
   const noteOverlaps = typeof rxDailyNoteOverlaps === 'function' ? rxDailyNoteOverlaps(rxExtra) : [];
@@ -13688,12 +13735,13 @@ function paginateTable(root, rowsHtml, makePageShell) {
   const list = rowsHtml.length ? rowsHtml : ['<tr><td colspan="10">None on this device.</td></tr>'];
   for (const rHtml of list) {
     const tmp = document.createElement('tbody'); tmp.innerHTML = rHtml;
-    const tr = tmp.firstElementChild; if (!tr) continue;
-    tbody.append(tr);
-    if (pg.scrollHeight > pg.clientHeight + 2 && tbody.children.length > 1) {
-      tr.remove();
+    const trs = [...tmp.children]; if (!trs.length) continue;
+    const beforeLen = tbody.children.length;
+    trs.forEach(tr => tbody.append(tr));
+    if (pg.scrollHeight > pg.clientHeight + 2 && beforeLen > 0) {
+      trs.forEach(tr => tr.remove());
       openPage();
-      tbody.append(tr);
+      trs.forEach(tr => tbody.append(tr));
     }
   }
   pages.forEach((p, i) => { const n = p.querySelector('.pgnum'); if (n) n.textContent = `Page ${i + 1} of ${pages.length}`; });
@@ -13805,7 +13853,10 @@ function saveCourseDraft(ep, d) {
     return true;
   } catch { storeOK = false; return false; }
 }
-function addCourseEntry(ep, bed, fieldsObj) {
+let courseEditId = '', courseEditEp = '', courseNewMode = false;
+const courseTodayStr = () => new Date(clock()).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+const courseDayKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+function addCourseEntry(ep, bed, fieldsObj, editId = '') {
   if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) return { err: 'Educational Demo uses fixed fictional Hospital Course entries only.' };
   if (bedQuestion()) return { err: bedQuestion() };
   const events = stripXmlCtrl(fieldsObj.events || '').trim(), progress = stripXmlCtrl(fieldsObj.progress || '').trim(), planTxt = stripXmlCtrl(fieldsObj.plan || '').trim(), day = stripXmlCtrl(fieldsObj.day || '').trim().slice(0, 20);
@@ -13819,11 +13870,43 @@ function addCourseEntry(ep, bed, fieldsObj) {
     if (!rememberBed(S, true) || !bedRec(bed) || bedRec(bed).ep !== ep) return { err:'Could not save the bed record (storage full or locked). Free space first.' };
   }
   const cur = courseOf(ep);
-  const entry = { entryId: newId(), ep, bed: bed || '', day: day || new Date(clock()).toLocaleDateString('en-US', { month:'short', day:'numeric' }), t: clock(), by: me() || 'USER', role: currentRole(), events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
-  cur.push(entry);
+  const targetDay = day || courseTodayStr();
+  const nowT = clock(), whoNow = me() || 'USER';
+  const mergeTxt = (a, b, max) => {
+    const x = String(a || '').trim(), y = String(b || '').trim();
+    if (!y) return x.slice(0, max);
+    if (!x || y === x || y.includes(x)) return y.slice(0, max);
+    if (x.includes(y)) return x.slice(0, max);
+    return `${x}\n${y}`.slice(0, max);
+  };
+  let entry = null, mode = 'added';
+  const editIdx = editId ? cur.findIndex(x => x.entryId === editId) : -1;
+  if (editIdx >= 0) {
+    const prevE = cur[editIdx];
+    entry = { ...prevE, bed: bed || prevE.bed || '', day: targetDay, upd: nowT, edBy: whoNow, events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
+    cur[editIdx] = entry;
+    mode = 'updated';
+  } else {
+    const sameIdx = cur.findIndex(x => courseDayKey(x.day) === courseDayKey(targetDay));
+    if (sameIdx >= 0) {
+      const prevE = cur[sameIdx];
+      entry = {
+        ...prevE, bed: bed || prevE.bed || '', day: prevE.day, upd: nowT, edBy: whoNow,
+        events: mergeTxt(prevE.events, events, 600),
+        progress: mergeTxt(prevE.progress, progress, 1200),
+        plan: mergeTxt(prevE.plan, planTxt, 800)
+      };
+      cur[sameIdx] = entry;
+      mode = 'addended';
+    } else {
+      entry = { entryId: newId(), ep, bed: bed || '', day: targetDay, t: nowT, by: whoNow, role: currentRole(), events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
+      cur.push(entry);
+    }
+  }
   if (!saveCourse(ep, cur)) return { err:'This browser could not save the entry (storage full). Print or clear archived packets first.' };
   saveCourseDraft(ep, { day:'', events:'', progress:'', plan:'' });
-  return { ok:true, entry };
+  courseEditId = ''; courseNewMode = false;
+  return { ok:true, entry, mode };
 }
 function rxBedConflicts(list, ex) {
   const seen = new Map(), isStn = !!document.querySelector('meta[name="icu-station"]');
@@ -13893,7 +13976,9 @@ function mergeCourseEntries(incomingEntries, opts) {
     const e = targetEp !== raw.ep ? { ...raw, ep:targetEp, bed:targetBed } : raw;
     if (!byEp.has(e.ep)) byEp.set(e.ep, { list: courseOf(e.ep), delta: 0 });
     const rec = byEp.get(e.ep);
-    if (!rec.list.some(x => x.entryId === e.entryId)) { rec.list.push(e); rec.delta++; }
+    const idx = rec.list.findIndex(x => x.entryId === e.entryId);
+    if (idx < 0) { rec.list.push(e); rec.delta++; }
+    else if ((e.upd || e.t || 0) > (rec.list[idx].upd || rec.list[idx].t || 0)) { rec.list[idx] = e; rec.delta++; }
   }
   byEp.forEach((rec, ep) => {
     if (!rec.delta) return;
@@ -14017,7 +14102,7 @@ function buildCourseDocx(kind, bed, ep, entries) {
   const para = (txt, bold, sz = 22) => `<w:p>${runsWithBreaks(txt, bold, sz)}</w:p>`;
   const sec = (h, lines) => para(h, true, 24) + lines.map(l => para(l, false, 21)).join('');
   const courseParas = entries.length ? entries.flatMap(e => [
-    para(`${e.day} (${when(e.t)} · ${e.by || 'Clinician'} ${e.role || ''})`, true, 21),
+    para(`${e.day} (${when(e.t)} · ${e.by || 'Clinician'} ${e.role || ''}${e.upd && e.upd > e.t ? ` · updated ${when(e.upd)}${e.edBy ? ' by ' + e.edBy : ''}` : ''})`, true, 21),
     ...(e.events ? [para(`Major events: ${e.events}`, false, 21)] : []),
     ...(e.progress ? [para(`Clinical progress: ${e.progress}`, false, 21)] : []),
     ...(e.plan ? [para(`Overall plan: ${e.plan}`, false, 21)] : [])
@@ -14056,22 +14141,35 @@ function buildCourseDocx(kind, bed, ep, entries) {
 
 function renderCourseTab(m) {
   if (bedProblem(S.bed)) { m.innerHTML = `<h2 id="nobed">${newBedText()}</h2><p>Choose or enter a bed first to view or update its Daily Hospital Course.</p>`; return; }
+  if (courseEditEp !== S.ep) { courseEditId = ''; courseNewMode = false; courseEditEp = S.ep; }
   const entries = courseOf(S.ep), sc = stayCodeOf(S.ep), bq = bedQuestion(), dr = courseDraftOf(S.ep);
-  const today = dr.day || new Date(clock()).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  const todayStr = courseTodayStr(), isDemo = isDemoPack();
+  const todayEntry = entries.find(e => courseDayKey(e.day) === courseDayKey(todayStr)) || null;
+  let editing = courseEditId ? (entries.find(e => e.entryId === courseEditId) || null) : null;
+  if (!editing && !courseNewMode && todayEntry) editing = todayEntry;
+  const hasDraft = !!(dr.events || dr.progress || dr.plan);
+  const useDraft = hasDraft && (!editing || !dr.day || courseDayKey(dr.day) === courseDayKey(editing.day));
+  const fDay = useDraft && dr.day ? dr.day : (editing ? editing.day : (dr.day || todayStr));
+  const fEvents = useDraft ? dr.events : (editing ? (editing.events || '') : '');
+  const fProg = useDraft ? dr.progress : (editing ? (editing.progress || '') : '');
+  const fPlan = useDraft ? dr.plan : (editing ? (editing.plan || '') : '');
+  const activeEditId = editing ? editing.entryId : '';
+  const formTitle = editing ? `Edit / Addend entry: ${esc(editing.day)}` : `Add today's entry`;
+  const saveLbl = editing ? 'Update entry' : 'Save entry';
   m.innerHTML = `<h2>Bed ${esc(S.bed)}: Daily Hospital Course <span class="small">Stay ${esc(sc)} (App code — verify wristband)</span></h2>
-    <p class="small">Append-only clinical diary for shift handoffs, consultants, and discharge summaries. Never enter patient name, MRN, or DOB.</p>
+    <p class="small">Daily clinical diary (1 entry per day — auto-loads today's entry to edit or addend). Never enter patient name, MRN, or DOB.</p>
     ${bq ? `<p class="warn"><b>Resolve the yellow box first:</b> ${esc(bq)}. Hospital Course entries, printing, and sharing wait until the patient in this bed is confirmed.</p>` : ''}
     <div class="bar"><button id="cprint" ${entries.length && !bq ? '' : 'disabled'}>Print Hospital Course</button><button id="cdocx-dc" ${entries.length && !bq ? '' : 'disabled'}>Export Discharge Summary (.docx)</button><button id="cdocx-tx" ${entries.length && !bq ? '' : 'disabled'}>Export Transfer Summary (.docx)</button><button id="cqr" ${entries.length && !bq ? '' : 'disabled'}>Send QR</button></div>
-    <div class="panel" style="margin:10px 0"><h3>Add today's entry</h3>
-      <label for="cday">Date / Hospital Day</label><input id="cday" data-cd="day" maxlength="20" value="${esc(today)}" autocomplete="off">
-      <label for="cevents">Major events (procedures, codes, pressors, consults)</label><textarea id="cevents" data-cd="events" rows="2" maxlength="600" placeholder="e.g. Intubated for hypoxic respiratory failure; central line placed">${esc(dr.events)}</textarea>
-      <label for="cprog">Problem-based progress</label><textarea id="cprog" data-cd="progress" rows="3" maxlength="1200" placeholder="e.g. #Shock: norepi weaning; #AKI: UOP improving">${esc(dr.progress)}</textarea>
-      <label for="cplan">Overall plan / disposition</label><textarea id="cplan" data-cd="plan" rows="2" maxlength="800" placeholder="e.g. Daily SBT trial, trend lactate, cardiology f/u">${esc(dr.plan)}</textarea>
+    <div class="panel" id="cform" data-cedit-id="${esc(activeEditId)}" style="margin:10px 0"><div class="citem-h"><h3 style="margin:0">${formTitle}</h3>${editing ? `<div class="bar" style="margin:0">${courseEditId && editing !== todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Cancel edit</button>' : ''}<button type="button" class="ghost" id="cnewday" ${isDemo ? 'disabled' : ''}>+ New day entry</button></div>` : (todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Back to today\'s entry</button>' : '')}</div>
+      <label for="cday">Date / Hospital Day</label><input id="cday" data-cd="day" maxlength="20" value="${esc(fDay)}" autocomplete="off">
+      <label for="cevents">Major events (procedures, codes, pressors, consults)</label><textarea id="cevents" data-cd="events" rows="2" maxlength="600" placeholder="e.g. Intubated for hypoxic respiratory failure; central line placed">${esc(fEvents)}</textarea>
+      <label for="cprog">Problem-based progress</label><textarea id="cprog" data-cd="progress" rows="3" maxlength="1200" placeholder="e.g. #Shock: norepi weaning; #AKI: UOP improving">${esc(fProg)}</textarea>
+      <label for="cplan">Overall plan / disposition</label><textarea id="cplan" data-cd="plan" rows="2" maxlength="800" placeholder="e.g. Daily SBT trial, trend lactate, cardiology f/u">${esc(fPlan)}</textarea>
       <p id="cerr" class="err" role="alert"></p>
-      <div class="bar"><button class="go" id="cadd" ${bq ? 'disabled' : ''}>Append entry</button></div>
+      <div class="bar"><button class="go" id="cadd" ${bq ? 'disabled' : ''}>${saveLbl}</button></div>
     </div>
     <h3>Chronological Diary (${entries.length})</h3>
-    ${entries.length ? entries.slice().reverse().map(e => `<div class="item"><b>${esc(e.day)}</b> <span class="small">${esc(when(e.t))} · ${esc(e.by || '')} (${esc(e.role || 'MD/APP')})</span>${e.events ? `<div class="diarytxt"><b>Events:</b> ${esc(e.events)}</div>` : ''}${e.progress ? `<div class="diarytxt"><b>Progress:</b> ${esc(e.progress)}</div>` : ''}${e.plan ? `<div class="diarytxt"><b>Plan:</b> ${esc(e.plan)}</div>` : ''}</div>`).join('') : '<p class="small">No entries yet for this stay. Append one above so the next team and discharge summary have it ready.</p>'}`;
+    ${entries.length ? entries.slice().reverse().map(e => `<div class="item${activeEditId === e.entryId ? ' cediting' : ''}"><div class="citem-h"><div><b>${esc(e.day)}</b> <span class="small">${esc(when(e.t))} · ${esc(e.by || '')} (${esc(e.role || 'MD/APP')})${e.upd && e.upd > e.t ? ` · updated ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''}</span></div><button type="button" class="ghost" data-cedit="${esc(e.entryId)}" ${isDemo || bq ? 'disabled' : ''}>${activeEditId === e.entryId ? 'Editing' : 'Edit / Addend'}</button></div>${e.events ? `<div class="diarytxt"><b>Events:</b> ${esc(e.events)}</div>` : ''}${e.progress ? `<div class="diarytxt"><b>Progress:</b> ${esc(e.progress)}</div>` : ''}${e.plan ? `<div class="diarytxt"><b>Plan:</b> ${esc(e.plan)}</div>` : ''}</div>`).join('') : '<p class="small">No entries yet for this stay. Add one above so the next team and discharge summary have it ready.</p>'}`;
 }
 
 function renderCoursePrint(bed, ep) {
@@ -14080,7 +14178,7 @@ function renderCoursePrint(bed, ep) {
   const bRec = beds().find(x => x.ep === ep) || (S.ep === ep ? S : null);
   const bedLbl = (bRec && bRec.bed) || bed || '____';
   const blocks = entries.length ? entries.flatMap(e => [
-    el(`<h4>${esc(e.day)} — ${esc(when(e.t))} (${esc(e.by || 'Clinician')} ${esc(e.role || '')})</h4>`, 'hh'),
+    el(`<h4>${esc(e.day)} — ${esc(when(e.t))} (${esc(e.by || 'Clinician')} ${esc(e.role || '')}${e.upd && e.upd > e.t ? ` · updated ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''})</h4>`, 'hh'),
     ...(e.events ? [el(`<b>Major events:</b> ${esc(e.events)}`, 't diarytxt')] : []),
     ...(e.progress ? [el(`<b>Progress:</b> ${esc(e.progress)}`, 't diarytxt')] : []),
     ...(e.plan ? [el(`<b>Plan:</b> ${esc(e.plan)}`, 't diarytxt')] : [])
@@ -14093,21 +14191,39 @@ function renderCoursePrint(bed, ep) {
   flow(blocks, makeCoursePage);
 }
 
+function bedClinicalBrief(ep) {
+  const dn = typeof dailyNoteOf === 'function' ? dailyNoteOf(ep) : null;
+  const f = (dn && dn.f) || {};
+  const cc = String(f.cc || '').trim();
+  const pmh = String(f.pmh || '').trim();
+  const entries = typeof courseOf === 'function' ? courseOf(ep) : [];
+  let events = '', eventsDay = '', plan = '', planDay = '';
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const e = entries[i];
+    if (!events && e.events && String(e.events).trim()) { events = String(e.events).trim(); eventsDay = e.day || ''; }
+    if (!plan && e.plan && String(e.plan).trim()) { plan = String(e.plan).trim(); planDay = e.day || ''; }
+    if (events && plan) break;
+  }
+  return { cc, pmh, events, eventsDay, plan, planDay, courseCount: entries.length };
+}
+
 function renderRoundingWorksheet() {
   const root = $('#print'); root.innerHTML = '';
-  const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true })), all = packets();
+  const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
   const rows = list.map(b => {
-    const sc = stayCodeOf(b.ep), fa = b.factAt || {};
-    const outN = all.filter(p => p.ep === b.ep && p.stage === 'outbox' && hasContent(p)).length;
-    const drN = all.filter(p => p.ep === b.ep && p.stage === 'draft' && hasContent(p)).length;
-    const queue = outN || drN ? `${outN ? `${outN} awaiting print` : ''}${outN && drN ? ', ' : ''}${drN ? `${drN} unfinished` : ''} on this device` : 'None waiting on this device';
-    const c = courseOf(b.ep), lastC = c.at(-1);
-    const factsHtml = `<b>Allergies:</b> ${esc(allergyPrint(b.all))} <span class="covsub">(${esc(b.all ? factAgeStr(fa.all || 0) : 'not entered')})</span><br><b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'} <span class="covsub">(${esc(b.wt ? factAgeStr(fa.wt || 0) : 'not entered')})</span>${b.renal ? `<br><b>Kidneys:</b> ${esc(b.renal)} <span class="covsub">(${esc(factAgeStr(fa.renal || 0))})</span>` : ''}`;
-    return `<tr><td style="height:1.05in"></td><td><b>Bed ${esc(b.bed)}</b><br>Stay ${esc(sc)}<br><span class="covsub">Verify wristband</span></td><td>${factsHtml}</td><td>${esc(queue)}<br><span class="covsub">Course: ${lastC ? `${esc(lastC.day)} (${c.length})` : 'none'}</span></td><td></td></tr>`;
+    const sc = stayCodeOf(b.ep), fa = b.factAt || {}, br = bedClinicalBrief(b.ep);
+    const factsHtml = `<b>Allergies:</b> ${esc(allergyPrint(b.all))} <span class="covsub">(${esc(b.all ? factAgeStr(fa.all || 0) : 'not entered')})</span><br><b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'} <span class="covsub">(${esc(b.wt ? factAgeStr(fa.wt || 0) : 'not entered')})</span>`;
+    const ccPmhHtml = (br.cc || br.pmh)
+      ? `${br.cc ? `<div><b>CC:</b> ${esc(br.cc)}</div>` : ''}${br.pmh ? `<div><b>PMH:</b> ${esc(br.pmh)}</div>` : ''}`
+      : '<span class="covsub">CC / PMH not entered</span>';
+    const courseLine = (br.events || br.plan)
+      ? `${br.events ? `<b>Major events${br.eventsDay ? ` (${esc(br.eventsDay)})` : ''}:</b> ${esc(br.events)}` : ''}${br.events && br.plan ? ' &nbsp;·&nbsp; ' : ''}${br.plan ? `<b>Overall plan / dispo${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}` : ''}`
+      : `<span class="covsub"><b>Major events:</b> ____________________________ &nbsp;&nbsp; <b>Overall plan / dispo:</b> ____________________________</span>`;
+    return `<tr class="rmain"><td style="height:0.9in"></td><td><b>Bed ${esc(b.bed)}</b><br>Stay ${esc(sc)}<br><span class="covsub">Verify wristband</span></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
   });
   paginateTable(root, rows, () => el(`<div class="covhd"><b>ROUNDING WORKSHEET — VERIFY AGAINST CURRENT PAPER CHART</b><span class="pgnum"></span></div>
     <p class="covwarn"><b>NOT A COMPLETE MEDICATION LIST. CONFIDENTIAL — SHRED AFTER USE.</b> Printed ${esc(stamp())} · App v${APP_VERSION}</p>
-    <table class="rtbl"><thead><tr><th style="width:18%">Patient Sticker / Handwrite Name</th><th style="width:12%">Bed &amp; Stay</th><th style="width:28%">Last-Entered Facts &amp; Age</th><th style="width:18%">Device Queue &amp; Diary</th><th style="width:24%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg'));
+    <table class="rtbl rround"><thead><tr><th style="width:18%">Patient Sticker / Handwrite Name</th><th style="width:12%">Bed &amp; Stay</th><th style="width:22%">Allergies &amp; Weight</th><th style="width:26%">CC / PMH</th><th style="width:22%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg'));
 }
 
 function renderRecoveryWorksheet() {
@@ -14214,10 +14330,10 @@ function renderNursePanel() {
   const all = packets().filter(p => p.stage !== 'draft' && hasContent(p)).sort(byBed);
   return `<div class="panel" id="rnpanel"><h2>Nurse View — Unit Follow-Up <span class="small">(Local-Only · Zero mandatory typing)</span></h2>
     <p class="small">1-tap status tracking bound to each packet's exact order revision. Paper remains the official chart &amp; MAR.</p>
-    <div class="bar"><button id="rxgo">Receive QR</button><button id="rnprint">Print Nurse Handoff &amp; Lab Tracker</button><button id="rnqr" ${all.length || allCourses(true).length || (typeof allLabs === 'function' && allLabs(true, false).length) ? '' : 'disabled'}>Send QR</button></div>
+    <div class="bar"><button id="rnprint">Print Nurse Handoff &amp; Lab Tracker</button></div>
     ${all.length ? all.map(p => { const st = nurseRec(p.id, p), sc = stayCodeOf(p.ep), f = st.fields || {};
       const btn = (k, lbl) => { const on = !!(f[k] && f[k].v); return `<button type="button" class="rntick" data-rntick="${esc(p.id)}|${k}" aria-pressed="${on}">${on ? '✓ ' : ''}${lbl}</button>`; };
-      return `<div class="item"><b>Bed ${esc(p.bed)}</b> · Stay ${esc(sc)} · Packet ${esc(p.code)} <span class="small">(${esc(contents(p))})</span>${st.staleRev ? '<div class="warn">Orders in this packet changed since the last RN tick — re-verify against the revised paper printout.</div>' : ''}<div class="chips">${btn('signedInHand','Signed in hand')}${btn('onMar','On MAR')}${btn('labSent','Lab sent')}${btn('resultBack','Result back')}${btn('critTold','Critical — MD told')}</div></div>`; }).join('') : '<p class="small">No active packets on this device yet. Tap "Receive orders via QR" to scan from a provider phone.</p>'}
+      return `<div class="item"><b>Bed ${esc(p.bed)}</b> · Stay ${esc(sc)} · Packet ${esc(p.code)} <span class="small">(${esc(contents(p))})</span>${st.staleRev ? '<div class="warn">Orders in this packet changed since the last RN tick — re-verify against the revised paper printout.</div>' : ''}<div class="chips">${btn('signedInHand','Signed in hand')}${btn('onMar','On MAR')}${btn('labSent','Lab sent')}${btn('resultBack','Result back')}${btn('critTold','Critical — MD told')}</div></div>`; }).join('') : '<p class="small">No active packets on this device yet. Tap <b>Receive QR</b> below to scan from a provider phone.</p>'}
   </div>`;
 }
 function renderNurseHandoffPrint() {
@@ -14242,6 +14358,44 @@ function renderNurseHandoffPrint() {
     <table class="rtbl"><thead><tr><th style="width:18%">Patient Sticker / Name</th><th style="width:12%">Bed &amp; Stay</th><th style="width:22%">Allergies &amp; Weight</th><th style="width:32%">Packet Status &amp; Shift Notes</th><th style="width:16%">Pending Labs / RN Notes</th></tr></thead><tbody></tbody></table>
     <p class="covfoot">Printed ${esc(stamp())} · App v${APP_VERSION}</p>`, 'pg'));
 }
+function collectPrintedReceipts(epsSet) {
+  return packets()
+    .filter(p => wasPrinted(p) && hasContent(p) && (!epsSet || epsSet.has(p.ep)))
+    .map(p => ({ id: p.id, ep: p.ep, sig: ordersSig(p), done: p.done || p.made }));
+}
+function mergePrintedReceipts(list, opts) {
+  let marked = 0, failed = 0;
+  const isStn = !!document.querySelector('meta[name="icu-station"]');
+  const skipEps = (opts && opts.skipEps) || null;
+  for (const r of (list || [])) {
+    if (!r || !r.id || !r.sig) continue;
+    if (skipEps && skipEps.has(r.ep)) continue;
+    const local = stored(r.id);
+    if (!local || wasPrinted(local) || ordersSig(local) !== r.sig) continue;
+    // On Offline Station, never bypass the local print ledger for unprinted outbox orders
+    if (isStn && local.stage !== 'archived') continue;
+    const next = { ...local, stage: 'archived', disposition: 'printed', sent: false, done: Math.max(local.done || 0, r.done || clock()) };
+    if (put(next)) {
+      marked++;
+      if (S.id === local.id) { if (typeof setOpened === 'function') setOpened(null); S = fresh(); }
+    } else failed++;
+  }
+  return { marked, failed };
+}
+function allDailyNotes(activeOnly = false) {
+  const list = beds();
+  const bedByEp = new Map(list.map(b => [b.ep, b.bed]));
+  const out = [];
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith(DNOTE)).forEach(k => {
+      const ep = k.slice(DNOTE.length);
+      if (activeOnly && !bedByEp.has(ep)) return;
+      const rec = dailyNoteOf(ep);
+      if (dailyFilledCount(rec) > 0) out.push({ ...rec, bed: bedByEp.get(ep) || rec.bed });
+    });
+  } catch {}
+  return out.sort((a, b) => (a.bed || '').localeCompare(b.bed || '', 'en', { numeric: true }));
+}
 async function sendExtraQR(title, extra, pkList = []) {
   stopTransfer();
   const omit = [];
@@ -14250,6 +14404,7 @@ async function sendExtraQR(title, extra, pkList = []) {
   let nurseOut = extra && Array.isArray(extra.nurse) ? extra.nurse : [];
   let dnotesOut = extra && Array.isArray(extra.dnotes) ? extra.dnotes : [];
   let labsOut = extra && Array.isArray(extra.labs) ? extra.labs : [];
+  let printedOut = extra && Array.isArray(extra.printed) ? extra.printed : [];
   const pksOut = (pkList || []).filter(Boolean);
   if (bedsOut.some(b => idHits({ ...b, orders:[], notes:{} }).length)) {
     return alert('REMOVE THE PATIENT IDENTIFIER from bed details (e.g. allergies/kidneys) before sharing via QR.');
@@ -14281,33 +14436,40 @@ async function sendExtraQR(title, extra, pkList = []) {
     ...(labsOut.length ? { labs: labsOut } : {}),
     ...(courseOut.length ? { course: courseOut } : {}),
     ...(dnotesOut.length ? { dnotes: dnotesOut } : {}),
-    ...(nurseOut.length ? { nurse: nurseOut } : {})
+    ...(nurseOut.length ? { nurse: nurseOut } : {}),
+    ...(printedOut.length ? { printed: printedOut } : {})
   });
   try {
     body = await encodePackets(pksOut, payloadExtra());
   } catch (e) {
-    // If oversized, gracefully trim oldest course and lab entries (by update/collection recency) until it fits within MAX_BODY
-    let trimmedC = 0, trimmedL = 0;
+    // If oversized, gracefully trim oldest course, labs, and (last) daily notes until it fits within MAX_BODY
+    let trimmedC = 0, trimmedL = 0, trimmedD = 0;
     labsOut = labsOut.slice().sort((a, b) => Math.max(a.upd || 0, a.colT || 0) - Math.max(b.upd || 0, b.colT || 0));
-    while (courseOut.length > 0 || labsOut.length > 0) {
+    dnotesOut = dnotesOut.slice().sort((a, b) => (a.upd || 0) - (b.upd || 0));
+    while (courseOut.length > 0 || labsOut.length > 0 || dnotesOut.length > 0) {
       if (courseOut.length >= labsOut.length && courseOut.length > 0) {
         courseOut = courseOut.slice(Math.max(1, Math.ceil(courseOut.length * 0.25)));
         trimmedC++;
       } else if (labsOut.length > 0) {
         labsOut = labsOut.slice(Math.max(1, Math.ceil(labsOut.length * 0.25)));
         trimmedL++;
+      } else if (dnotesOut.length > 0) {
+        dnotesOut = dnotesOut.slice(1);
+        trimmedD++;
       }
       try { body = await encodePackets(pksOut, payloadExtra()); break; } catch {}
     }
-    if (!body) return alert(e.message);
+    if (!body) return alert(`${e.message}. Try unchecking extra tabs or use each patient's individual QR Sync button.`);
     if (trimmedC) omit.push('older Hospital Course entries (trimmed to fit QR size limit)');
     if (trimmedL) omit.push('older lab entries (trimmed to fit QR size limit)');
+    if (trimmedD) omit.push(`${trimmedD} Daily Note${trimmedD === 1 ? '' : 's'} (trimmed to fit QR size limit — use single-patient QR Sync)`);
   }
   const fr = frames(body), canLow = Math.ceil(body.length / LOW_CHUNK) <= MAX_FRAMES;
   const pkIds = pksOut.map(p => p.id);
   const pkSnaps = Object.fromEntries(pksOut.map(p => [p.id, snapKey(p)]));
   tx = { ids:pkIds, rest:[], snap:pkSnaps, allSnaps:pkSnaps, batchNo:1, totalBatches:1, skipped:[], body, fr, i:0, ms:350, paused:false, low:false, full:false, extraOnly:true };
-  const omitWarn = omit.length ? `<p class="warn"><b>Note:</b> QR cap omitted ${esc(omit.join(', '))}. Print or export .docx for complete history.</p>` : '';
+  const largeWarn = (fr.length > 20 || omit.length) ? `<p class="warn" id="qrlargewarn"><b>Large QR transfer (${fr.length} code${fr.length === 1 ? '' : 's'} — slower to scan).</b> Uncheck extra tabs above (or use <b>Last 3d</b> for Hospital Course), or use each patient's individual <b>QR Sync</b> button for faster scanning.</p>` : '';
+  const omitWarn = omit.length ? `<p class="warn"><b>Note:</b> QR cap omitted ${esc(omit.join(', '))}. Use single-patient QR Sync, print, or export .docx for complete history.</p>` : '';
   const dupOrderWarn = pksOut.length ? `<p class="warn"><b>Includes ${plural(pksOut.length, 'unprinted outbox packet')}:</b> once the receiving device accepts them, press <b>Receiver has orders: mark handed off</b> so the same orders are not printed on both devices.</p>` : '';
   const liveLabsOut = labsOut.filter(x => !x.del).length;
   const summaryBits = [
@@ -14318,7 +14480,7 @@ async function sendExtraQR(title, extra, pkList = []) {
     nurseOut.length && `${nurseOut.length} RN status`,
     pksOut.length && `${pksOut.length} outbox packet${pksOut.length === 1 ? '' : 's'}`
   ].filter(Boolean).join(' · ');
-  $('#main').innerHTML = `<div id="txbox"><h2>${esc(title)}</h2>${summaryBits ? `<p class="small"><b>Included:</b> ${esc(summaryBits)}</p>` : ''}${dupOrderWarn}${omitWarn}<p>On the receiving device press <b>Receive QR</b> and scan this code.</p>
+  $('#main').innerHTML = `<div id="txbox"><h2>${esc(title)}</h2>${summaryBits ? `<p class="small"><b>Included:</b> ${esc(summaryBits)}</p>` : ''}${largeWarn}${dupOrderWarn}${omitWarn}<p>On the receiving device press <b>Receive QR</b> and scan this code.</p>
     <canvas id="qr" class="qr" role="img" aria-label="Transfer code"></canvas><p id="qrn" class="small"></p>
     <div class="bar">${pksOut.length ? `<button class="go" id="txdone">Receiver has orders: mark handed off</button><button id="txstop">Done (keep in outbox)</button>` : '<button class="go" id="txstop">Done</button>'}<button id="txpause">Pause</button><button id="txprev">Prev</button><button id="txnext">Next</button><button id="txslow">Slower</button>${canLow ? '<button id="txdense">Larger blocks</button>' : ''}<button id="txfull">Full screen</button><button id="txfile">Save as file instead</button></div>
     <p class="small">Anyone who can film this screen can read this clinical summary. Shield it from others.</p></div>`;
@@ -14329,31 +14491,6 @@ async function sendExtraQR(title, extra, pkList = []) {
   me.rebuild = () => { me.fr = frames(me.body, me.low ? LOW_CHUNK : CHUNK); me.i = 0; me.pass = 0; me.draw(); me.run(); };
   tick(); me.run(); $('#main').scrollIntoView();
   if (typeof auditLog === 'function') auditLog(`Opened Send QR: ${title}${summaryBits ? ` (${summaryBits})` : ''}`, bedsOut.length === 1 ? bedsOut[0].bed : '');
-}
-
-function openServiceSharePanel() {
-  const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
-  if (!list.length) return alert('Add at least one bed to My beds before sharing your patient list.');
-  const isStn = !!document.querySelector('meta[name="icu-station"]');
-  const allC = allCourses(true), cutoff = clock() - 3 * 24 * H, recentC = allC.filter(e => (e.t || 0) >= cutoff);
-  const allL = typeof allLabs === 'function' ? allLabs(true, false) : [];
-  const outPks = isStn ? [] : packets().filter(p => p.stage === 'outbox' && hasContent(p) && !strayed(p) && !badOrders(p));
-  $('#main').innerHTML = `<div class="panel" id="sharebox">
-    <h2>Share Service Patient List via QR</h2>
-    <p class="small">Hand off your ICU census, Stay Codes, weights, allergies, kidney function, lab results, and Hospital Course to an incoming provider, print laptop, or Offline Unit Station — zero Wi-Fi or cloud.</p>
-    <p><b>Active beds on this device (${list.length}):</b> ${esc(list.map(b => 'Bed ' + b.bed).join(', '))}</p>
-    ${allL.length ? `<label class="row"><input type="checkbox" id="sllabs" checked><span><b>Include ${allL.length} lab flowsheet result${allL.length === 1 ? '' : 's'}</b> (merges cleanly into receiving device's flowsheet)</span></label>` : ''}
-    <fieldset style="border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin:10px 0">
-      <legend><b>Daily Hospital Course entries to include</b></legend>
-      <label class="row"><input type="radio" name="slcourse" value="3d" checked><span><b>Last 3 days</b> (${recentC.length} entr${recentC.length === 1 ? 'y' : 'ies'} — fastest QR scan)</span></label>
-      <label class="row"><input type="radio" name="slcourse" value="all"><span><b>Full stay history</b> (${allC.length} entr${allC.length === 1 ? 'y' : 'ies'})</span></label>
-      <label class="row"><input type="radio" name="slcourse" value="none"><span><b>Beds &amp; demographics only</b> (no Hospital Course)</span></label>
-    </fieldset>
-    ${outPks.length ? `<label class="row"><input type="checkbox" id="sloutbox"><span><b>Also include ${outPks.length} unprinted Outbox packet${outPks.length === 1 ? '' : 's'}</b> (recommended for syncing to a print laptop or Offline Station; leave unchecked for provider shift handoff so orders aren’t printed twice)</span></label>` : ''}
-    <div class="bar"><button class="go" id="sharelistgo">Send QR</button><button id="sharelistback">Cancel</button></div>
-    <p class="small">Existing beds on the receiving device are never silently overwritten — any allergy/weight/bed conflicts are held for review, and labs &amp; Hospital Course entries merge cleanly without overwriting notes.</p>
-  </div>`;
-  $('#main').scrollIntoView();
 }
 
 function renderCalibrationPage() {
@@ -14395,6 +14532,7 @@ const DAILY_FIELDS = {
   code:      { l:'Code status & family / surrogate discussion', rows:2, ph:'Documented goals of care and family communication' },
   cctime:    { l:'Critical care time (excluding procedures)', rows:1, ph:'e.g., 45 minutes total critical care time' }
 };
+const CC_TIME_ATTEST = 'Critical care attestation: Total time documented above was personally spent evaluating, managing, and providing direct critical care to this critically ill patient (including bedside care, review of labs/imaging/records, care coordination, and family/surrogate discussions when the patient was unable to participate), exclusive of time spent performing separately billable procedures, teaching, and care of other patients.';
 const DAILY_SCHEMAS = {
   prog: { title:'ICU Daily Progress Note (APSO)', short:'Daily Progress Note (APSO)', keys:['hd','assess','plan','subj','vitals','exam','data','checklist','code','cctime'] },
   hp:   { title:'ICU Admission H&P', short:'Admission H&P', keys:['cc','hpi','pmh','meds','allergies','sh','ros','vitals','exam','data','assess','plan','code','cctime'] }
@@ -14514,7 +14652,9 @@ function renderDailyNoteTab(m) {
     <div id="dnform" data-dnep="${esc(S.ep)}" data-dnupd="${rec.upd || 0}">${schema.keys.map(k => {
       const def = DAILY_FIELDS[k];
       const ph = k === 'allergies' && S.all ? `Bed allergy header: ${S.all} (add reaction details here if needed)` : def.ph;
-      return `<div class="dn-sec"><label for="dnf_${k}">${esc(def.l)}${sharedKeys.has(k) ? '<span>Shared between H&amp;P &amp; Progress Note</span>' : ''}</label><textarea id="dnf_${k}" data-dnk="${k}" maxlength="${DAILY_MAX_FIELD}" class="${def.tall ? 'tall' : ''}" rows="${def.rows}" placeholder="${esc(ph)}" ${isDemo ? 'disabled' : ''}>${esc(rec.f[k] || '')}</textarea></div>`;
+      const autoLabs = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(S.ep, false) : '';
+      const ccFine = k === 'cctime' ? `<p class="dn-attest"><b>Auto-included on print/.docx when time is entered:</b> ${esc(CC_TIME_ATTEST)}</p>` : '';
+      return `<div class="dn-sec"><label for="dnf_${k}">${esc(def.l)}${sharedKeys.has(k) ? '<span>Shared between H&amp;P &amp; Progress Note</span>' : ''}</label>${autoLabs}<textarea id="dnf_${k}" data-dnk="${k}" maxlength="${DAILY_MAX_FIELD}" class="${def.tall ? 'tall' : ''}" rows="${def.rows}" placeholder="${esc(ph)}" ${isDemo ? 'disabled' : ''}>${esc(rec.f[k] || '')}</textarea>${ccFine}</div>`;
     }).join('')}</div>
     ${extraFilled.length ? `<div class="dn-tray" id="dntray">
       <h3>Saved fields from ${esc(otherSchema.short)} (reference only — NOT printed in this note)</h3>
@@ -14549,10 +14689,13 @@ function renderDailyNotePrint(bed, ep, noteType) {
   let count = 0;
   for (const k of schema.keys) {
     const val = String((rec.f && rec.f[k]) || '').trim();
-    if (!val) continue;
+    const autoLabsHtml = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(ep, true) : '';
+    if (!val && !autoLabsHtml) continue;
     count++;
     blocks.push(el(`<h4>${esc(DAILY_FIELDS[k].l)}</h4>`, 'hh'));
-    val.split(/\r?\n/).forEach(line => { const p = el('', 't cp'); p.textContent = line || ' '; blocks.push(p); });
+    if (autoLabsHtml) blocks.push(el(autoLabsHtml, 'cp'));
+    if (val) val.split(/\r?\n/).forEach(line => { const p = el('', 't cp'); p.textContent = line || ' '; blocks.push(p); });
+    if (k === 'cctime' && val) { const att = el('', 't cp dn-attest-prt'); att.textContent = CC_TIME_ATTEST; blocks.push(att); }
   }
   if (!count) blocks.push(el('<i>No sections filled in for this note type.</i>', 'cp'));
   blocks.push(el('<p style="margin-top:10px"><b>Provider Name / Signature / Date &amp; Time:</b> ____________________________________________</p>', 'cp'));
@@ -14590,7 +14733,10 @@ function buildDailyNoteDocx(bed, ep, rec) {
   const demoBar = isDemo ? para('EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE', true, 24) : '';
   const secs = schema.keys.map(k => {
     const v = String((rec.f && rec.f[k]) || '').trim();
-    return v ? para(DAILY_FIELDS[k].l, true, 24) + para(v, false, 21) : '';
+    const autoTxt = k === 'data' && typeof format24hLabsText === 'function' ? format24hLabsText(ep) : '';
+    const attestTxt = k === 'cctime' && v ? CC_TIME_ATTEST : '';
+    const combined = [autoTxt && `Last 24h Labs:\n${autoTxt}`, v, attestTxt].filter(Boolean).join('\n');
+    return combined ? para(DAILY_FIELDS[k].l, true, 24) + para(combined, false, 20) : '';
   }).join('') || para('No sections filled in for this note type.', false, 21);
   const body = demoBar + para(schema.title, true, 28)
     + para(`Bed ${bed || '____'} · Stay ${stayCodeOf(ep)} · Date ${rec.date || dailyTodayStr()} · Exported ${stamp()}`, false, 18)
@@ -15489,7 +15635,7 @@ function initV2() {
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && document.body.classList.contains('screen-locked')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
-  addEventListener('pageshow', e => { if (e.persisted && vaultEnabled()) location.reload(); });
+  addEventListener('pageshow', e => { if (e.persisted && vaultEnabled()) { allowLeaveApp = true; location.reload(); } });
   addEventListener('storage', e => {
     if (e.key === VAULT && !vaultEnabled() && document.body.classList.contains('screen-locked')) {
       clearVaultMemory();
@@ -15529,9 +15675,22 @@ document.addEventListener('input', ev => {
   if (t.matches && (t.matches('#dnform textarea[data-dnk]') || t.id === 'dndate')) {
     if (isDemoPack()) return;
     dnDirty = true;
-    if (t.value && t.value.length >= DAILY_MAX_FIELD && $('#dnerr')) $('#dnerr').textContent = `Section reached the ${DAILY_MAX_FIELD.toLocaleString()}-character limit.`;
     clearTimeout(window._dnSaveT);
-    window._dnSaveT = setTimeout(() => { const res = saveDailyFromUI(true); if (res && res.err && $('#dnerr')) $('#dnerr').textContent = res.err; }, 350);
+    window._dnSaveT = 0;
+    const res = saveDailyFromUI(true);
+    if (res && res.err) {
+      if ($('#dnerr')) $('#dnerr').textContent = res.err;
+    } else if (t.value && t.value.length >= DAILY_MAX_FIELD && $('#dnerr')) {
+      $('#dnerr').textContent = `Section reached the ${DAILY_MAX_FIELD.toLocaleString()}-character limit.`;
+    }
+  }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t && t.id === 'dndate' && !isDemoPack()) {
+    dnDirty = true;
+    const res = saveDailyFromUI(true);
+    if (res && res.err && $('#dnerr')) $('#dnerr').textContent = res.err;
   }
 });
 document.addEventListener('keydown', ev => {
@@ -15689,9 +15848,28 @@ document.addEventListener('click', async ev => {
   if (d.favOrd) { ev.stopPropagation(); toggleFav('orders', d.favOrd); renderMain(); return; }
   if (d.favSet) { ev.stopPropagation(); toggleFav('sets', d.favSet); renderMain(); return; }
   if (b.id === 'cadd') {
-    const res = addCourseEntry(S.ep, S.bed, { day:$('#cday')?.value, events:$('#cevents')?.value, progress:$('#cprog')?.value, plan:$('#cplan')?.value });
+    const activeEditId = $('#cform')?.dataset?.ceditId || '';
+    const res = addCourseEntry(S.ep, S.bed, { day:$('#cday')?.value, events:$('#cevents')?.value, progress:$('#cprog')?.value, plan:$('#cplan')?.value }, activeEditId);
     if (res.err) { if ($('#cerr')) $('#cerr').textContent = res.err; return; }
-    msg = 'Hospital Course entry appended.'; renderBedBar(); renderMain(); return;
+    msg = res.mode === 'updated' ? 'Hospital Course entry updated.' : res.mode === 'addended' ? `Hospital Course entry addended (${res.entry.day}).` : 'Hospital Course entry appended.';
+    renderBedBar(); renderMain(); return;
+  }
+  if (d.cedit) {
+    if (isDemoPack()) return;
+    courseEditEp = S.ep; courseEditId = d.cedit; courseNewMode = false;
+    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    renderMain(); $('#cevents')?.focus(); return;
+  }
+  if (b.id === 'cnewday') {
+    if (isDemoPack()) return;
+    courseEditEp = S.ep; courseEditId = ''; courseNewMode = true;
+    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    renderMain(); $('#cday')?.focus(); $('#cday')?.select(); return;
+  }
+  if (b.id === 'ccanceledit') {
+    courseEditEp = S.ep; courseEditId = ''; courseNewMode = false;
+    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    renderMain(); return;
   }
   if (b.id === 'cprint') { if (bedQuestion()) return alert(bedQuestion()); prev = { t:'course', bed:S.bed, ep:S.ep }; render(); return; }
   if (b.id === 'cdocx-dc' || b.id === 'cdocx-tx') {
@@ -15707,36 +15885,8 @@ document.addEventListener('click', async ev => {
     await sendExtraQR(`Share Hospital Course: Bed ${S.bed}`, { course: courseOf(S.ep), beds: br ? [br] : [] });
     return;
   }
-  if (b.id === 'syncallqr') {
-    const isStn = !!document.querySelector('meta[name="icu-station"]');
-    const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
-    const bedByEp = new Map(list.map(x => [x.ep, x.bed]));
-    const allC = allCourses(true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x);
-    const allL = typeof allLabs === 'function' ? allLabs(true, true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x) : [];
-    const allN = isStn ? [] : allNurseRecs();
-    const outAll = isStn ? [] : packets().filter(p => p.stage === 'outbox' && hasContent(p)).sort(byBed);
-    const flagged = outAll.filter(p => strayed(p) || badOrders(p) || idHits(p).length || (typeof offPaperFor === 'function' && offPaperFor(p)));
-    const goodPks = outAll.filter(p => !flagged.includes(p));
-    if (flagged.length && !confirm(`Note: ${flagged.length} outbox packet(s) have warnings or incomplete fields and will be skipped (${flagged.map(label).join(', ')}).\n\nContinue QRSync Patient List with the remaining data?`)) return;
-    if (!list.length && !allC.length && !allL.length && !allN.length && !goodPks.length) return alert('Nothing ready to sync via QR yet.');
-    await sendExtraQR(`QRSync Patient List (${list.length} bed${list.length === 1 ? '' : 's'})`, { beds: list, labs: allL, course: allC, nurse: allN }, goodPks);
-    if (isStn && typeof log === 'function') log(`Opened QRSync Unit (${list.length} beds)`);
-    return;
-  }
-  if (b.id === 'sharelist') { openServiceSharePanel(); return; }
-  if (b.id === 'sharelistback') { render(); return; }
-  if (b.id === 'sharelistgo') {
-    const isStn = !!document.querySelector('meta[name="icu-station"]');
-    const mode = ($('input[name="slcourse"]:checked') || {}).value || '3d';
-    const incLabs = !$('#sllabs') || !!$('#sllabs').checked;
-    const incOut = !isStn && !!($('#sloutbox') && $('#sloutbox').checked);
-    const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
-    const bedByEp = new Map(list.map(x => [x.ep, x.bed]));
-    const allC = allCourses(true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x);
-    const labSel = incLabs && typeof allLabs === 'function' ? allLabs(true, true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x) : [];
-    const courseSel = mode === 'none' ? [] : mode === 'all' ? allC : allC.filter(e => (e.t || 0) >= clock() - 3 * 24 * H);
-    const pkSel = incOut ? packets().filter(p => p.stage === 'outbox' && hasContent(p) && !strayed(p) && !badOrders(p) && !idHits(p).length && !(typeof offPaperFor === 'function' && offPaperFor(p))).sort(byBed) : [];
-    await sendExtraQR(`Service Patient List Handoff (${list.length} bed${list.length === 1 ? '' : 's'})`, { beds: list, labs: labSel, course: courseSel }, pkSel);
+  if (b.id === 'listqr' || b.id === 'syncallqr') {
+    if (typeof launchListQR === 'function') await launchListQR();
     return;
   }
   if (b.id === 'roundsheet') { prev = { t:'rounding' }; render(); return; }
@@ -15750,12 +15900,6 @@ document.addEventListener('click', async ev => {
     renderMain(); return;
   }
   if (b.id === 'rnprint') { prev = { t:'rnhandoff' }; render(); return; }
-  if (b.id === 'rnqr') {
-    const activeNotes = allCourses(true).filter(e => e.role === 'RN');
-    const activeLabs = typeof allLabs === 'function' ? allLabs(true, true) : [];
-    await sendExtraQR('Share nursing follow-up, labs & shift notes', { nurse: allNurseRecs(), labs: activeLabs, course: activeNotes, beds: beds() });
-    return;
-  }
   if (d.recon) {
     const p = stored(d.recon); if (!p) return;
     const err = checkReconSafety(p);
@@ -15796,7 +15940,8 @@ document.addEventListener('click', async ev => {
     const rec = isDemo ? dailyNoteOf(S.ep) : (() => { const r = saveDailyFromUI(false); if (r.err) { if ($('#dnerr')) $('#dnerr').textContent = r.err; return null; } return r.rec; })();
     if (!rec) return;
     const schema = DAILY_SCHEMAS[rec.type] || DAILY_SCHEMAS.prog;
-    if (!schema.keys.some(k => String((rec.f && rec.f[k]) || '').trim())) { if ($('#dnerr')) $('#dnerr').textContent = 'Enter at least one section in this note type before printing.'; return; }
+    const hasAutoLabs = schema.keys.includes('data') && typeof collect24hLabs === 'function' && !!collect24hLabs(S.ep);
+    if (!hasAutoLabs && !schema.keys.some(k => String((rec.f && rec.f[k]) || '').trim())) { if ($('#dnerr')) $('#dnerr').textContent = 'Enter at least one section in this note type before printing.'; return; }
     prev = { t:'dnote', bed:S.bed, ep:S.ep, noteType:rec.type }; render(); return;
   }
   if (b.id === 'dndocx') {
@@ -16494,9 +16639,97 @@ function renderLabsPrint(bed, ep) {
   });
 }
 
-/* ---- Live Per-Patient QR Sync (launchable right from Patient List / Unit Board / Labs) ---- */
-let patQrCtx = null;
+const LAB_SHORT = {
+  na:'Na', k:'K', cl:'Cl', hco3:'HCO3', bun:'BUN', cr:'Cr', glu:'Glu', ca:'Ca', ica:'iCa', mg:'Mg', phos:'Phos',
+  wbc:'WBC', hgb:'Hgb', hct:'Hct', plt:'Plt',
+  inr:'INR', pt:'PT', aptt:'aPTT', fib:'Fib', antixa:'aXa',
+  ast:'AST', alt:'ALT', alp:'ALP', tbili:'TBil', alb:'Alb', lip:'Lip',
+  lact:'Lact', ph:'pH', pco2:'pCO2', po2:'pO2', abghco3:'aHCO3', be:'BE', sao2:'SaO2',
+  trop:'Trop', bnp:'BNP', pct:'PCT', crp:'CRP', ck:'CK',
+  bldcx:'BCx', resp:'RVP', ua:'UA', ucx:'UCx', spucx:'SpCx', cdiff:'Cdiff', utox:'UTox', type:'T&S', preg:'hCG'
+};
+const LAB_FB_BMP = ['na','k','cl','hco3','bun','cr','glu'];
+const LAB_FB_CBC = ['wbc','hgb','hct','plt'];
+const LAB_FB_COAG = ['pt','aptt','inr'];
+const LAB_FB_ALL = new Set([...LAB_FB_BMP, ...LAB_FB_CBC, ...LAB_FB_COAG]);
+
+function collect24hLabs(ep) {
+  if (!ep) return null;
+  const cutoff = clock() - 24 * H;
+  const live = labsOf(ep, false).filter(e => e && (e.colT || e.t || 0) >= cutoff);
+  if (!live.length) return null;
+  // Keep latest result per lab key within last 24h so notes stay ultra-compact
+  const latest = new Map();
+  let newestT = 0;
+  for (const e of live) {
+    const ts = e.colT || e.t || 0;
+    if (ts > newestT) newestT = ts;
+    const prev = latest.get(e.k);
+    if (!prev || ts > (prev.colT || prev.t || 0) || (ts === (prev.colT || prev.t || 0) && (e.upd || 0) >= (prev.upd || 0))) {
+      latest.set(e.k, e);
+    }
+  }
+  const hasBmp = LAB_FB_BMP.some(k => latest.has(k));
+  const hasCbc = LAB_FB_CBC.some(k => latest.has(k));
+  const hasCoag = LAB_FB_COAG.some(k => latest.has(k));
+  const others = [];
+  for (const [k, e] of latest.entries()) {
+    if (!LAB_FB_ALL.has(k)) others.push(e);
+  }
+  return { latest, newestT, hasBmp, hasCbc, hasCoag, others, count: latest.size };
+}
+
+function fmtLabValHtml(e) {
+  if (!e) return '<span class="fb-na">—</span>';
+  const f = e.flag === 'C' ? '!' : (e.flag || '');
+  const cls = e.flag === 'C' ? 'fb-crit' : e.flag ? 'fb-abn' : '';
+  return cls ? `<b class="${cls}">${esc(e.v)}${f}</b>` : esc(e.v);
+}
+function fmtLabValTxt(e) {
+  if (!e) return '-';
+  return `${e.v}${e.flag === 'C' ? '!' : (e.flag || '')}`;
+}
+function shortLabLbl(e) {
+  return LAB_SHORT[e.k] || String(e.lbl || e.k).slice(0, 10);
+}
+
+function render24hLabsHtml(ep, forPrint = false) {
+  const data = collect24hLabs(ep);
+  if (!data) return '';
+  const g = k => data.latest.get(k);
+  const bones = [];
+  if (data.hasBmp) {
+    bones.push(`<div class="fb fb-bmp" aria-label="BMP fishbone"><span class="fb-lbl">BMP</span><div class="fb-grid"><span class="fb-c fb-t fb-r" title="Na">${fmtLabValHtml(g('na'))}</span><span class="fb-c fb-t fb-r" title="Cl">${fmtLabValHtml(g('cl'))}</span><span class="fb-c fb-t" title="BUN">${fmtLabValHtml(g('bun'))}</span><span class="fb-c fb-r" title="K">${fmtLabValHtml(g('k'))}</span><span class="fb-c fb-r" title="HCO3">${fmtLabValHtml(g('hco3'))}</span><span class="fb-c" title="Cr">${fmtLabValHtml(g('cr'))}</span></div><span class="fb-fork fb-fork-r" title="Glucose"><svg class="fb-v" viewBox="0 0 8 26" aria-hidden="true"><path d="M8 1L1 13L8 25"/></svg><span>${fmtLabValHtml(g('glu'))}</span></span></div>`);
+  }
+  if (data.hasCbc) {
+    bones.push(`<div class="fb fb-cbc" aria-label="CBC fishbone"><span class="fb-lbl">CBC</span><span class="fb-fork fb-fork-l" title="WBC"><span>${fmtLabValHtml(g('wbc'))}</span><svg class="fb-v" viewBox="0 0 8 26" aria-hidden="true"><path d="M0 1L7 13L0 25"/></svg></span><div class="fb-stack"><span class="fb-c fb-t" title="Hgb">${fmtLabValHtml(g('hgb'))}</span><span class="fb-c" title="Hct">${fmtLabValHtml(g('hct'))}</span></div><span class="fb-fork fb-fork-r" title="Plt"><svg class="fb-v" viewBox="0 0 8 26" aria-hidden="true"><path d="M8 1L1 13L8 25"/></svg><span>${fmtLabValHtml(g('plt'))}</span></span></div>`);
+  }
+  if (data.hasCoag) {
+    bones.push(`<div class="fb fb-coag" aria-label="Coags fishbone"><span class="fb-lbl">Coag</span><div class="fb-stack"><span class="fb-c fb-t" title="PT">${fmtLabValHtml(g('pt'))}</span><span class="fb-c" title="aPTT">${fmtLabValHtml(g('aptt'))}</span></div><span class="fb-fork fb-fork-r" title="INR"><svg class="fb-v" viewBox="0 0 8 26" aria-hidden="true"><path d="M0 1L7 13L0 25"/></svg><span>${fmtLabValHtml(g('inr'))}</span></span></div>`);
+  }
+  const otherBits = data.others.map(e => `${esc(shortLabLbl(e))} ${fmtLabValHtml(e)}`).join(' · ');
+  const stampTxt = data.newestT ? `latest ${esc(labColHeader(data.newestT).short)}` : '';
+  return `<div class="${forPrint ? 'dn-labs-prt' : 'dn-labs'}" id="${forPrint ? '' : 'dn24labs'}"><div class="dn-labs-h"><b>Last 24h Labs${forPrint ? '' : ' (auto-pulled)'}</b>${stampTxt ? `<span>${stampTxt}</span>` : ''}</div>${bones.length ? `<div class="fbarrow">${bones.join('')}</div>` : ''}${otherBits ? `<div class="fb-other">${otherBits}</div>` : ''}</div>`;
+}
+
+function format24hLabsText(ep) {
+  const data = collect24hLabs(ep);
+  if (!data) return '';
+  const g = k => data.latest.get(k);
+  const lines = [];
+  const head = [];
+  if (data.hasBmp) head.push(`BMP: ${fmtLabValTxt(g('na'))}|${fmtLabValTxt(g('cl'))}|${fmtLabValTxt(g('bun'))} / ${fmtLabValTxt(g('k'))}|${fmtLabValTxt(g('hco3'))}|${fmtLabValTxt(g('cr'))} < ${fmtLabValTxt(g('glu'))}`);
+  if (data.hasCbc) head.push(`CBC: ${fmtLabValTxt(g('wbc'))} > ${fmtLabValTxt(g('hgb'))}/${fmtLabValTxt(g('hct'))} < ${fmtLabValTxt(g('plt'))}`);
+  if (data.hasCoag) head.push(`Coag: ${fmtLabValTxt(g('pt'))}/${fmtLabValTxt(g('aptt'))} > INR ${fmtLabValTxt(g('inr'))}`);
+  if (head.length) lines.push(head.join('   '));
+  if (data.others.length) lines.push(data.others.map(e => `${shortLabLbl(e)} ${fmtLabValTxt(e)}`).join(' · '));
+  return lines.join('\n');
+}
+
+/* ---- Live Per-Patient & List QR Sync (launchable right from Patient List / Unit Board / Labs) ---- */
+let patQrCtx = null, listQrCtx = null, qrDrawSeq = 0;
 async function launchPatientQR(bed, opts = {}) {
+  listQrCtx = null;
   const r = bedRec(bed);
   if (!r) return alert(`Bed ${bed} is not saved yet.`);
   const isStn = !!document.querySelector('meta[name="icu-station"]');
@@ -16509,10 +16742,11 @@ async function launchPatientQR(bed, opts = {}) {
   const outAll = !isStn ? packets().filter(p => p.ep === r.ep && p.stage === 'outbox' && hasContent(p)).sort(byBed) : [];
   const goodPks = outAll.filter(p => !strayed(p) && !badOrders(p) && !idHits(p).length && !(typeof offPaperFor === 'function' && offPaperFor(p)));
   const skippedPks = outAll.filter(p => !goodPks.includes(p));
+  const printed = typeof collectPrintedReceipts === 'function' ? collectPrintedReceipts(new Set([r.ep])) : [];
 
   patQrCtx = {
     bed: r.bed, ep: r.ep, bedRec: r, isStn,
-    labs, liveLabsN, course, dnote: hasDnote ? { ...dnote, bed: r.bed } : null, nurse, goodPks, skippedPks,
+    labs, liveLabsN, course, dnote: hasDnote ? { ...dnote, bed: r.bed } : null, nurse, goodPks, skippedPks, printed,
     inc: {
       labs: opts.labs !== undefined ? !!opts.labs : labs.length > 0,
       course: opts.course !== undefined ? !!opts.course : course.length > 0,
@@ -16526,16 +16760,18 @@ async function launchPatientQR(bed, opts = {}) {
 
 async function redrawPatientQR() {
   const ctx = patQrCtx; if (!ctx) return;
+  const seq = ++qrDrawSeq;
   const extra = {
     beds: [ctx.bedRec],
     ...(ctx.inc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
     ...(ctx.inc.course && ctx.course.length ? { course: ctx.course } : {}),
     ...(ctx.inc.dnote && ctx.dnote ? { dnotes: [ctx.dnote] } : {}),
-    ...(ctx.inc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {})
+    ...(ctx.inc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
+    ...(ctx.printed && ctx.printed.length ? { printed: ctx.printed } : {})
   };
   const pks = ctx.inc.orders ? ctx.goodPks : [];
   await sendExtraQR(`QR Sync: Bed ${ctx.bed} (Stay ${stayCodeOf(ctx.ep)})`, extra, pks);
-  const box = $('#txbox'); if (!box || patQrCtx !== ctx) return;
+  const box = $('#txbox'); if (!box || patQrCtx !== ctx || qrDrawSeq !== seq) return;
   const labChipLbl = ctx.liveLabsN ? `Labs (${ctx.liveLabsN})` : `Lab removals (${ctx.labs.length})`;
   const chips = [
     `<span class="stpill st-done">✓ Bed details</span>`,
@@ -16551,6 +16787,73 @@ async function redrawPatientQR() {
   const h2 = box.querySelector('h2');
   if (h2) h2.after(bar);
   if (ctx.isStn && typeof log === 'function') log(`Opened QR Sync for bed ${ctx.bed}`, ctx.bed);
+}
+
+async function launchListQR(opts = {}) {
+  patQrCtx = null;
+  const isStn = !!document.querySelector('meta[name="icu-station"]');
+  const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
+  if (!list.length) return alert('Add at least one bed to My beds before sending a List QR.');
+  const bedByEp = new Map(list.map(x => [x.ep, x.bed]));
+  const epsSet = new Set(list.map(x => x.ep));
+  const labs = typeof allLabs === 'function' ? allLabs(true, true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x) : [];
+  const liveLabsN = labs.filter(x => !x.del).length;
+  const courseAll = typeof allCourses === 'function' ? allCourses(true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x) : [];
+  const cutoff = clock() - 3 * 24 * H;
+  const course3d = courseAll.filter(e => (e.t || 0) >= cutoff);
+  const dnotes = !isStn && typeof allDailyNotes === 'function' ? allDailyNotes(true) : [];
+  const nurse = !isStn && typeof allNurseRecs === 'function' ? allNurseRecs() : [];
+  const outAll = !isStn ? packets().filter(p => p.stage === 'outbox' && hasContent(p)).sort(byBed) : [];
+  const goodPks = outAll.filter(p => !strayed(p) && !badOrders(p) && !idHits(p).length && !(typeof offPaperFor === 'function' && offPaperFor(p)));
+  const skippedPks = outAll.filter(p => !goodPks.includes(p));
+  const printed = typeof collectPrintedReceipts === 'function' ? collectPrintedReceipts(epsSet) : [];
+
+  listQrCtx = {
+    isStn, beds: list, labs, liveLabsN, courseAll, course3d, dnotes, nurse, goodPks, skippedPks, printed,
+    inc: {
+      orders: isStn ? false : !!opts.orders,
+      labs: !!opts.labs,
+      course: !!opts.course,
+      courseRange: opts.courseRange === 'all' ? 'all' : '3d',
+      dnote: isStn ? false : !!opts.dnote,
+      nurse: isStn ? false : !!opts.nurse
+    }
+  };
+  await redrawListQR();
+}
+
+async function redrawListQR() {
+  const ctx = listQrCtx; if (!ctx) return;
+  const seq = ++qrDrawSeq;
+  const courseSel = !ctx.inc.course ? [] : (ctx.inc.courseRange === 'all' ? ctx.courseAll : ctx.course3d);
+  const extra = {
+    beds: ctx.beds,
+    ...(ctx.inc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
+    ...(courseSel.length ? { course: courseSel } : {}),
+    ...(ctx.inc.dnote && ctx.dnotes.length ? { dnotes: ctx.dnotes } : {}),
+    ...(ctx.inc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
+    ...(ctx.printed && ctx.printed.length ? { printed: ctx.printed } : {})
+  };
+  const pks = ctx.inc.orders ? ctx.goodPks : [];
+  await sendExtraQR(`List QR (${ctx.beds.length} bed${ctx.beds.length === 1 ? '' : 's'})`, extra, pks);
+  const box = $('#txbox'); if (!box || listQrCtx !== ctx || qrDrawSeq !== seq) return;
+  const labChipLbl = ctx.liveLabsN ? `Labs (${ctx.liveLabsN})` : `Lab removals (${ctx.labs.length})`;
+  const courseN = ctx.inc.courseRange === 'all' ? ctx.courseAll.length : ctx.course3d.length;
+  const chips = [
+    `<span class="stpill st-done">✓ Patient list &amp; demographics (${ctx.beds.length})</span>`,
+    !ctx.isStn && ctx.goodPks.length ? `<button type="button" class="qrchip" data-lqr="orders" aria-pressed="${ctx.inc.orders}">${ctx.inc.orders ? '✓ ' : '+ '}Orders / Outbox (${ctx.goodPks.length})</button>` : '',
+    ctx.labs.length ? `<button type="button" class="qrchip" data-lqr="labs" aria-pressed="${ctx.inc.labs}">${ctx.inc.labs ? '✓ ' : '+ '}${labChipLbl}</button>` : '',
+    ctx.courseAll.length ? `<button type="button" class="qrchip" data-lqr="course" aria-pressed="${ctx.inc.course}">${ctx.inc.course ? '✓ ' : '+ '}Course (${courseN})</button>` : '',
+    ctx.inc.course && ctx.courseAll.length ? `<span class="lqrsub" role="group" aria-label="Hospital Course window"><button type="button" class="qrchip" data-lqrc="3d" aria-pressed="${ctx.inc.courseRange === '3d'}">Last 3d (${ctx.course3d.length})</button><button type="button" class="qrchip" data-lqrc="all" aria-pressed="${ctx.inc.courseRange === 'all'}">Full stay (${ctx.courseAll.length})</button></span>` : '',
+    !ctx.isStn && ctx.dnotes.length ? `<button type="button" class="qrchip" data-lqr="dnote" aria-pressed="${ctx.inc.dnote}">${ctx.inc.dnote ? '✓ ' : '+ '}Daily Notes (${ctx.dnotes.length})</button>` : '',
+    !ctx.isStn && ctx.nurse.length ? `<button type="button" class="qrchip" data-lqr="nurse" aria-pressed="${ctx.inc.nurse}">${ctx.inc.nurse ? '✓ ' : '+ '}RN status (${ctx.nurse.length})</button>` : ''
+  ].filter(Boolean).join('');
+  const skipHtml = !ctx.isStn && ctx.inc.orders && ctx.skippedPks.length ? `<p class="warn">Skipped ${ctx.skippedPks.length} outbox packet(s) with warnings or incomplete details (${esc(ctx.skippedPks.map(label).join(', '))}).</p>` : '';
+  const stnNote = ctx.isStn ? `<p class="small">Offline Station mode: syncs patient list, demographics, labs, and Hospital Course. Typed station notes and local print orders stay on this computer.</p>` : '';
+  const bar = el(`<div class="pqrbar" id="lqrbar"><span class="small"><b>Includes patient list &amp; demographics. Tap to add tabs:</b></span><div class="chips" style="margin:4px 0">${chips}</div>${skipHtml}${stnNote}</div>`);
+  const h2 = box.querySelector('h2');
+  if (h2) h2.after(bar);
+  if (ctx.isStn && typeof log === 'function') log(`Opened List QR (${ctx.beds.length} beds)`);
 }
 
 /* ---- Event listeners for Labs & Per-Patient QR Sync ---- */
@@ -16736,10 +17039,21 @@ if (typeof document !== 'undefined' && document.addEventListener) {
       await launchPatientQR(d.bqr);
       return;
     }
-    if (b.id === 'txstop') { patQrCtx = null; return; }
+    if (b.id === 'txstop') { patQrCtx = null; listQrCtx = null; return; }
     if (d.pqr && patQrCtx) {
       patQrCtx.inc[d.pqr] = !patQrCtx.inc[d.pqr];
       await redrawPatientQR();
+      return;
+    }
+    if (d.lqr && listQrCtx) {
+      listQrCtx.inc[d.lqr] = !listQrCtx.inc[d.lqr];
+      await redrawListQR();
+      return;
+    }
+    if (d.lqrc && listQrCtx) {
+      listQrCtx.inc.course = true;
+      listQrCtx.inc.courseRange = d.lqrc === 'all' ? 'all' : '3d';
+      await redrawListQR();
       return;
     }
   });
@@ -16995,7 +17309,7 @@ function applyDemoLocks() {
     });
     const lockSel = [
       '#bed', '#wt', '#ht', '#sex', '#all', '#renal', '#storyok', '#storysave', '#storyedit', '#movebed', '#newin', '#next',
-      '#rxgo', '#rxlist', '#cday', '#cevents', '#cprog', '#cplan', '#cadd',
+      '#rxgo', '#rxlist', '#cday', '#cevents', '#cprog', '#cplan', '#cadd', '#cnewday', '[data-cedit]',
       '#dnform textarea', '#dnsave', '#dnstarter', '#dnpullc', '#dnclear', '#dnrx',
       '#labform input', '#labform select', '#labform button', '#labrx', '#labtoggle',
       '[data-bnew]', '[data-bmove]', '[data-bdel]', '[data-act="del"]',
@@ -17283,6 +17597,7 @@ const hasContent = p => p.orders.length > 0 || usedNotes(p).length > 0;
 const bedProblem = b => !b ? 'Enter a bed or room number first' : !/\d/.test(b) || /[a-z]{5,}/i.test(b) ? 'Use only a bed or room number, such as 12 or ICU 4B. No names' : '';
 const WARD = /^(bed|room|rm|icu|cvicu|cvi|ccu|micu|sicu|nicu|ticu|nsicu|cticu|csicu|picu|pcu|pacu|imc|sdu|obs|tele|cath|surg|med|cvu|ccl|neuro|trauma|burn|ortho|onc|stepdown|iso|left|right|pod|bay|unit|east|west|north|south|main|tower|hall|annex)$/i; // words a bed may hold. Anything else longer than two small letters may be a name
 const nameish = b => !bedRec(b) && (b.match(/[a-z]+/gi) || []).some(w => w.length > 2 && !WARD.test(w) && (w !== w.toUpperCase() || w.length > 4)) ? 'That looks like a name. Use only the bed or room number, such as 12 or ICU 4B. Write a unit name in capitals' : '';
+const normBed = b => { const raw = String(b || '').trim().replace(/^(bed|room)\b\s*/i, '').replace(/\s+/g, ' '); return nameish(raw) ? raw : raw.toUpperCase(); };
 const bedParts = b => { const m = /^(.*?)[^a-z0-9]*0*(\d+)[^a-z0-9]*([a-z]?)[^a-z0-9]*$/.exec(b.trim().toLowerCase()); return m && [m[1].replace(/[^a-z0-9]/g, '').replace(/^(bed|room|rm)/, ''), m[2] + m[3]]; };
 function twin(b, but) { // a bed already in use that may be this one written another way: 12, 012, ICU 12, Rm 12. ICU-A 12 and ICU-B 12 stay two beds
   if (bedProblem(b) || bedRec(b)) return ''; const x = bedParts(b); if (!x) return ''; // but: this patient's own bed does not count
@@ -17693,7 +18008,7 @@ function moveProblem(rec, to) {
   const n = begun(rec.ep, key).find(openElsewhere); return n ? `${n.ed || 'Someone'} is entering another patient for bed ${n.bed} right now. Check with them first` : '';
 }
 function doMove() { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { moveTo = null; return render(); }
-  const m = moveTo; if (!m) return; const again = () => { const i = $('#mvto'); if (i) i.focus(); }, find = () => beds().find(b => b.ep === m.ep && b.bed === m.from), rec = find(), to = m.to.trim().replace(/^(bed|room)\b\s*/i, '').replace(/\s+/g, ' ');
+  const m = moveTo; if (!m) return; const again = () => { const i = $('#mvto'); if (i) i.focus(); }, find = () => beds().find(b => b.ep === m.ep && b.bed === m.from), rec = find(), to = normBed(m.to);
   if (!rec) { const now = beds().find(b => b.ep === m.ep); moveTo = null; msg = now ? `This patient was just moved to bed ${now.bed} on another device. Nothing was changed.` : `Bed ${m.from} was just removed on another device. Nothing was changed.`; return render(); }
   m.err = moveProblem(rec, to); if (m.err) { render(); return again(); }
   const key = bedKey(to), tw = twin(to, rec.ep); if (tw && !confirm(`Bed ${tw} is already in use here. Is bed ${to} a DIFFERENT bed?`)) return again();
@@ -17719,12 +18034,19 @@ const unfinished = () => packets().filter(p => p.stage === 'draft' && hasContent
 const unfinishedBox = () => { const u = unfinished(); return u.length ? `<div class="warn compact" id="unfin"><div><b>NOT ready to print: ${plural(u.length, 'unfinished packet')}.</b> Finish and save to outbox.</div><div class="bar">${u.map(p => `<button data-act="edit" data-id="${p.id}">Bed ${esc(p.bed || '?')}: ${esc(contents(p))}${p.by && p.by !== me() ? ', by ' + esc(p.by) : ''}</button>`).join('')}</div></div>` : ''; };
 function renderBeds(m) {
   const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true })), all = packets(), wt8 = all.filter(p => p.stage === 'outbox'), rnOnly = isRNView();
-  const hasAny = list.length || wt8.length || (typeof allCourses === 'function' && allCourses(true).length) || (typeof allLabs === 'function' && allLabs(true, false).length);
-  m.innerHTML = `${msg ? `<p class="warn topmsg">${esc(msg)}</p>` : ''}${typeof opStatusStrip === 'function' ? opStatusStrip() : ''}${typeof renderNursePanel === 'function' ? renderNursePanel() : ''}${wt8.length ? `<div class="warn compact" id="unitwait"><div><b>${plural(wt8.length, 'packet')} waiting to print</b> <span class="small">(${esc([...new Set(wt8.sort(byBed).map(p => 'bed ' + p.bed))].join(', '))})</span></div><div class="bar"><button class="go" id="printunit">Print everything (${wt8.length})</button><button data-tab="outbox">See outbox</button></div></div>` : ''}${rnOnly ? '' : unfinishedBox()}<div class="top bedsbar"><h2>My beds (${list.length})</h2><div class="bar tools" style="margin:0">${rnOnly ? '' : '<button class="go" data-loc="+">Add a bed</button>'}<button id="syncallqr" ${hasAny ? '' : 'disabled'} title="One-tap QR sync of all beds, labs, Hospital Course, RN status, and unprinted outbox packets">QRSync Patient List</button><button id="sharelist" ${list.length ? '' : 'disabled'} title="Choose what to send via QR">Send QR</button><button id="rxlist">Receive QR</button><button id="roundsheet">Rounding worksheet</button><button id="recovsheet">EMR recovery sheet</button></div></div>${shownTab() !== tab && list.length ? '<p class="small" id="pickbed"><b>Choose a bed to write orders.</b></p>' : ''}${list.length ? '' : '<p class="emptyhint">Click <b>Add a bed</b> (then <b>Save bed to My beds</b>) or <b>Receive QR</b> to build your rounding list.</p>'}
-    ${list.length ? '<div class="pr ph" aria-hidden="true"><span>Bed</span><span>Allergies</span><span>Weight</span><span>Kidneys</span><span>Last activity</span><span>Actions</span></div>' : ''}${list.map(b => { const ps = all.filter(p => p.ep === b.ep && hasContent(p)).sort((x, y) => y.made - x.made), l = ps[0], st = l && { draft:'Not finished', outbox:'Waiting in outbox', archived: wasHandedOff(l) ? 'Handed off' : 'Printed' }[l.stage], stCls = l ? (l.stage === 'outbox' ? 'st-wait' : l.stage === 'draft' ? 'st-draft' : 'st-done') : '';
-      const cn = typeof courseOf === 'function' ? courseOf(b.ep).length : 0;
+  m.innerHTML = `${msg ? `<p class="warn topmsg">${esc(msg)}</p>` : ''}${typeof opStatusStrip === 'function' ? opStatusStrip() : ''}${typeof renderNursePanel === 'function' ? renderNursePanel() : ''}${wt8.length ? `<div class="warn compact" id="unitwait"><div><b>${plural(wt8.length, 'packet')} waiting to print</b> <span class="small">(${esc([...new Set(wt8.sort(byBed).map(p => 'bed ' + p.bed))].join(', '))})</span></div><div class="bar"><button class="go" id="printunit">Print everything (${wt8.length})</button><button data-tab="outbox">See outbox</button></div></div>` : ''}${rnOnly ? '' : unfinishedBox()}<div class="top bedsbar"><h2>My beds (${list.length})</h2><div class="bar tools" style="margin:0">${rnOnly ? '' : '<button class="go" data-loc="+">Add a bed</button>'}<button id="roundsheet">Rounding worksheet</button><button id="recovsheet">EMR recovery sheet</button><button id="listqr" ${list.length ? '' : 'disabled'} title="Send patient list &amp; demographics via QR, with live options to add Orders, Labs, Course, and Daily Notes">List QR</button><button id="rxlist">Receive QR</button></div></div>${list.length ? `<p class="small" id="pickbed">${shownTab() !== tab ? '<b>Choose a bed to write orders.</b> ' : ''}Double-click a patient row (or tap on mobile) to open that bed.</p>` : '<p class="emptyhint">Click <b>Add a bed</b> (then <b>Save bed to My beds</b>) or <b>Receive QR</b> to build your rounding list.</p>'}
+    ${list.length ? '<div class="pr ph" aria-hidden="true"><span>Bed</span><span>Allergies</span><span>Weight</span><span>CC / PMH</span><span>Last activity</span><span>Actions</span></div>' : ''}${list.map(b => { const ps = all.filter(p => p.ep === b.ep && hasContent(p)).sort((x, y) => y.made - x.made), l = ps[0], st = l && { draft:'Not finished', outbox:'Waiting in outbox', archived: wasHandedOff(l) ? 'Handed off' : 'Printed' }[l.stage], stCls = l ? (l.stage === 'outbox' ? 'st-wait' : l.stage === 'draft' ? 'st-draft' : 'st-done') : '';
+      const br = typeof bedClinicalBrief === 'function' ? bedClinicalBrief(b.ep) : { cc:'', pmh:'', events:'', eventsDay:'', plan:'', planDay:'', courseCount:0 };
+      const cn = br.courseCount;
       const ln = typeof labsOf === 'function' ? labsOf(b.ep, false).length : 0;
-      const c = (h, v, req) => `<span data-h="${h}" class="${v ? '' : req ? 'missbadge' : 'none'}">${esc(v || 'Not entered')}</span>`; return `<div class="item pr"><b><span class="bedno">Bed ${esc(b.bed)}</span><span class="staypill">Stay ${esc(stayCodeOf(b.ep))}</span></b>${c('Allergies', b.all, 1)}${c('Weight', b.wt && b.wt + ' kg', 1)}${c('Kidneys', b.renal)}<span class="actcol">${l ? `<span class="stpill ${stCls}">${st}</span> <span class="small">${ago(l.made)} · ${esc(contents(l))}</span>` : `<span class="small">Saved ${ago(b.upd)}</span>`}${ln ? `<span class="lbadge">Labs: ${ln}</span>` : ''}${cn ? `<span class="cbadge">Course: ${cn}</span>` : ''}</span><div class="rowacts">${rnOnly ? '' : `<button class="go" data-bstart="${esc(b.bed)}">Start</button>`}<button class="${rnOnly ? 'go' : ''}" data-blabs="${esc(b.bed)}">Labs</button><button data-bcourse="${esc(b.bed)}">Course</button><button data-bqr="${esc(b.bed)}" title="QR sync this patient's details, labs, course and orders">QR Sync</button>${!rnOnly && l && l.stage !== 'archived' ? `<button data-act="edit" data-id="${l.id}">Open</button>` : ''}${rnOnly ? '' : `<button data-bnew="${esc(b.bed)}" title="Start a new patient in this bed">New pt</button>${canMove ? `<button data-bmove="${esc(b.bed)}" aria-label="Move or edit bed ${esc(b.bed)}" title="Move or edit bed">Move</button>` : ''}<button class="ghost" data-bdel="${esc(b.bed)}" aria-label="Remove bed ${esc(b.bed)}" title="Remove bed">Remove</button>`}</div>${moveTo && moveTo.ep === b.ep && moveTo.from === b.bed ? moveRow(b) : ''}</div>`; }).join('')}`;
+      const dn = typeof dailyNoteOf === 'function' && typeof dailyFilledCount === 'function' ? dailyFilledCount(dailyNoteOf(b.ep)) : 0;
+      const ccPmhHtml = (br.cc || br.pmh)
+        ? `${br.cc ? `<span class="ccrow"><b>CC:</b> ${esc(br.cc)}</span>` : ''}${br.pmh ? `<span class="ccrow"><b>PMH:</b> ${esc(br.pmh)}</span>` : ''}`
+        : '<span class="none">Not entered</span>';
+      const courseBar = (br.events || br.plan)
+        ? `<p class="pr-course">${br.events ? `<span><b>Major events${br.eventsDay ? ` (${esc(br.eventsDay)})` : ''}:</b> ${esc(br.events)}</span>` : ''}${br.plan ? `<span><b>Overall plan / dispo${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}</span>` : ''}</p>`
+        : '';
+      const c = (h, v, req) => `<span data-h="${h}" class="${v ? '' : req ? 'missbadge' : 'none'}">${esc(v || 'Not entered')}</span>`; return `<div class="item pr" data-bcard="${esc(b.bed)}" tabindex="0"><b><span class="bedno">${esc(b.bed)}</span><span class="staypill">Stay ${esc(stayCodeOf(b.ep))}</span></b>${c('Allergies', b.all, 1)}${c('Weight', b.wt && b.wt + ' kg', 1)}<span data-h="CC / PMH" class="ccpmh">${ccPmhHtml}</span><span class="actcol">${l ? `<span class="stpill ${stCls}">${st}</span> <span class="small">${ago(l.made)} · ${esc(contents(l))}</span>` : `<span class="small">Saved ${ago(b.upd)}</span>`}${ln ? `<span class="lbadge">Labs: ${ln}</span>` : ''}${cn ? `<span class="cbadge">Course: ${cn}</span>` : ''}${dn ? `<span class="nbadge">Note</span>` : ''}</span><div class="rowacts">${rnOnly ? '' : `<button data-bnew="${esc(b.bed)}" title="Start a new patient in this bed">New pt</button>${canMove ? `<button data-bmove="${esc(b.bed)}" aria-label="Move or edit bed ${esc(b.bed)}" title="Move or edit bed">Move</button>` : ''}<button class="ghost" data-bdel="${esc(b.bed)}" aria-label="Remove bed ${esc(b.bed)}" title="Remove bed">Remove</button>`}<button data-bqr="${esc(b.bed)}" title="QR sync this patient's details, labs, course, note and orders">QR Sync</button></div>${courseBar}${moveTo && moveTo.ep === b.ep && moveTo.from === b.bed ? moveRow(b) : ''}</div>`; }).join('')}`;
 }
 const waiting = () => packets().filter(p => p.stage === 'outbox' && p.id !== S.id && p.ep === S.ep && p.orders.length).sort((a, b) => a.made - b.made); // this patient's orders not yet in the chart
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -17792,14 +18114,15 @@ function renderMain() {
   } else if (tab === 'outbox') renderOutbox(m);
   else if (tab === 'archive') renderArchive(m);
   else if (tab === 'blank') {
-    m.innerHTML = `<h2>Blank tick-box sheets, notes &amp; downtime tools</h2><p>Print a stack ahead of time, or download blank Word (.docx) note &amp; procedure templates.</p><div class="bar"><button id="calsheet">Printer Calibration Test Page (100% scale)</button><button id="roundsheet">Bed Rounding Worksheet</button><button id="recovsheet">EMR Recovery &amp; Reconciliation Worksheet</button></div>${setList((s, i) => `<button class="row" data-bset="${i}"><span>${esc(s[0])} orders</span></button>`).join('')}<h3>Hospital drip, sliding scale and transfusion forms</h3>${FORMS.map((f, i) => ['drip','scale','attach','blood'].includes(f.use) ? `<button class="row" data-bform="${i}"><span>${esc(f.title)}</span></button>` : '').join('')}${noteList((s, i) => `<div class="item blanknote"><b>${esc(s[0])}</b><div>${typeof NOTE_FILES !== 'undefined' && NOTE_FILES[i] ? `<button class="go" data-docx="${i}">Download Word (.docx)</button>` : ''}<button data-bnote="${i}">Print blank</button></div></div>`, 'Blank notes & procedures: ')}<h3>For the reviewer</h3><button class="row" data-meds="1"><span>Full medication list with doses and sources</span></button>`;
+    const formRows = FORMS.map((f, i) => ['drip','scale','attach','blood'].includes(f.use) ? `<button class="row" data-bform="${i}"><span>${esc(f.title)}</span></button>` : '').join('');
+    m.innerHTML = `<h2>Blank tick-box sheets, notes &amp; downtime tools</h2><p>Print a stack ahead of time, or download blank Word (.docx) note &amp; procedure templates.</p><div class="bar"><button id="calsheet">Printer Calibration Test Page (100% scale)</button><button id="roundsheet">Bed Rounding Worksheet</button><button id="recovsheet">EMR Recovery &amp; Reconciliation Worksheet</button></div><h3 class="blank-super">Blank Order Sets</h3>${setList((s, i) => `<button class="row" data-bset="${i}"><span>${esc(s[0])} orders</span></button>`).join('')}${formRows ? `<h3 class="blank-super">Hospital Drip, Sliding Scale &amp; Transfusion Forms</h3>${formRows}` : ''}<h3 class="blank-super">Blank Notes</h3><div class="blank-notes">${noteList((s, i) => `<div class="item blanknote"><b>${esc(s[0])}</b><div>${typeof NOTE_FILES !== 'undefined' && NOTE_FILES[i] ? `<button class="go" data-docx="${i}">Download Word (.docx)</button>` : ''}<button data-bnote="${i}">Print blank</button></div></div>`)}</div><h3 class="blank-super">For the Reviewer</h3><button class="row" data-meds="1"><span>Full medication list with doses and sources</span></button>`;
   } else m.innerHTML = `<h2>Read first</h2><ul>
     <li>This prints paper orders. It sends nothing to pharmacy, lab or nursing. A printed order is only valid once it is signed, dated and timed by hand, and your hospital accepts it.</li>
     <li>Yellow warnings on this screen do not print. Put anything the nurse needs to know in Instructions.</li><li>It does <b>not</b> check allergies, drug interactions, pregnancy, kidney or liver dosing.</li>
     <li>Doses are typical adult starting points, not your hospital's formulary. Check every line. Call pharmacy when unsure.</li>
     <li>Weight-based doses use the weight you enter (actual body weight) and update if you change it. Heparin asks you to pick actual or adjusted weight; aminophylline uses ideal weight. Both of those need height and sex.</li>
     <li>Patient label goes on every page. Check that the label matches the patient before signing.</li>
-    <li>Phone and laptop: write on the phone, then press <b>Send QR</b> (or <b>QRSync Patient List</b> on Patient List). On the receiving device press <b>Receive QR</b>. It uses the camera, not a network.</li>
+    <li>Phone and laptop: write on the phone, then press <b>Send QR</b> (or <b>List QR</b> / per-patient <b>QR Sync</b> on Patient List). On the receiving device press <b>Receive QR</b>. It uses the camera, not a network.</li>
     <li>Daily Note saves locally on this device only (never cloud-synced). All other blank note and procedure forms are under <b>Blank sheets</b>.</li>
     <li>Use <b>Patient List</b> at the top left to switch beds or print for everyone. Each bed's tab bar holds Orders, Order sets, Labs, Course, and Daily Note.</li>
     <li>Patient List remembers each bed for the next round. Always choose <b>New pt</b> when the bed has someone new.</li>
@@ -17917,9 +18240,9 @@ function purge() {
     });
   } catch {}
 }
-let removed = null; // the last order taken off, for Undo
+let removed = null; // the last order (or cleared batch) taken off, for Undo
 function takeOff(id) { const i = S.orders.findIndex(o => o.id === id); if (i < 0) return; removed = { ep:S.ep, id:S.id, i, o:S.orders[i] }; S.orders = S.orders.filter(o => o.id !== id); }
-const undoRow = i => removed && removed.id === S.id && removed.i === i ? `<div class="item undo"><span>Removed: ${esc(removed.o.n)}</span><button id="undo">Undo</button></div>` : '';
+const undoRow = i => removed && removed.id === S.id && removed.i === i ? `<div class="item undo"><span>${removed.list ? `Removed all ${removed.list.length} orders` : `Removed: ${esc(removed.o.n)}`}</span><button id="undo">Undo</button></div>` : '';
 const OPENED = KEY + 'opened', setOpened = o => { opened = o; try { if (o) sessionStorage.setItem(OPENED, JSON.stringify(o)); else sessionStorage.removeItem(OPENED); } catch {} }; // survives a reload
 let opened = null; try { opened = JSON.parse(sessionStorage.getItem(OPENED)); } catch {} // a packet taken out of the outbox to look at. Left unchanged, it goes back by itself
 function putBack() { if (picks.size) { setOpened(null); return false; } const o = opened, p = o && packets().find(x => x.id === o.id); setOpened(null); if (p && S.id === o.id && p.stage === 'draft' && crc32(core(p)) === o.c && crc32(core(S)) === o.c) { S.stage = 'outbox'; put({ ...p, stage:'outbox' }); return true; } return false; }
@@ -17934,7 +18257,8 @@ function mergeOrdersInto(targetOrders, srcOrders, useReorder = false) {
   const orderSig = o => (o.v && o.v.pri ? o.v.pri : 'STAT') + '|' + text(o, true);
   const seenSig = new Set(out.map(orderSig));
   let added = 0, duped = 0;
-  let nextId = Math.max(0, ...out.map(o => Number(o.id) || 0), removed ? (Number(removed.o && removed.o.id) || 0) : 0);
+  const remMax = removed ? (removed.list ? Math.max(0, ...removed.list.map(o => Number(o && o.id) || 0)) : (Number(removed.o && removed.o.id) || 0)) : 0;
+  let nextId = Math.max(0, ...out.map(o => Number(o.id) || 0), remMax);
   for (const raw of (srcOrders || [])) {
     if (!raw || !byName.has(raw.n)) continue;
     const o = useReorder ? reorder(raw) : { ...raw, v: { ...(raw.v || {}) } };
@@ -17973,11 +18297,11 @@ function archive(id, sent) {
   }
   put({ ...p, printed, stage:'archived', done: now, sent: !!sent, disposition: sent ? 'transferred' : 'printed' });
 }
-const isOkMsg = m => /^(Bed .+ saved|Accepted |Saved |Combined |Added |Hospital Course entry appended|Marked as handed off|Sent\.|\d+ orders? added)/.test(m || '');
+const isOkMsg = m => /^(Bed .+ saved|Accepted |Saved |Combined |Added |Hospital Course entry (appended|updated|addended)|Marked as handed off|Sent\.|\d+ orders? added)/.test(m || '');
 function renderCart() {
   save(); if (swapped) { swapped = false; render(); return; } askBed();
   const bad = S.orders.filter(o => problems(o).length).length, at = $('#clist') ? $('#clist').scrollTop : 0;
-  $('#cart').innerHTML = `<h2>${S.bed ? 'Bed ' + esc(S.bed) : 'This patient'}: ${S.orders.length} order${S.orders.length === 1 ? '' : 's'}</h2><div id="clist">${S.orders.length ? '<p class="small">Tap an order to change it.</p>' : ''}${S.orders.map((o, i) => { const p = problems(o), w = [...dupes(o), ...unsafe(o)];
+  $('#cart').innerHTML = `<div class="chead"><h2>${S.bed ? 'Bed ' + esc(S.bed) : 'This patient'}: ${S.orders.length} order${S.orders.length === 1 ? '' : 's'}</h2>${S.orders.length && !isRNView() ? '<button type="button" class="ghost" id="clearcart" title="Remove all orders from this unsaved list">Clear all</button>' : ''}</div><div id="clist">${S.orders.length ? '<p class="small">Tap an order to change it.</p>' : ''}${S.orders.map((o, i) => { const p = problems(o), w = [...dupes(o), ...unsafe(o)];
     return undoRow(i) + `<div class="item ord${p.length ? ' bad' : ''}"><button class="ot" data-edit="${o.id}">${p.length ? ic('need') : ''}${i + 1}. ${o.v.pri !== 'STAT' ? `<b>${esc(o.v.pri)}</b> ` : ''}${esc(brief(text(o, p.length > 0)))}${tags(byName.get(o.n))}${p.length ? `<br><span class="err">${esc(p.join('. '))}</span>` : ''}</button><button class="ox" data-del="${o.id}" aria-label="Remove ${esc(o.n)}" title="Remove">${ic('x')}</button>${w.length ? `<div class="warn">${esc(w.join('. '))}</div>` : ''}</div>`; }).join('') || '<p class="small">No orders yet.</p>'}${undoRow(S.orders.length)}</div><div id="cfoot">
     ${storeOK ? '' : '<p class="err">This browser is not saving. Print before you leave this page.</p>'}${S.orders.length ? `<p class="small">${URGENT}</p>` : ''}${idHits(S).length ? `<p class="idbad">REMOVE THE PATIENT IDENTIFIER. This looks like ${esc(idHits(S).join(' and '))}. It will not be saved to the team, sent or printed.</p>` : ''}<div aria-live="polite">${msg ? `<p class="warn${isOkMsg(msg) ? ' okmsg' : ''}">${esc(msg)}</p>` : ''}</div>
     ${bad ? `<button class="need" data-next="1">${nextText(bad)}</button>` : ''}${picks.size ? `<p class="warn" id="unadded"><b>${plural(picks.size, 'ticked order')} not added yet.</b>${tab === 'sets' ? '' : ' <button data-tab="sets">Go to the order set</button>'}</p>` : ''}
@@ -18128,10 +18452,11 @@ function drawOrders() {
 function noteSheet(f, plain) { const p = el(`<img alt="" src="${plain ? f.plain : f.img}">`, 'pg form' + (textOnly ? ' txt' : '')); p.style.width = f.w + 'in'; p.style.height = f.h + 'in'; $('#print').append(p); bedMark(p, f); return p; }
 function noteText(p, x, y, w, t, cls = '') { const d = el(esc(t), 'z nt ' + cls); Object.assign(d.style, { left:x + 'in', top:(y - .22) + 'in', width:w + 'in', height:'.2in' }); p.append(d); } // sits on the line at y
 function numberSheets(f, pg) { pg.forEach((p, i) => [i + 1, pg.length].forEach((n, k) => { const [a, b] = f.page[k]; noteText(p, a, f.pageY, b - a, String(n), 'c'); })); }
+const CC_BLANK_ATTEST = 'Critical care attestation: Total time documented above was personally spent evaluating, managing, and providing direct critical care to this critically ill patient (including bedside care, review of labs/imaging/records, care coordination, and family/surrogate discussions when the patient was unable to participate), exclusive of time spent performing separately billable procedures, teaching, and care of other patients.';
 function blankNote([title, secs]) { // the hospital's Progress Notes form, with this note's headings on its lines
   const f = formFor('note'), pg = [], free = !secs[0][0]; let p, row = f.rows; // free: a blank page with no headings at all
   const next = () => { if (row >= f.rows) { p = noteSheet(f); pg.push(p); if (!free) noteText(p, f.x, f.rule, f.right - f.x, title + (pg.length > 1 ? ' (continued)' : ''), 'b'); row = 0; } return f.rule + ++row * f.pitch; };
-  secs.forEach(([l, h, st]) => { const s = st ? st.split('\n') : [], n = s.length ? s.length + 1 : h; if (n > 1 && row === f.rows - 1) row = f.rows; for (let i = 0; i < n; i++) { const y = next(); if (!i) { if (l) noteText(p, f.x, y, f.right - f.x, l + ':', 'b'); } else if (s[i - 1]) noteText(p, f.x, y, f.right - f.x, s[i - 1].replace(/ {4}/g, ' '.repeat(16))); } });
+  secs.forEach(([l, h, st]) => { const s = st ? st.split('\n') : [], n = s.length ? s.length + 1 : h; if (n > 1 && row === f.rows - 1) row = f.rows; for (let i = 0; i < n; i++) { const y = next(); if (!i) { if (l) noteText(p, f.x, y, f.right - f.x, l + ':', 'b'); } else if (s[i - 1]) noteText(p, f.x, y, f.right - f.x, s[i - 1].replace(/ {4}/g, ' '.repeat(16))); if (i === n - 1 && /^Critical care time/i.test(l || '')) { const d = el(esc(CC_BLANK_ATTEST), 'z ccfine'); Object.assign(d.style, { left: f.x + 'in', top: (y + .03) + 'in', width: (f.right - f.x) + 'in' }); p.append(d); } } });
   numberSheets(f, pg); return [];
 }
 function drawCert(c) { // a legal form with its own wording, label box and signatures on every copy
@@ -18381,20 +18706,47 @@ document.addEventListener('click', ev => {
     if ((typeof isVaultLead === 'function' && !isVaultLead()) || (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo)) return;
     const open = packets().filter(p => p.stage !== 'archived' && hasContent(p)).length;
     if (!confirm(open ? `${plural(open, 'unprinted packet')} on this device will be ERASED permanently. Erase all local data on this device?` : 'Erase all beds, packets and history stored in this browser? This cannot be undone.')) return;
+    allowLeaveApp = true;
     clearLocalAppData({ keepAppCache: true }).then(() => location.reload());
   }
-  else if (b.id === 'reload') { save(); location.reload(); }
+  else if (b.id === 'reload') { save(); allowLeaveApp = true; location.reload(); }
   else if (b.id === 'signin') signIn();
   else if (d.docx) saveFile(Uint8Array.from(atob(NOTE_FILES[+d.docx]), c => c.charCodeAt(0)), `${NOTES[+d.docx][0].replace(/[^\w &-]+/g, '-')} - blank.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   else if (d.act) act(d.act, d.id);
-  else if (d.bstart) { const r = bedRec(d.bstart); if (r) { msg = ''; const own = packets().some(p => p.stage === 'draft' && p.ep === r.ep && hasContent(p)); if (own && loc() !== bedKey(r.bed)) { switchBed(bedKey(r.bed)); return; } if (own && S.ep === r.ep) { tab = isRNView() ? 'labs' : 'orders'; render(); return; } startSame(r); query = cat = setQ = ''; tab = isRNView() ? 'labs' : 'orders'; render(); scrollTo(0, 0); } }
+  else if (d.bstart) openBedCard(d.bstart);
   else if (d.bcourse) { const r = bedRec(d.bcourse); if (r) { msg = ''; const own = packets().some(p => p.stage === 'draft' && p.ep === r.ep && hasContent(p)); if (own && loc() !== bedKey(r.bed)) { switchBed(bedKey(r.bed)); } else if (!(own && S.ep === r.ep)) { startSame(r); } tab = 'course'; render(); scrollTo(0, 0); } }
   else if (d.bnew) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Creating new patients is disabled in Educational Demo mode.'); return; } if (denyRN('Starting a new patient or writing orders')) return; msg = ''; save(); startNew(); allBeds = false; S.bed = d.bnew; S.newIn = bedKey(d.bnew); S.newAt = (bedRec(d.bnew) || {}).upd || 0; renderStory(); query = cat = setQ = ''; tab = 'orders'; render(); $('#wt').focus(); }
   else if (d.bmove) { if (denyRN('Moving beds')) return; startMove(d.bmove); }
   else if (b.id === 'movebed') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Moving or renaming beds is disabled in Educational Demo mode.'); return; } if (denyRN('Moving beds')) return; const r = bedRec(S.bed); if (r && r.ep === S.ep && sameFacts(r, S)) startMove(S.bed, true); else { showStory(true); calc(); $('#bed').focus(); $('#bed').select(); } } // not saved as a bed yet, or details changed since: the bed box takes everything typed along
   else if (b.id === 'mvok') doMove();
   else if (b.id === 'mvx') { const k = moveTo && moveTo.back && bedKey(moveTo.from); moveTo = null; if (k && beds().some(x => bedKey(x.bed) === k)) switchBed(k); else render(); }
-  else if (d.bdel) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Removing demo beds is disabled in Educational Demo mode.'); return; } if (denyRN('Removing beds')) return; if (confirm(`Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}? Its weight, allergies and kidney function are erased. Its orders and notes are kept: delete those packets separately if you no longer need them.`)) { forgetBed(d.bdel); if (typeof auditLog === 'function') auditLog(`Removed bed ${d.bdel}`, d.bdel); render(); } }
+  else if (d.bdel) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Removing demo beds is disabled in Educational Demo mode.'); return; }
+    if (denyRN('Removing beds')) return;
+    const r = bedRec(d.bdel);
+    const unprinted = r ? packets().filter(p => p.ep === r.ep && p.stage !== 'archived') : [];
+    const outN = unprinted.filter(p => p.stage === 'outbox' && hasContent(p)).length;
+    const draftN = unprinted.filter(p => p.stage === 'draft' && hasContent(p)).length;
+    const openAlso = [outN && plural(outN, 'unprinted outbox packet'), draftN && plural(draftN, 'unfinished draft')].filter(Boolean).join(' and ');
+    const promptTxt = openAlso
+      ? `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}?\n\nIts weight, allergies, kidney function, and ${openAlso} will be removed. Already-printed packets stay in Archive.`
+      : `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}? Its weight, allergies and kidney function are erased. Already-printed packets stay in Archive.`;
+    if (confirm(promptTxt)) {
+      forgetBed(d.bdel);
+      unprinted.forEach(p => drop(p.id));
+      if (r && S.ep === r.ep) {
+        setOpened(null);
+        S = fresh();
+        allBeds = storyOpen = true;
+        adding = false;
+        picks.clear();
+        removed = null;
+        try { sessionStorage.removeItem(KEY + 'current'); } catch {}
+        renderStory();
+      }
+      if (typeof auditLog === 'function') auditLog(`Removed bed ${d.bdel}${openAlso ? ` (${openAlso} removed)` : ''}`, d.bdel);
+      render();
+    }
+  }
   else if (d.same) { const r = bedRec(d.same); if (r) { startSame(r, true); renderMain(); renderCart(); } }
   else if (b.id === 'newin') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Creating new patients is disabled in Educational Demo mode.'); return; } if (S.carried) { if (hasContent(S) && !confirm('Clear the weight, allergies and kidney function and treat this as a new patient? Orders and notes already written here stay in this packet.')) return; S.wt = S.ht = S.sex = S.all = S.renal = ''; } S.newIn = bedKey(S.bed); S.ep = newId(); delete S.carried; S.newAt = (bedRec(S.bed) || {}).upd || 0; renderStory(); renderMain(); renderCart(); }
   else if (b.id === 'nottwin') { S.notTwin = bedKey(S.bed); renderStory(); render(); }
@@ -18546,11 +18898,12 @@ document.addEventListener('click', ev => {
     const savedLibWarn = rxLibWarn;
     const n = accept(remapped);
     const pFailed = rxAcceptFailed || 0;
-    let cRes = { added:0, failed:0, held:0 }, lRes = { added:0, updated:0, failed:0, held:0 }, rRes = { added:0, failed:0 }, dRes = { added:0, merged:0, kept:0, failed:0, held:0 };
+    let cRes = { added:0, failed:0, held:0 }, lRes = { added:0, updated:0, failed:0, held:0 }, rRes = { added:0, failed:0 }, dRes = { added:0, merged:0, kept:0, failed:0, held:0 }, prRes = { marked:0, failed:0 };
     if (ex) {
       if (ex.course && typeof mergeCourseEntries === 'function') cRes = mergeCourseEntries(ex.course, { epMap, bedMap, skipEps });
       if (ex.labs && typeof mergeLabEntries === 'function') lRes = mergeLabEntries(ex.labs, { epMap, bedMap, skipEps });
       if (ex.nurse && typeof mergeNurseRecs === 'function') rRes = mergeNurseRecs(ex.nurse, { epMap });
+      if (ex.printed && typeof mergePrintedReceipts === 'function') prRes = mergePrintedReceipts(ex.printed, { epMap, skipEps });
       if (ex.dnotes && typeof mergeDailyNotes === 'function') {
         const noteChoices = new Map();
         document.querySelectorAll('.rxnconf[data-rxnconf]').forEach(box => {
@@ -18560,7 +18913,7 @@ document.addEventListener('click', ev => {
         dRes = mergeDailyNotes(ex.dnotes, { epMap, bedMap, skipEps, noteChoices });
       }
     }
-    if (pFailed || cRes.failed || lRes.failed || rRes.failed || dRes.failed) {
+    if (pFailed || cRes.failed || lRes.failed || rRes.failed || dRes.failed || prRes.failed) {
       const partBits = [];
       if (n) partBits.push(`${n} packet${n === 1 ? '' : 's'}`);
       if (bRes.added) partBits.push(`${bRes.added} new bed${bRes.added === 1 ? '' : 's'}`);
@@ -18569,9 +18922,10 @@ document.addEventListener('click', ev => {
       if (cRes.added) partBits.push(`${cRes.added} course`);
       if (dRes.added || dRes.merged) partBits.push(`${dRes.added + dRes.merged} Daily Note(s)`);
       if (rRes.added) partBits.push(`${rRes.added} RN status`);
+      if (prRes.marked) partBits.push(`${prRes.marked} marked printed`);
       if (partBits.length && typeof auditLog === 'function') auditLog(`Partially accepted QR transfer (storage full): ${partBits.join(', ')}`);
       rxLibWarn = savedLibWarn; // preserve medication-list mismatch hold across retry
-      alert(`Storage full or locked: ${pFailed + cRes.failed + lRes.failed + rRes.failed + dRes.failed} imported item(s) could NOT be saved. Free space and press Accept again.`);
+      alert(`Storage full or locked: ${pFailed + cRes.failed + lRes.failed + rRes.failed + dRes.failed + prRes.failed} imported item(s) could NOT be saved. Free space and press Accept again.`);
       return;
     }
     rxLibWarn = null;
@@ -18586,6 +18940,7 @@ document.addEventListener('click', ev => {
     if (dRes.added) bits.push(`${dRes.added} Daily Note${dRes.added === 1 ? '' : 's'}`);
     if (dRes.merged) bits.push(`${dRes.merged} updated Daily Note${dRes.merged === 1 ? '' : 's'}`);
     if (rRes.added) bits.push(`${rRes.added} RN status update${rRes.added === 1 ? '' : 's'}`);
+    if (prRes.marked) bits.push(`${prRes.marked} packet${prRes.marked === 1 ? '' : 's'} marked printed`);
     const warns = [...bRes.conflicts];
     if (lRes.held) warns.push(`${lRes.held} lab result${lRes.held === 1 ? '' : 's'} held for unmerged bed(s) — re-scan and select "Same patient" if same patient.`);
     if (cRes.held) warns.push(`${cRes.held} Hospital Course entr${cRes.held === 1 ? 'y' : 'ies'} held for unmerged bed(s) — re-scan and select "Same patient" if same patient.`);
@@ -18595,7 +18950,7 @@ document.addEventListener('click', ev => {
     if (typeof auditLog === 'function' && bits.length) auditLog(`Accepted QR transfer: ${bits.join(', ')}`);
     const isStn = !!document.querySelector('meta[name="icu-station"]');
     if (isStn && typeof log === 'function' && bits.length) log(`Received QR sync: ${bits.join(', ')}`);
-    const hasExtra = !!(cRes.added || lRes.added || lRes.updated || rRes.added || bRes.added || bRes.merged || dRes.added || dRes.merged);
+    const hasExtra = !!(cRes.added || lRes.added || lRes.updated || rRes.added || bRes.added || bRes.merged || dRes.added || dRes.merged || prRes.marked);
     if (!n && (lRes.added || lRes.updated) && !cRes.added && !dRes.added && !dRes.merged && !rRes.added && !bRes.added && loc()) tab = 'labs';
     else if (!n && (dRes.added || dRes.merged) && !cRes.added && !lRes.added && !lRes.updated && !rRes.added && !bRes.added && loc()) tab = 'notes';
     else if (!n && hasExtra) tab = isStn ? 'board' : 'beds';
@@ -18605,7 +18960,21 @@ document.addEventListener('click', ev => {
     renderStory(); render();
   }
   else if (d.del) { takeOff(+d.del); renderCart(); }
-  else if (b.id === 'undo') { if (removed && removed.id === S.id) S.orders.splice(removed.i, 0, removed.o); removed = null; renderCart(); }
+  else if (b.id === 'clearcart') {
+    if (denyRN('Removing orders')) return;
+    if (!S.orders.length) return;
+    if (S.orders.length > 1 && !confirm(`Remove all ${S.orders.length} orders from Bed ${S.bed || '?'}'s active order list?`)) return;
+    removed = { ep:S.ep, id:S.id, i:0, list:[...S.orders] };
+    S.orders = [];
+    renderCart();
+  }
+  else if (b.id === 'undo') {
+    if (removed && removed.id === S.id) {
+      if (removed.list) S.orders.splice(removed.i, 0, ...removed.list);
+      else S.orders.splice(removed.i, 0, removed.o);
+    }
+    removed = null; renderCart();
+  }
   else if (d.k) {
     const e = byName.get(ed.o.n), v = ed.o.v, opt = !fields(e).find(f => f[0] === d.k)[3];
     v[d.k] = opt && v[d.k] === d.v ? '' : d.v; typing.delete(d.k);
@@ -18644,7 +19013,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.target.id === 'q' ? query : ev.target.id === 'sq' ? setQ : '').trim()) { const b = $(ev.target.id === 'q' ? '#res [data-open]' : '#sres [data-set]'); if (b) { ev.preventDefault(); b.click(); } } }); // opens the first match to check; it never adds it
 document.addEventListener('input', ev => {
   const t = ev.target, d = t.dataset;
-  if (d.s) { S[d.s] = d.s === 'bed' ? t.value.trim().replace(/^(bed|room)\b\s*/i, '') : t.value.trim(); // the screen already says "Bed"
+  if (d.s) { S[d.s] = d.s === 'bed' ? normBed(t.value) : t.value.trim(); // the screen already says "Bed" and valid locations uppercase automatically
     const was = !!$('#nobed'); if (d.s === 'bed') { delete S.newIn; allBeds = !!bedProblem(S.bed); if (allBeds) adding = true; } calc(); askBed(); renderCart(); renderBedBar(); if (d.s === 'bed' && (['labs','course'].includes(tab) || (['orders','sets'].includes(tab) && (was || bedProblem(S.bed))))) renderMain(); else if (d.s === 'bed') { const h = $('#main h2'); if (h) { const l = h.querySelector('label') || h; l.textContent = l.textContent.replace(/^Bed [^:]*:/, `Bed ${S.bed}:`); } } if (tab === 'sets') renderMain(); }
   else if (t.id === 'sq') { setQ = t.value; $('#sres').innerHTML = setResults(); }
   else if (t.id === 'q') { query = t.value; if (query && cat) { cat = ''; document.querySelectorAll('#cats button').forEach(b => b.setAttribute('aria-pressed', false)); } $('#cats').hidden = !!query; /* typing searches everything */ $('#res').innerHTML = results(); }
@@ -18680,8 +19049,66 @@ function fitCart() { const c = $('#cart'); c.style.maxHeight = innerWidth > 1050
 addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', fitCart);
 document.addEventListener('change', async ev => { if (ev.target.id !== 'rxfile' || !ev.target.files[0]) return; const r = { parts:new Map(), key:'' };
   if (ev.target.files[0].size < 100000 && collect(r, (await ev.target.files[0].text()).trim())) received(r.body); else $('#rxn').textContent = 'That is not a valid or supported transfer file.'; });
+function openBedCard(bed) {
+  const r = bedRec(bed); if (!r) return;
+  if (!storeOK && hasContent(S) && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
+  if (picks.size && !dropTicks()) return;
+  msg = '';
+  const own = packets().some(p => p.stage === 'draft' && p.ep === r.ep && hasContent(p));
+  if (own && loc() !== bedKey(r.bed)) { switchBed(bedKey(r.bed)); return; }
+  if (own && S.ep === r.ep) { tab = isRNView() ? 'labs' : 'orders'; render(); scrollTo(0, 0); return; }
+  startSame(r); query = cat = setQ = ''; tab = isRNView() ? 'labs' : 'orders'; render(); scrollTo(0, 0);
+}
+const isCardInteractive = t => !!t.closest('button, a, input, select, textarea, label, .mv');
+const isMobileCardTap = () => innerWidth <= 680 || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
+document.addEventListener('dblclick', ev => {
+  const card = ev.target.closest('.item.pr[data-bcard]');
+  if (!card || isCardInteractive(ev.target)) return;
+  ev.preventDefault();
+  openBedCard(card.dataset.bcard);
+});
+document.addEventListener('click', ev => {
+  if (!isMobileCardTap()) return;
+  const card = ev.target.closest('.item.pr[data-bcard]');
+  if (!card || isCardInteractive(ev.target)) return;
+  if (window.getSelection && String(window.getSelection()).trim()) return;
+  openBedCard(card.dataset.bcard);
+});
+document.addEventListener('keydown', ev => {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.matches && ev.target.matches('.item.pr[data-bcard]')) {
+    ev.preventDefault();
+    openBedCard(ev.target.dataset.bcard);
+  }
+});
+let allowLeaveApp = false, backGuardArmed = false;
+function armBackGuard() {
+  if (document.querySelector('meta[name="icu-station"]')) return;
+  try {
+    if (!history.state || !history.state.icudtGuard) history.pushState({ icudtGuard: 1 }, '');
+    backGuardArmed = true;
+  } catch {}
+}
+if (!document.querySelector('meta[name="icu-station"]')) {
+  armBackGuard();
+  addEventListener('pointerdown', armBackGuard, { once: true, passive: true });
+  addEventListener('keydown', armBackGuard, { once: true, passive: true });
+  addEventListener('popstate', () => {
+    if (allowLeaveApp || !backGuardArmed) return;
+    if (confirm('Leave Clinical Downtime?\n\nPress Cancel to stay in the app.')) {
+      allowLeaveApp = true;
+      history.back();
+    } else {
+      try { history.pushState({ icudtGuard: 1 }, ''); } catch {}
+    }
+  });
+}
 addEventListener('pagehide', () => { if (typeof flushDailyNote === 'function') flushDailyNote(); if (picks.size) setOpened(null); }); // ticks do not survive a reload, so the packet they were for stays listed as unfinished
-addEventListener('beforeunload', ev => { if (typeof flushDailyNote === 'function') flushDailyNote(); if (!storeOK && hasContent(S)) ev.preventDefault(); });
+addEventListener('beforeunload', ev => {
+  if (typeof flushDailyNote === 'function') flushDailyNote();
+  if (allowLeaveApp) return;
+  const unsaved = (!storeOK && hasContent(S)) || picks.size > 0 || (typeof labDraftCount === 'function' && labDraftCount() > 0) || (typeof dnDirty !== 'undefined' && dnDirty);
+  if (unsaved) { ev.preventDefault(); ev.returnValue = ''; }
+});
 addEventListener('storage', e => { if (e.key === KEY + S.id) { reconcile(); if (swapped) refresh(); return; } if (!prev && (tab === 'outbox' || tab === 'archive')) render(); });
 if (!SYNC) purge(); setInterval(() => { if (!syncing && (!SYNC || lastSync)) purge(); }, 36e5); // the team version waits until it knows the server's time
 try { const c = packets().find(p => p.id === sessionStorage.getItem(KEY + 'current') && p.stage === 'draft'); if (c) { adopt(c); allBeds = storyOpen = !!bedProblem(S.bed); if (!allBeds) tab = 'orders'; } } catch {}

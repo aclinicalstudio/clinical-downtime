@@ -45,12 +45,13 @@ function paginateTable(root, rowsHtml, makePageShell) {
   const list = rowsHtml.length ? rowsHtml : ['<tr><td colspan="10">None on this device.</td></tr>'];
   for (const rHtml of list) {
     const tmp = document.createElement('tbody'); tmp.innerHTML = rHtml;
-    const tr = tmp.firstElementChild; if (!tr) continue;
-    tbody.append(tr);
-    if (pg.scrollHeight > pg.clientHeight + 2 && tbody.children.length > 1) {
-      tr.remove();
+    const trs = [...tmp.children]; if (!trs.length) continue;
+    const beforeLen = tbody.children.length;
+    trs.forEach(tr => tbody.append(tr));
+    if (pg.scrollHeight > pg.clientHeight + 2 && beforeLen > 0) {
+      trs.forEach(tr => tr.remove());
       openPage();
-      tbody.append(tr);
+      trs.forEach(tr => tbody.append(tr));
     }
   }
   pages.forEach((p, i) => { const n = p.querySelector('.pgnum'); if (n) n.textContent = `Page ${i + 1} of ${pages.length}`; });
@@ -162,7 +163,10 @@ function saveCourseDraft(ep, d) {
     return true;
   } catch { storeOK = false; return false; }
 }
-function addCourseEntry(ep, bed, fieldsObj) {
+let courseEditId = '', courseEditEp = '', courseNewMode = false;
+const courseTodayStr = () => new Date(clock()).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+const courseDayKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+function addCourseEntry(ep, bed, fieldsObj, editId = '') {
   if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) return { err: 'Educational Demo uses fixed fictional Hospital Course entries only.' };
   if (bedQuestion()) return { err: bedQuestion() };
   const events = stripXmlCtrl(fieldsObj.events || '').trim(), progress = stripXmlCtrl(fieldsObj.progress || '').trim(), planTxt = stripXmlCtrl(fieldsObj.plan || '').trim(), day = stripXmlCtrl(fieldsObj.day || '').trim().slice(0, 20);
@@ -176,11 +180,43 @@ function addCourseEntry(ep, bed, fieldsObj) {
     if (!rememberBed(S, true) || !bedRec(bed) || bedRec(bed).ep !== ep) return { err:'Could not save the bed record (storage full or locked). Free space first.' };
   }
   const cur = courseOf(ep);
-  const entry = { entryId: newId(), ep, bed: bed || '', day: day || new Date(clock()).toLocaleDateString('en-US', { month:'short', day:'numeric' }), t: clock(), by: me() || 'USER', role: currentRole(), events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
-  cur.push(entry);
+  const targetDay = day || courseTodayStr();
+  const nowT = clock(), whoNow = me() || 'USER';
+  const mergeTxt = (a, b, max) => {
+    const x = String(a || '').trim(), y = String(b || '').trim();
+    if (!y) return x.slice(0, max);
+    if (!x || y === x || y.includes(x)) return y.slice(0, max);
+    if (x.includes(y)) return x.slice(0, max);
+    return `${x}\n${y}`.slice(0, max);
+  };
+  let entry = null, mode = 'added';
+  const editIdx = editId ? cur.findIndex(x => x.entryId === editId) : -1;
+  if (editIdx >= 0) {
+    const prevE = cur[editIdx];
+    entry = { ...prevE, bed: bed || prevE.bed || '', day: targetDay, upd: nowT, edBy: whoNow, events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
+    cur[editIdx] = entry;
+    mode = 'updated';
+  } else {
+    const sameIdx = cur.findIndex(x => courseDayKey(x.day) === courseDayKey(targetDay));
+    if (sameIdx >= 0) {
+      const prevE = cur[sameIdx];
+      entry = {
+        ...prevE, bed: bed || prevE.bed || '', day: prevE.day, upd: nowT, edBy: whoNow,
+        events: mergeTxt(prevE.events, events, 600),
+        progress: mergeTxt(prevE.progress, progress, 1200),
+        plan: mergeTxt(prevE.plan, planTxt, 800)
+      };
+      cur[sameIdx] = entry;
+      mode = 'addended';
+    } else {
+      entry = { entryId: newId(), ep, bed: bed || '', day: targetDay, t: nowT, by: whoNow, role: currentRole(), events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
+      cur.push(entry);
+    }
+  }
   if (!saveCourse(ep, cur)) return { err:'This browser could not save the entry (storage full). Print or clear archived packets first.' };
   saveCourseDraft(ep, { day:'', events:'', progress:'', plan:'' });
-  return { ok:true, entry };
+  courseEditId = ''; courseNewMode = false;
+  return { ok:true, entry, mode };
 }
 function rxBedConflicts(list, ex) {
   const seen = new Map(), isStn = !!document.querySelector('meta[name="icu-station"]');
@@ -250,7 +286,9 @@ function mergeCourseEntries(incomingEntries, opts) {
     const e = targetEp !== raw.ep ? { ...raw, ep:targetEp, bed:targetBed } : raw;
     if (!byEp.has(e.ep)) byEp.set(e.ep, { list: courseOf(e.ep), delta: 0 });
     const rec = byEp.get(e.ep);
-    if (!rec.list.some(x => x.entryId === e.entryId)) { rec.list.push(e); rec.delta++; }
+    const idx = rec.list.findIndex(x => x.entryId === e.entryId);
+    if (idx < 0) { rec.list.push(e); rec.delta++; }
+    else if ((e.upd || e.t || 0) > (rec.list[idx].upd || rec.list[idx].t || 0)) { rec.list[idx] = e; rec.delta++; }
   }
   byEp.forEach((rec, ep) => {
     if (!rec.delta) return;
@@ -374,7 +412,7 @@ function buildCourseDocx(kind, bed, ep, entries) {
   const para = (txt, bold, sz = 22) => `<w:p>${runsWithBreaks(txt, bold, sz)}</w:p>`;
   const sec = (h, lines) => para(h, true, 24) + lines.map(l => para(l, false, 21)).join('');
   const courseParas = entries.length ? entries.flatMap(e => [
-    para(`${e.day} (${when(e.t)} · ${e.by || 'Clinician'} ${e.role || ''})`, true, 21),
+    para(`${e.day} (${when(e.t)} · ${e.by || 'Clinician'} ${e.role || ''}${e.upd && e.upd > e.t ? ` · updated ${when(e.upd)}${e.edBy ? ' by ' + e.edBy : ''}` : ''})`, true, 21),
     ...(e.events ? [para(`Major events: ${e.events}`, false, 21)] : []),
     ...(e.progress ? [para(`Clinical progress: ${e.progress}`, false, 21)] : []),
     ...(e.plan ? [para(`Overall plan: ${e.plan}`, false, 21)] : [])
@@ -413,22 +451,35 @@ function buildCourseDocx(kind, bed, ep, entries) {
 
 function renderCourseTab(m) {
   if (bedProblem(S.bed)) { m.innerHTML = `<h2 id="nobed">${newBedText()}</h2><p>Choose or enter a bed first to view or update its Daily Hospital Course.</p>`; return; }
+  if (courseEditEp !== S.ep) { courseEditId = ''; courseNewMode = false; courseEditEp = S.ep; }
   const entries = courseOf(S.ep), sc = stayCodeOf(S.ep), bq = bedQuestion(), dr = courseDraftOf(S.ep);
-  const today = dr.day || new Date(clock()).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  const todayStr = courseTodayStr(), isDemo = isDemoPack();
+  const todayEntry = entries.find(e => courseDayKey(e.day) === courseDayKey(todayStr)) || null;
+  let editing = courseEditId ? (entries.find(e => e.entryId === courseEditId) || null) : null;
+  if (!editing && !courseNewMode && todayEntry) editing = todayEntry;
+  const hasDraft = !!(dr.events || dr.progress || dr.plan);
+  const useDraft = hasDraft && (!editing || !dr.day || courseDayKey(dr.day) === courseDayKey(editing.day));
+  const fDay = useDraft && dr.day ? dr.day : (editing ? editing.day : (dr.day || todayStr));
+  const fEvents = useDraft ? dr.events : (editing ? (editing.events || '') : '');
+  const fProg = useDraft ? dr.progress : (editing ? (editing.progress || '') : '');
+  const fPlan = useDraft ? dr.plan : (editing ? (editing.plan || '') : '');
+  const activeEditId = editing ? editing.entryId : '';
+  const formTitle = editing ? `Edit / Addend entry: ${esc(editing.day)}` : `Add today's entry`;
+  const saveLbl = editing ? 'Update entry' : 'Save entry';
   m.innerHTML = `<h2>Bed ${esc(S.bed)}: Daily Hospital Course <span class="small">Stay ${esc(sc)} (App code — verify wristband)</span></h2>
-    <p class="small">Append-only clinical diary for shift handoffs, consultants, and discharge summaries. Never enter patient name, MRN, or DOB.</p>
+    <p class="small">Daily clinical diary (1 entry per day — auto-loads today's entry to edit or addend). Never enter patient name, MRN, or DOB.</p>
     ${bq ? `<p class="warn"><b>Resolve the yellow box first:</b> ${esc(bq)}. Hospital Course entries, printing, and sharing wait until the patient in this bed is confirmed.</p>` : ''}
     <div class="bar"><button id="cprint" ${entries.length && !bq ? '' : 'disabled'}>Print Hospital Course</button><button id="cdocx-dc" ${entries.length && !bq ? '' : 'disabled'}>Export Discharge Summary (.docx)</button><button id="cdocx-tx" ${entries.length && !bq ? '' : 'disabled'}>Export Transfer Summary (.docx)</button><button id="cqr" ${entries.length && !bq ? '' : 'disabled'}>Send QR</button></div>
-    <div class="panel" style="margin:10px 0"><h3>Add today's entry</h3>
-      <label for="cday">Date / Hospital Day</label><input id="cday" data-cd="day" maxlength="20" value="${esc(today)}" autocomplete="off">
-      <label for="cevents">Major events (procedures, codes, pressors, consults)</label><textarea id="cevents" data-cd="events" rows="2" maxlength="600" placeholder="e.g. Intubated for hypoxic respiratory failure; central line placed">${esc(dr.events)}</textarea>
-      <label for="cprog">Problem-based progress</label><textarea id="cprog" data-cd="progress" rows="3" maxlength="1200" placeholder="e.g. #Shock: norepi weaning; #AKI: UOP improving">${esc(dr.progress)}</textarea>
-      <label for="cplan">Overall plan / disposition</label><textarea id="cplan" data-cd="plan" rows="2" maxlength="800" placeholder="e.g. Daily SBT trial, trend lactate, cardiology f/u">${esc(dr.plan)}</textarea>
+    <div class="panel" id="cform" data-cedit-id="${esc(activeEditId)}" style="margin:10px 0"><div class="citem-h"><h3 style="margin:0">${formTitle}</h3>${editing ? `<div class="bar" style="margin:0">${courseEditId && editing !== todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Cancel edit</button>' : ''}<button type="button" class="ghost" id="cnewday" ${isDemo ? 'disabled' : ''}>+ New day entry</button></div>` : (todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Back to today\'s entry</button>' : '')}</div>
+      <label for="cday">Date / Hospital Day</label><input id="cday" data-cd="day" maxlength="20" value="${esc(fDay)}" autocomplete="off">
+      <label for="cevents">Major events (procedures, codes, pressors, consults)</label><textarea id="cevents" data-cd="events" rows="2" maxlength="600" placeholder="e.g. Intubated for hypoxic respiratory failure; central line placed">${esc(fEvents)}</textarea>
+      <label for="cprog">Problem-based progress</label><textarea id="cprog" data-cd="progress" rows="3" maxlength="1200" placeholder="e.g. #Shock: norepi weaning; #AKI: UOP improving">${esc(fProg)}</textarea>
+      <label for="cplan">Overall plan / disposition</label><textarea id="cplan" data-cd="plan" rows="2" maxlength="800" placeholder="e.g. Daily SBT trial, trend lactate, cardiology f/u">${esc(fPlan)}</textarea>
       <p id="cerr" class="err" role="alert"></p>
-      <div class="bar"><button class="go" id="cadd" ${bq ? 'disabled' : ''}>Append entry</button></div>
+      <div class="bar"><button class="go" id="cadd" ${bq ? 'disabled' : ''}>${saveLbl}</button></div>
     </div>
     <h3>Chronological Diary (${entries.length})</h3>
-    ${entries.length ? entries.slice().reverse().map(e => `<div class="item"><b>${esc(e.day)}</b> <span class="small">${esc(when(e.t))} · ${esc(e.by || '')} (${esc(e.role || 'MD/APP')})</span>${e.events ? `<div class="diarytxt"><b>Events:</b> ${esc(e.events)}</div>` : ''}${e.progress ? `<div class="diarytxt"><b>Progress:</b> ${esc(e.progress)}</div>` : ''}${e.plan ? `<div class="diarytxt"><b>Plan:</b> ${esc(e.plan)}</div>` : ''}</div>`).join('') : '<p class="small">No entries yet for this stay. Append one above so the next team and discharge summary have it ready.</p>'}`;
+    ${entries.length ? entries.slice().reverse().map(e => `<div class="item${activeEditId === e.entryId ? ' cediting' : ''}"><div class="citem-h"><div><b>${esc(e.day)}</b> <span class="small">${esc(when(e.t))} · ${esc(e.by || '')} (${esc(e.role || 'MD/APP')})${e.upd && e.upd > e.t ? ` · updated ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''}</span></div><button type="button" class="ghost" data-cedit="${esc(e.entryId)}" ${isDemo || bq ? 'disabled' : ''}>${activeEditId === e.entryId ? 'Editing' : 'Edit / Addend'}</button></div>${e.events ? `<div class="diarytxt"><b>Events:</b> ${esc(e.events)}</div>` : ''}${e.progress ? `<div class="diarytxt"><b>Progress:</b> ${esc(e.progress)}</div>` : ''}${e.plan ? `<div class="diarytxt"><b>Plan:</b> ${esc(e.plan)}</div>` : ''}</div>`).join('') : '<p class="small">No entries yet for this stay. Add one above so the next team and discharge summary have it ready.</p>'}`;
 }
 
 function renderCoursePrint(bed, ep) {
@@ -437,7 +488,7 @@ function renderCoursePrint(bed, ep) {
   const bRec = beds().find(x => x.ep === ep) || (S.ep === ep ? S : null);
   const bedLbl = (bRec && bRec.bed) || bed || '____';
   const blocks = entries.length ? entries.flatMap(e => [
-    el(`<h4>${esc(e.day)} — ${esc(when(e.t))} (${esc(e.by || 'Clinician')} ${esc(e.role || '')})</h4>`, 'hh'),
+    el(`<h4>${esc(e.day)} — ${esc(when(e.t))} (${esc(e.by || 'Clinician')} ${esc(e.role || '')}${e.upd && e.upd > e.t ? ` · updated ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''})</h4>`, 'hh'),
     ...(e.events ? [el(`<b>Major events:</b> ${esc(e.events)}`, 't diarytxt')] : []),
     ...(e.progress ? [el(`<b>Progress:</b> ${esc(e.progress)}`, 't diarytxt')] : []),
     ...(e.plan ? [el(`<b>Plan:</b> ${esc(e.plan)}`, 't diarytxt')] : [])
@@ -450,21 +501,39 @@ function renderCoursePrint(bed, ep) {
   flow(blocks, makeCoursePage);
 }
 
+function bedClinicalBrief(ep) {
+  const dn = typeof dailyNoteOf === 'function' ? dailyNoteOf(ep) : null;
+  const f = (dn && dn.f) || {};
+  const cc = String(f.cc || '').trim();
+  const pmh = String(f.pmh || '').trim();
+  const entries = typeof courseOf === 'function' ? courseOf(ep) : [];
+  let events = '', eventsDay = '', plan = '', planDay = '';
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const e = entries[i];
+    if (!events && e.events && String(e.events).trim()) { events = String(e.events).trim(); eventsDay = e.day || ''; }
+    if (!plan && e.plan && String(e.plan).trim()) { plan = String(e.plan).trim(); planDay = e.day || ''; }
+    if (events && plan) break;
+  }
+  return { cc, pmh, events, eventsDay, plan, planDay, courseCount: entries.length };
+}
+
 function renderRoundingWorksheet() {
   const root = $('#print'); root.innerHTML = '';
-  const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true })), all = packets();
+  const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
   const rows = list.map(b => {
-    const sc = stayCodeOf(b.ep), fa = b.factAt || {};
-    const outN = all.filter(p => p.ep === b.ep && p.stage === 'outbox' && hasContent(p)).length;
-    const drN = all.filter(p => p.ep === b.ep && p.stage === 'draft' && hasContent(p)).length;
-    const queue = outN || drN ? `${outN ? `${outN} awaiting print` : ''}${outN && drN ? ', ' : ''}${drN ? `${drN} unfinished` : ''} on this device` : 'None waiting on this device';
-    const c = courseOf(b.ep), lastC = c.at(-1);
-    const factsHtml = `<b>Allergies:</b> ${esc(allergyPrint(b.all))} <span class="covsub">(${esc(b.all ? factAgeStr(fa.all || 0) : 'not entered')})</span><br><b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'} <span class="covsub">(${esc(b.wt ? factAgeStr(fa.wt || 0) : 'not entered')})</span>${b.renal ? `<br><b>Kidneys:</b> ${esc(b.renal)} <span class="covsub">(${esc(factAgeStr(fa.renal || 0))})</span>` : ''}`;
-    return `<tr><td style="height:1.05in"></td><td><b>Bed ${esc(b.bed)}</b><br>Stay ${esc(sc)}<br><span class="covsub">Verify wristband</span></td><td>${factsHtml}</td><td>${esc(queue)}<br><span class="covsub">Course: ${lastC ? `${esc(lastC.day)} (${c.length})` : 'none'}</span></td><td></td></tr>`;
+    const sc = stayCodeOf(b.ep), fa = b.factAt || {}, br = bedClinicalBrief(b.ep);
+    const factsHtml = `<b>Allergies:</b> ${esc(allergyPrint(b.all))} <span class="covsub">(${esc(b.all ? factAgeStr(fa.all || 0) : 'not entered')})</span><br><b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'} <span class="covsub">(${esc(b.wt ? factAgeStr(fa.wt || 0) : 'not entered')})</span>`;
+    const ccPmhHtml = (br.cc || br.pmh)
+      ? `${br.cc ? `<div><b>CC:</b> ${esc(br.cc)}</div>` : ''}${br.pmh ? `<div><b>PMH:</b> ${esc(br.pmh)}</div>` : ''}`
+      : '<span class="covsub">CC / PMH not entered</span>';
+    const courseLine = (br.events || br.plan)
+      ? `${br.events ? `<b>Major events${br.eventsDay ? ` (${esc(br.eventsDay)})` : ''}:</b> ${esc(br.events)}` : ''}${br.events && br.plan ? ' &nbsp;·&nbsp; ' : ''}${br.plan ? `<b>Overall plan / dispo${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}` : ''}`
+      : `<span class="covsub"><b>Major events:</b> ____________________________ &nbsp;&nbsp; <b>Overall plan / dispo:</b> ____________________________</span>`;
+    return `<tr class="rmain"><td style="height:0.9in"></td><td><b>Bed ${esc(b.bed)}</b><br>Stay ${esc(sc)}<br><span class="covsub">Verify wristband</span></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
   });
   paginateTable(root, rows, () => el(`<div class="covhd"><b>ROUNDING WORKSHEET — VERIFY AGAINST CURRENT PAPER CHART</b><span class="pgnum"></span></div>
     <p class="covwarn"><b>NOT A COMPLETE MEDICATION LIST. CONFIDENTIAL — SHRED AFTER USE.</b> Printed ${esc(stamp())} · App v${APP_VERSION}</p>
-    <table class="rtbl"><thead><tr><th style="width:18%">Patient Sticker / Handwrite Name</th><th style="width:12%">Bed &amp; Stay</th><th style="width:28%">Last-Entered Facts &amp; Age</th><th style="width:18%">Device Queue &amp; Diary</th><th style="width:24%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg'));
+    <table class="rtbl rround"><thead><tr><th style="width:18%">Patient Sticker / Handwrite Name</th><th style="width:12%">Bed &amp; Stay</th><th style="width:22%">Allergies &amp; Weight</th><th style="width:26%">CC / PMH</th><th style="width:22%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg'));
 }
 
 function renderRecoveryWorksheet() {
@@ -571,10 +640,10 @@ function renderNursePanel() {
   const all = packets().filter(p => p.stage !== 'draft' && hasContent(p)).sort(byBed);
   return `<div class="panel" id="rnpanel"><h2>Nurse View — Unit Follow-Up <span class="small">(Local-Only · Zero mandatory typing)</span></h2>
     <p class="small">1-tap status tracking bound to each packet's exact order revision. Paper remains the official chart &amp; MAR.</p>
-    <div class="bar"><button id="rxgo">Receive QR</button><button id="rnprint">Print Nurse Handoff &amp; Lab Tracker</button><button id="rnqr" ${all.length || allCourses(true).length || (typeof allLabs === 'function' && allLabs(true, false).length) ? '' : 'disabled'}>Send QR</button></div>
+    <div class="bar"><button id="rnprint">Print Nurse Handoff &amp; Lab Tracker</button></div>
     ${all.length ? all.map(p => { const st = nurseRec(p.id, p), sc = stayCodeOf(p.ep), f = st.fields || {};
       const btn = (k, lbl) => { const on = !!(f[k] && f[k].v); return `<button type="button" class="rntick" data-rntick="${esc(p.id)}|${k}" aria-pressed="${on}">${on ? '✓ ' : ''}${lbl}</button>`; };
-      return `<div class="item"><b>Bed ${esc(p.bed)}</b> · Stay ${esc(sc)} · Packet ${esc(p.code)} <span class="small">(${esc(contents(p))})</span>${st.staleRev ? '<div class="warn">Orders in this packet changed since the last RN tick — re-verify against the revised paper printout.</div>' : ''}<div class="chips">${btn('signedInHand','Signed in hand')}${btn('onMar','On MAR')}${btn('labSent','Lab sent')}${btn('resultBack','Result back')}${btn('critTold','Critical — MD told')}</div></div>`; }).join('') : '<p class="small">No active packets on this device yet. Tap "Receive orders via QR" to scan from a provider phone.</p>'}
+      return `<div class="item"><b>Bed ${esc(p.bed)}</b> · Stay ${esc(sc)} · Packet ${esc(p.code)} <span class="small">(${esc(contents(p))})</span>${st.staleRev ? '<div class="warn">Orders in this packet changed since the last RN tick — re-verify against the revised paper printout.</div>' : ''}<div class="chips">${btn('signedInHand','Signed in hand')}${btn('onMar','On MAR')}${btn('labSent','Lab sent')}${btn('resultBack','Result back')}${btn('critTold','Critical — MD told')}</div></div>`; }).join('') : '<p class="small">No active packets on this device yet. Tap <b>Receive QR</b> below to scan from a provider phone.</p>'}
   </div>`;
 }
 function renderNurseHandoffPrint() {
@@ -599,6 +668,44 @@ function renderNurseHandoffPrint() {
     <table class="rtbl"><thead><tr><th style="width:18%">Patient Sticker / Name</th><th style="width:12%">Bed &amp; Stay</th><th style="width:22%">Allergies &amp; Weight</th><th style="width:32%">Packet Status &amp; Shift Notes</th><th style="width:16%">Pending Labs / RN Notes</th></tr></thead><tbody></tbody></table>
     <p class="covfoot">Printed ${esc(stamp())} · App v${APP_VERSION}</p>`, 'pg'));
 }
+function collectPrintedReceipts(epsSet) {
+  return packets()
+    .filter(p => wasPrinted(p) && hasContent(p) && (!epsSet || epsSet.has(p.ep)))
+    .map(p => ({ id: p.id, ep: p.ep, sig: ordersSig(p), done: p.done || p.made }));
+}
+function mergePrintedReceipts(list, opts) {
+  let marked = 0, failed = 0;
+  const isStn = !!document.querySelector('meta[name="icu-station"]');
+  const skipEps = (opts && opts.skipEps) || null;
+  for (const r of (list || [])) {
+    if (!r || !r.id || !r.sig) continue;
+    if (skipEps && skipEps.has(r.ep)) continue;
+    const local = stored(r.id);
+    if (!local || wasPrinted(local) || ordersSig(local) !== r.sig) continue;
+    // On Offline Station, never bypass the local print ledger for unprinted outbox orders
+    if (isStn && local.stage !== 'archived') continue;
+    const next = { ...local, stage: 'archived', disposition: 'printed', sent: false, done: Math.max(local.done || 0, r.done || clock()) };
+    if (put(next)) {
+      marked++;
+      if (S.id === local.id) { if (typeof setOpened === 'function') setOpened(null); S = fresh(); }
+    } else failed++;
+  }
+  return { marked, failed };
+}
+function allDailyNotes(activeOnly = false) {
+  const list = beds();
+  const bedByEp = new Map(list.map(b => [b.ep, b.bed]));
+  const out = [];
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith(DNOTE)).forEach(k => {
+      const ep = k.slice(DNOTE.length);
+      if (activeOnly && !bedByEp.has(ep)) return;
+      const rec = dailyNoteOf(ep);
+      if (dailyFilledCount(rec) > 0) out.push({ ...rec, bed: bedByEp.get(ep) || rec.bed });
+    });
+  } catch {}
+  return out.sort((a, b) => (a.bed || '').localeCompare(b.bed || '', 'en', { numeric: true }));
+}
 async function sendExtraQR(title, extra, pkList = []) {
   stopTransfer();
   const omit = [];
@@ -607,6 +714,7 @@ async function sendExtraQR(title, extra, pkList = []) {
   let nurseOut = extra && Array.isArray(extra.nurse) ? extra.nurse : [];
   let dnotesOut = extra && Array.isArray(extra.dnotes) ? extra.dnotes : [];
   let labsOut = extra && Array.isArray(extra.labs) ? extra.labs : [];
+  let printedOut = extra && Array.isArray(extra.printed) ? extra.printed : [];
   const pksOut = (pkList || []).filter(Boolean);
   if (bedsOut.some(b => idHits({ ...b, orders:[], notes:{} }).length)) {
     return alert('REMOVE THE PATIENT IDENTIFIER from bed details (e.g. allergies/kidneys) before sharing via QR.');
@@ -638,33 +746,40 @@ async function sendExtraQR(title, extra, pkList = []) {
     ...(labsOut.length ? { labs: labsOut } : {}),
     ...(courseOut.length ? { course: courseOut } : {}),
     ...(dnotesOut.length ? { dnotes: dnotesOut } : {}),
-    ...(nurseOut.length ? { nurse: nurseOut } : {})
+    ...(nurseOut.length ? { nurse: nurseOut } : {}),
+    ...(printedOut.length ? { printed: printedOut } : {})
   });
   try {
     body = await encodePackets(pksOut, payloadExtra());
   } catch (e) {
-    // If oversized, gracefully trim oldest course and lab entries (by update/collection recency) until it fits within MAX_BODY
-    let trimmedC = 0, trimmedL = 0;
+    // If oversized, gracefully trim oldest course, labs, and (last) daily notes until it fits within MAX_BODY
+    let trimmedC = 0, trimmedL = 0, trimmedD = 0;
     labsOut = labsOut.slice().sort((a, b) => Math.max(a.upd || 0, a.colT || 0) - Math.max(b.upd || 0, b.colT || 0));
-    while (courseOut.length > 0 || labsOut.length > 0) {
+    dnotesOut = dnotesOut.slice().sort((a, b) => (a.upd || 0) - (b.upd || 0));
+    while (courseOut.length > 0 || labsOut.length > 0 || dnotesOut.length > 0) {
       if (courseOut.length >= labsOut.length && courseOut.length > 0) {
         courseOut = courseOut.slice(Math.max(1, Math.ceil(courseOut.length * 0.25)));
         trimmedC++;
       } else if (labsOut.length > 0) {
         labsOut = labsOut.slice(Math.max(1, Math.ceil(labsOut.length * 0.25)));
         trimmedL++;
+      } else if (dnotesOut.length > 0) {
+        dnotesOut = dnotesOut.slice(1);
+        trimmedD++;
       }
       try { body = await encodePackets(pksOut, payloadExtra()); break; } catch {}
     }
-    if (!body) return alert(e.message);
+    if (!body) return alert(`${e.message}. Try unchecking extra tabs or use each patient's individual QR Sync button.`);
     if (trimmedC) omit.push('older Hospital Course entries (trimmed to fit QR size limit)');
     if (trimmedL) omit.push('older lab entries (trimmed to fit QR size limit)');
+    if (trimmedD) omit.push(`${trimmedD} Daily Note${trimmedD === 1 ? '' : 's'} (trimmed to fit QR size limit — use single-patient QR Sync)`);
   }
   const fr = frames(body), canLow = Math.ceil(body.length / LOW_CHUNK) <= MAX_FRAMES;
   const pkIds = pksOut.map(p => p.id);
   const pkSnaps = Object.fromEntries(pksOut.map(p => [p.id, snapKey(p)]));
   tx = { ids:pkIds, rest:[], snap:pkSnaps, allSnaps:pkSnaps, batchNo:1, totalBatches:1, skipped:[], body, fr, i:0, ms:350, paused:false, low:false, full:false, extraOnly:true };
-  const omitWarn = omit.length ? `<p class="warn"><b>Note:</b> QR cap omitted ${esc(omit.join(', '))}. Print or export .docx for complete history.</p>` : '';
+  const largeWarn = (fr.length > 20 || omit.length) ? `<p class="warn" id="qrlargewarn"><b>Large QR transfer (${fr.length} code${fr.length === 1 ? '' : 's'} — slower to scan).</b> Uncheck extra tabs above (or use <b>Last 3d</b> for Hospital Course), or use each patient's individual <b>QR Sync</b> button for faster scanning.</p>` : '';
+  const omitWarn = omit.length ? `<p class="warn"><b>Note:</b> QR cap omitted ${esc(omit.join(', '))}. Use single-patient QR Sync, print, or export .docx for complete history.</p>` : '';
   const dupOrderWarn = pksOut.length ? `<p class="warn"><b>Includes ${plural(pksOut.length, 'unprinted outbox packet')}:</b> once the receiving device accepts them, press <b>Receiver has orders: mark handed off</b> so the same orders are not printed on both devices.</p>` : '';
   const liveLabsOut = labsOut.filter(x => !x.del).length;
   const summaryBits = [
@@ -675,7 +790,7 @@ async function sendExtraQR(title, extra, pkList = []) {
     nurseOut.length && `${nurseOut.length} RN status`,
     pksOut.length && `${pksOut.length} outbox packet${pksOut.length === 1 ? '' : 's'}`
   ].filter(Boolean).join(' · ');
-  $('#main').innerHTML = `<div id="txbox"><h2>${esc(title)}</h2>${summaryBits ? `<p class="small"><b>Included:</b> ${esc(summaryBits)}</p>` : ''}${dupOrderWarn}${omitWarn}<p>On the receiving device press <b>Receive QR</b> and scan this code.</p>
+  $('#main').innerHTML = `<div id="txbox"><h2>${esc(title)}</h2>${summaryBits ? `<p class="small"><b>Included:</b> ${esc(summaryBits)}</p>` : ''}${largeWarn}${dupOrderWarn}${omitWarn}<p>On the receiving device press <b>Receive QR</b> and scan this code.</p>
     <canvas id="qr" class="qr" role="img" aria-label="Transfer code"></canvas><p id="qrn" class="small"></p>
     <div class="bar">${pksOut.length ? `<button class="go" id="txdone">Receiver has orders: mark handed off</button><button id="txstop">Done (keep in outbox)</button>` : '<button class="go" id="txstop">Done</button>'}<button id="txpause">Pause</button><button id="txprev">Prev</button><button id="txnext">Next</button><button id="txslow">Slower</button>${canLow ? '<button id="txdense">Larger blocks</button>' : ''}<button id="txfull">Full screen</button><button id="txfile">Save as file instead</button></div>
     <p class="small">Anyone who can film this screen can read this clinical summary. Shield it from others.</p></div>`;
@@ -686,31 +801,6 @@ async function sendExtraQR(title, extra, pkList = []) {
   me.rebuild = () => { me.fr = frames(me.body, me.low ? LOW_CHUNK : CHUNK); me.i = 0; me.pass = 0; me.draw(); me.run(); };
   tick(); me.run(); $('#main').scrollIntoView();
   if (typeof auditLog === 'function') auditLog(`Opened Send QR: ${title}${summaryBits ? ` (${summaryBits})` : ''}`, bedsOut.length === 1 ? bedsOut[0].bed : '');
-}
-
-function openServiceSharePanel() {
-  const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
-  if (!list.length) return alert('Add at least one bed to My beds before sharing your patient list.');
-  const isStn = !!document.querySelector('meta[name="icu-station"]');
-  const allC = allCourses(true), cutoff = clock() - 3 * 24 * H, recentC = allC.filter(e => (e.t || 0) >= cutoff);
-  const allL = typeof allLabs === 'function' ? allLabs(true, false) : [];
-  const outPks = isStn ? [] : packets().filter(p => p.stage === 'outbox' && hasContent(p) && !strayed(p) && !badOrders(p));
-  $('#main').innerHTML = `<div class="panel" id="sharebox">
-    <h2>Share Service Patient List via QR</h2>
-    <p class="small">Hand off your ICU census, Stay Codes, weights, allergies, kidney function, lab results, and Hospital Course to an incoming provider, print laptop, or Offline Unit Station — zero Wi-Fi or cloud.</p>
-    <p><b>Active beds on this device (${list.length}):</b> ${esc(list.map(b => 'Bed ' + b.bed).join(', '))}</p>
-    ${allL.length ? `<label class="row"><input type="checkbox" id="sllabs" checked><span><b>Include ${allL.length} lab flowsheet result${allL.length === 1 ? '' : 's'}</b> (merges cleanly into receiving device's flowsheet)</span></label>` : ''}
-    <fieldset style="border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin:10px 0">
-      <legend><b>Daily Hospital Course entries to include</b></legend>
-      <label class="row"><input type="radio" name="slcourse" value="3d" checked><span><b>Last 3 days</b> (${recentC.length} entr${recentC.length === 1 ? 'y' : 'ies'} — fastest QR scan)</span></label>
-      <label class="row"><input type="radio" name="slcourse" value="all"><span><b>Full stay history</b> (${allC.length} entr${allC.length === 1 ? 'y' : 'ies'})</span></label>
-      <label class="row"><input type="radio" name="slcourse" value="none"><span><b>Beds &amp; demographics only</b> (no Hospital Course)</span></label>
-    </fieldset>
-    ${outPks.length ? `<label class="row"><input type="checkbox" id="sloutbox"><span><b>Also include ${outPks.length} unprinted Outbox packet${outPks.length === 1 ? '' : 's'}</b> (recommended for syncing to a print laptop or Offline Station; leave unchecked for provider shift handoff so orders aren’t printed twice)</span></label>` : ''}
-    <div class="bar"><button class="go" id="sharelistgo">Send QR</button><button id="sharelistback">Cancel</button></div>
-    <p class="small">Existing beds on the receiving device are never silently overwritten — any allergy/weight/bed conflicts are held for review, and labs &amp; Hospital Course entries merge cleanly without overwriting notes.</p>
-  </div>`;
-  $('#main').scrollIntoView();
 }
 
 function renderCalibrationPage() {
@@ -752,6 +842,7 @@ const DAILY_FIELDS = {
   code:      { l:'Code status & family / surrogate discussion', rows:2, ph:'Documented goals of care and family communication' },
   cctime:    { l:'Critical care time (excluding procedures)', rows:1, ph:'e.g., 45 minutes total critical care time' }
 };
+const CC_TIME_ATTEST = 'Critical care attestation: Total time documented above was personally spent evaluating, managing, and providing direct critical care to this critically ill patient (including bedside care, review of labs/imaging/records, care coordination, and family/surrogate discussions when the patient was unable to participate), exclusive of time spent performing separately billable procedures, teaching, and care of other patients.';
 const DAILY_SCHEMAS = {
   prog: { title:'ICU Daily Progress Note (APSO)', short:'Daily Progress Note (APSO)', keys:['hd','assess','plan','subj','vitals','exam','data','checklist','code','cctime'] },
   hp:   { title:'ICU Admission H&P', short:'Admission H&P', keys:['cc','hpi','pmh','meds','allergies','sh','ros','vitals','exam','data','assess','plan','code','cctime'] }
@@ -871,7 +962,9 @@ function renderDailyNoteTab(m) {
     <div id="dnform" data-dnep="${esc(S.ep)}" data-dnupd="${rec.upd || 0}">${schema.keys.map(k => {
       const def = DAILY_FIELDS[k];
       const ph = k === 'allergies' && S.all ? `Bed allergy header: ${S.all} (add reaction details here if needed)` : def.ph;
-      return `<div class="dn-sec"><label for="dnf_${k}">${esc(def.l)}${sharedKeys.has(k) ? '<span>Shared between H&amp;P &amp; Progress Note</span>' : ''}</label><textarea id="dnf_${k}" data-dnk="${k}" maxlength="${DAILY_MAX_FIELD}" class="${def.tall ? 'tall' : ''}" rows="${def.rows}" placeholder="${esc(ph)}" ${isDemo ? 'disabled' : ''}>${esc(rec.f[k] || '')}</textarea></div>`;
+      const autoLabs = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(S.ep, false) : '';
+      const ccFine = k === 'cctime' ? `<p class="dn-attest"><b>Auto-included on print/.docx when time is entered:</b> ${esc(CC_TIME_ATTEST)}</p>` : '';
+      return `<div class="dn-sec"><label for="dnf_${k}">${esc(def.l)}${sharedKeys.has(k) ? '<span>Shared between H&amp;P &amp; Progress Note</span>' : ''}</label>${autoLabs}<textarea id="dnf_${k}" data-dnk="${k}" maxlength="${DAILY_MAX_FIELD}" class="${def.tall ? 'tall' : ''}" rows="${def.rows}" placeholder="${esc(ph)}" ${isDemo ? 'disabled' : ''}>${esc(rec.f[k] || '')}</textarea>${ccFine}</div>`;
     }).join('')}</div>
     ${extraFilled.length ? `<div class="dn-tray" id="dntray">
       <h3>Saved fields from ${esc(otherSchema.short)} (reference only — NOT printed in this note)</h3>
@@ -906,10 +999,13 @@ function renderDailyNotePrint(bed, ep, noteType) {
   let count = 0;
   for (const k of schema.keys) {
     const val = String((rec.f && rec.f[k]) || '').trim();
-    if (!val) continue;
+    const autoLabsHtml = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(ep, true) : '';
+    if (!val && !autoLabsHtml) continue;
     count++;
     blocks.push(el(`<h4>${esc(DAILY_FIELDS[k].l)}</h4>`, 'hh'));
-    val.split(/\r?\n/).forEach(line => { const p = el('', 't cp'); p.textContent = line || ' '; blocks.push(p); });
+    if (autoLabsHtml) blocks.push(el(autoLabsHtml, 'cp'));
+    if (val) val.split(/\r?\n/).forEach(line => { const p = el('', 't cp'); p.textContent = line || ' '; blocks.push(p); });
+    if (k === 'cctime' && val) { const att = el('', 't cp dn-attest-prt'); att.textContent = CC_TIME_ATTEST; blocks.push(att); }
   }
   if (!count) blocks.push(el('<i>No sections filled in for this note type.</i>', 'cp'));
   blocks.push(el('<p style="margin-top:10px"><b>Provider Name / Signature / Date &amp; Time:</b> ____________________________________________</p>', 'cp'));
@@ -947,7 +1043,10 @@ function buildDailyNoteDocx(bed, ep, rec) {
   const demoBar = isDemo ? para('EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE', true, 24) : '';
   const secs = schema.keys.map(k => {
     const v = String((rec.f && rec.f[k]) || '').trim();
-    return v ? para(DAILY_FIELDS[k].l, true, 24) + para(v, false, 21) : '';
+    const autoTxt = k === 'data' && typeof format24hLabsText === 'function' ? format24hLabsText(ep) : '';
+    const attestTxt = k === 'cctime' && v ? CC_TIME_ATTEST : '';
+    const combined = [autoTxt && `Last 24h Labs:\n${autoTxt}`, v, attestTxt].filter(Boolean).join('\n');
+    return combined ? para(DAILY_FIELDS[k].l, true, 24) + para(combined, false, 20) : '';
   }).join('') || para('No sections filled in for this note type.', false, 21);
   const body = demoBar + para(schema.title, true, 28)
     + para(`Bed ${bed || '____'} · Stay ${stayCodeOf(ep)} · Date ${rec.date || dailyTodayStr()} · Exported ${stamp()}`, false, 18)
@@ -1846,7 +1945,7 @@ function initV2() {
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && document.body.classList.contains('screen-locked')) { e.preventDefault(); e.stopPropagation(); }
   }, true);
-  addEventListener('pageshow', e => { if (e.persisted && vaultEnabled()) location.reload(); });
+  addEventListener('pageshow', e => { if (e.persisted && vaultEnabled()) { allowLeaveApp = true; location.reload(); } });
   addEventListener('storage', e => {
     if (e.key === VAULT && !vaultEnabled() && document.body.classList.contains('screen-locked')) {
       clearVaultMemory();
@@ -1886,9 +1985,22 @@ document.addEventListener('input', ev => {
   if (t.matches && (t.matches('#dnform textarea[data-dnk]') || t.id === 'dndate')) {
     if (isDemoPack()) return;
     dnDirty = true;
-    if (t.value && t.value.length >= DAILY_MAX_FIELD && $('#dnerr')) $('#dnerr').textContent = `Section reached the ${DAILY_MAX_FIELD.toLocaleString()}-character limit.`;
     clearTimeout(window._dnSaveT);
-    window._dnSaveT = setTimeout(() => { const res = saveDailyFromUI(true); if (res && res.err && $('#dnerr')) $('#dnerr').textContent = res.err; }, 350);
+    window._dnSaveT = 0;
+    const res = saveDailyFromUI(true);
+    if (res && res.err) {
+      if ($('#dnerr')) $('#dnerr').textContent = res.err;
+    } else if (t.value && t.value.length >= DAILY_MAX_FIELD && $('#dnerr')) {
+      $('#dnerr').textContent = `Section reached the ${DAILY_MAX_FIELD.toLocaleString()}-character limit.`;
+    }
+  }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t && t.id === 'dndate' && !isDemoPack()) {
+    dnDirty = true;
+    const res = saveDailyFromUI(true);
+    if (res && res.err && $('#dnerr')) $('#dnerr').textContent = res.err;
   }
 });
 document.addEventListener('keydown', ev => {
@@ -2046,9 +2158,28 @@ document.addEventListener('click', async ev => {
   if (d.favOrd) { ev.stopPropagation(); toggleFav('orders', d.favOrd); renderMain(); return; }
   if (d.favSet) { ev.stopPropagation(); toggleFav('sets', d.favSet); renderMain(); return; }
   if (b.id === 'cadd') {
-    const res = addCourseEntry(S.ep, S.bed, { day:$('#cday')?.value, events:$('#cevents')?.value, progress:$('#cprog')?.value, plan:$('#cplan')?.value });
+    const activeEditId = $('#cform')?.dataset?.ceditId || '';
+    const res = addCourseEntry(S.ep, S.bed, { day:$('#cday')?.value, events:$('#cevents')?.value, progress:$('#cprog')?.value, plan:$('#cplan')?.value }, activeEditId);
     if (res.err) { if ($('#cerr')) $('#cerr').textContent = res.err; return; }
-    msg = 'Hospital Course entry appended.'; renderBedBar(); renderMain(); return;
+    msg = res.mode === 'updated' ? 'Hospital Course entry updated.' : res.mode === 'addended' ? `Hospital Course entry addended (${res.entry.day}).` : 'Hospital Course entry appended.';
+    renderBedBar(); renderMain(); return;
+  }
+  if (d.cedit) {
+    if (isDemoPack()) return;
+    courseEditEp = S.ep; courseEditId = d.cedit; courseNewMode = false;
+    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    renderMain(); $('#cevents')?.focus(); return;
+  }
+  if (b.id === 'cnewday') {
+    if (isDemoPack()) return;
+    courseEditEp = S.ep; courseEditId = ''; courseNewMode = true;
+    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    renderMain(); $('#cday')?.focus(); $('#cday')?.select(); return;
+  }
+  if (b.id === 'ccanceledit') {
+    courseEditEp = S.ep; courseEditId = ''; courseNewMode = false;
+    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    renderMain(); return;
   }
   if (b.id === 'cprint') { if (bedQuestion()) return alert(bedQuestion()); prev = { t:'course', bed:S.bed, ep:S.ep }; render(); return; }
   if (b.id === 'cdocx-dc' || b.id === 'cdocx-tx') {
@@ -2064,36 +2195,8 @@ document.addEventListener('click', async ev => {
     await sendExtraQR(`Share Hospital Course: Bed ${S.bed}`, { course: courseOf(S.ep), beds: br ? [br] : [] });
     return;
   }
-  if (b.id === 'syncallqr') {
-    const isStn = !!document.querySelector('meta[name="icu-station"]');
-    const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
-    const bedByEp = new Map(list.map(x => [x.ep, x.bed]));
-    const allC = allCourses(true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x);
-    const allL = typeof allLabs === 'function' ? allLabs(true, true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x) : [];
-    const allN = isStn ? [] : allNurseRecs();
-    const outAll = isStn ? [] : packets().filter(p => p.stage === 'outbox' && hasContent(p)).sort(byBed);
-    const flagged = outAll.filter(p => strayed(p) || badOrders(p) || idHits(p).length || (typeof offPaperFor === 'function' && offPaperFor(p)));
-    const goodPks = outAll.filter(p => !flagged.includes(p));
-    if (flagged.length && !confirm(`Note: ${flagged.length} outbox packet(s) have warnings or incomplete fields and will be skipped (${flagged.map(label).join(', ')}).\n\nContinue QRSync Patient List with the remaining data?`)) return;
-    if (!list.length && !allC.length && !allL.length && !allN.length && !goodPks.length) return alert('Nothing ready to sync via QR yet.');
-    await sendExtraQR(`QRSync Patient List (${list.length} bed${list.length === 1 ? '' : 's'})`, { beds: list, labs: allL, course: allC, nurse: allN }, goodPks);
-    if (isStn && typeof log === 'function') log(`Opened QRSync Unit (${list.length} beds)`);
-    return;
-  }
-  if (b.id === 'sharelist') { openServiceSharePanel(); return; }
-  if (b.id === 'sharelistback') { render(); return; }
-  if (b.id === 'sharelistgo') {
-    const isStn = !!document.querySelector('meta[name="icu-station"]');
-    const mode = ($('input[name="slcourse"]:checked') || {}).value || '3d';
-    const incLabs = !$('#sllabs') || !!$('#sllabs').checked;
-    const incOut = !isStn && !!($('#sloutbox') && $('#sloutbox').checked);
-    const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
-    const bedByEp = new Map(list.map(x => [x.ep, x.bed]));
-    const allC = allCourses(true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x);
-    const labSel = incLabs && typeof allLabs === 'function' ? allLabs(true, true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x) : [];
-    const courseSel = mode === 'none' ? [] : mode === 'all' ? allC : allC.filter(e => (e.t || 0) >= clock() - 3 * 24 * H);
-    const pkSel = incOut ? packets().filter(p => p.stage === 'outbox' && hasContent(p) && !strayed(p) && !badOrders(p) && !idHits(p).length && !(typeof offPaperFor === 'function' && offPaperFor(p))).sort(byBed) : [];
-    await sendExtraQR(`Service Patient List Handoff (${list.length} bed${list.length === 1 ? '' : 's'})`, { beds: list, labs: labSel, course: courseSel }, pkSel);
+  if (b.id === 'listqr' || b.id === 'syncallqr') {
+    if (typeof launchListQR === 'function') await launchListQR();
     return;
   }
   if (b.id === 'roundsheet') { prev = { t:'rounding' }; render(); return; }
@@ -2107,12 +2210,6 @@ document.addEventListener('click', async ev => {
     renderMain(); return;
   }
   if (b.id === 'rnprint') { prev = { t:'rnhandoff' }; render(); return; }
-  if (b.id === 'rnqr') {
-    const activeNotes = allCourses(true).filter(e => e.role === 'RN');
-    const activeLabs = typeof allLabs === 'function' ? allLabs(true, true) : [];
-    await sendExtraQR('Share nursing follow-up, labs & shift notes', { nurse: allNurseRecs(), labs: activeLabs, course: activeNotes, beds: beds() });
-    return;
-  }
   if (d.recon) {
     const p = stored(d.recon); if (!p) return;
     const err = checkReconSafety(p);
@@ -2153,7 +2250,8 @@ document.addEventListener('click', async ev => {
     const rec = isDemo ? dailyNoteOf(S.ep) : (() => { const r = saveDailyFromUI(false); if (r.err) { if ($('#dnerr')) $('#dnerr').textContent = r.err; return null; } return r.rec; })();
     if (!rec) return;
     const schema = DAILY_SCHEMAS[rec.type] || DAILY_SCHEMAS.prog;
-    if (!schema.keys.some(k => String((rec.f && rec.f[k]) || '').trim())) { if ($('#dnerr')) $('#dnerr').textContent = 'Enter at least one section in this note type before printing.'; return; }
+    const hasAutoLabs = schema.keys.includes('data') && typeof collect24hLabs === 'function' && !!collect24hLabs(S.ep);
+    if (!hasAutoLabs && !schema.keys.some(k => String((rec.f && rec.f[k]) || '').trim())) { if ($('#dnerr')) $('#dnerr').textContent = 'Enter at least one section in this note type before printing.'; return; }
     prev = { t:'dnote', bed:S.bed, ep:S.ep, noteType:rec.type }; render(); return;
   }
   if (b.id === 'dndocx') {

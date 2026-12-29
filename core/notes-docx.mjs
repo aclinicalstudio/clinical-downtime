@@ -26,12 +26,14 @@ function linesXml(c, f) { // one-page note with its own wording: tick boxes and 
   const body = c.rows.filter(r => r && !r.startsWith('{|')).map((r, i) => para((i ? '' : when) + r.split('\t').map(s => seg(s)).join('<w:r><w:tab/></w:r>'), `<w:tabs>${i ? '' : at(tw(1.22) - tw(f.x))}${at(tw(3.25))}</w:tabs><w:spacing w:before="${r.startsWith('**Sig') ? 420 : r.startsWith('**') && r[3] !== '*' ? 200 : 130}"/>` + (i ? '' : `<w:ind w:left="0" w:hanging="${col}"/>`))).join('');
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${demoDocBanner(f)}${para(run(c.title, B + '<w:sz w:val="26"/>'), '<w:jc w:val="center"/>')}${body}${page(f, tw(f.frame[1]), tw(f.x), pw(f) - tw(f.right), ph(f) - tw(f.frame[3]))}</w:body></w:document>`;
 }
+const CC_DOCX_ATTEST = 'Critical care attestation: Total time documented above was personally spent evaluating, managing, and providing direct critical care to this critically ill patient (including bedside care, review of labs/imaging/records, care coordination, and family/surrogate discussions when the patient was unable to participate), exclusive of time spent performing separately billable procedures, teaching, and care of other patients.';
 function documentXml([title, secs, cert, lines], f) {
   if (cert) return certXml(cert, f); if (lines) return linesXml(lines, f);
   const L = '<w:sz w:val="22"/>', line = (c, p = '') => para(c, p), col = tw(f.x) - tw(.62);
   const body = secs.map(([l,, st], i) => {
     const head = l ? run(l, B + L) : box('Type of note', '........', B + L), when = i ? '' : `<w:ind w:left="0" w:hanging="${col}"/>`, tabs = i ? '' : `<w:tabs><w:tab w:val="left" w:pos="${tw(1.22) - tw(f.x)}"/></w:tabs>`; // the first line also carries the date and time, in the form's own columns
-    return line((i ? '' : box('Date', '......', '<w:sz w:val="18"/>') + '<w:r><w:tab/></w:r>' + box('Time', '......', '<w:sz w:val="18"/>') + '<w:r><w:tab/></w:r>') + head, '<w:keepNext/>' + tabs + `<w:spacing w:before="${i ? 80 : 160}"/>` + when) + (st ? st.split('\n').map(t => line(t.split(/:\s*/).filter(Boolean).map(k => run(k + ': ', L) + box(`${l} - ${k}`)).join(run('   ')))).join('') : line(box(l || 'Note')));
+    const ccAtt = /^Critical care time/i.test(l || '') ? line(run(CC_DOCX_ATTEST, '<w:i/><w:sz w:val="17"/>'), '<w:spacing w:before="40" w:line="210" w:lineRule="auto"/>') : '';
+    return line((i ? '' : box('Date', '......', '<w:sz w:val="18"/>') + '<w:r><w:tab/></w:r>' + box('Time', '......', '<w:sz w:val="18"/>') + '<w:r><w:tab/></w:r>') + head, '<w:keepNext/>' + tabs + `<w:spacing w:before="${i ? 80 : 160}"/>` + when) + (st ? st.split('\n').map(t => line(t.split(/:\s*/).filter(Boolean).map(k => run(k + ': ', L) + box(`${l} - ${k}`)).join(run('   ')))).join('') : line(box(l || 'Note'))) + ccAtt;
   }).join('');
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${demoDocBanner(f)}${para(run(secs[0][0] ? title : ' ', B + '<w:sz w:val="26"/>'))}${body}${page(f, tw(f.frame[1]), tw(f.x), pw(f) - tw(f.right), ph(f) - tw(f.frame[3]))}</w:body></w:document>`;
 }

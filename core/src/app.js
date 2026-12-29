@@ -52,6 +52,7 @@ const hasContent = p => p.orders.length > 0 || usedNotes(p).length > 0;
 const bedProblem = b => !b ? 'Enter a bed or room number first' : !/\d/.test(b) || /[a-z]{5,}/i.test(b) ? 'Use only a bed or room number, such as 12 or ICU 4B. No names' : '';
 const WARD = /^(bed|room|rm|icu|cvicu|cvi|ccu|micu|sicu|nicu|ticu|nsicu|cticu|csicu|picu|pcu|pacu|imc|sdu|obs|tele|cath|surg|med|cvu|ccl|neuro|trauma|burn|ortho|onc|stepdown|iso|left|right|pod|bay|unit|east|west|north|south|main|tower|hall|annex)$/i; // words a bed may hold. Anything else longer than two small letters may be a name
 const nameish = b => !bedRec(b) && (b.match(/[a-z]+/gi) || []).some(w => w.length > 2 && !WARD.test(w) && (w !== w.toUpperCase() || w.length > 4)) ? 'That looks like a name. Use only the bed or room number, such as 12 or ICU 4B. Write a unit name in capitals' : '';
+const normBed = b => { const raw = String(b || '').trim().replace(/^(bed|room)\b\s*/i, '').replace(/\s+/g, ' '); return nameish(raw) ? raw : raw.toUpperCase(); };
 const bedParts = b => { const m = /^(.*?)[^a-z0-9]*0*(\d+)[^a-z0-9]*([a-z]?)[^a-z0-9]*$/.exec(b.trim().toLowerCase()); return m && [m[1].replace(/[^a-z0-9]/g, '').replace(/^(bed|room|rm)/, ''), m[2] + m[3]]; };
 function twin(b, but) { // a bed already in use that may be this one written another way: 12, 012, ICU 12, Rm 12. ICU-A 12 and ICU-B 12 stay two beds
   if (bedProblem(b) || bedRec(b)) return ''; const x = bedParts(b); if (!x) return ''; // but: this patient's own bed does not count
@@ -462,7 +463,7 @@ function moveProblem(rec, to) {
   const n = begun(rec.ep, key).find(openElsewhere); return n ? `${n.ed || 'Someone'} is entering another patient for bed ${n.bed} right now. Check with them first` : '';
 }
 function doMove() { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { moveTo = null; return render(); }
-  const m = moveTo; if (!m) return; const again = () => { const i = $('#mvto'); if (i) i.focus(); }, find = () => beds().find(b => b.ep === m.ep && b.bed === m.from), rec = find(), to = m.to.trim().replace(/^(bed|room)\b\s*/i, '').replace(/\s+/g, ' ');
+  const m = moveTo; if (!m) return; const again = () => { const i = $('#mvto'); if (i) i.focus(); }, find = () => beds().find(b => b.ep === m.ep && b.bed === m.from), rec = find(), to = normBed(m.to);
   if (!rec) { const now = beds().find(b => b.ep === m.ep); moveTo = null; msg = now ? `This patient was just moved to bed ${now.bed} on another device. Nothing was changed.` : `Bed ${m.from} was just removed on another device. Nothing was changed.`; return render(); }
   m.err = moveProblem(rec, to); if (m.err) { render(); return again(); }
   const key = bedKey(to), tw = twin(to, rec.ep); if (tw && !confirm(`Bed ${tw} is already in use here. Is bed ${to} a DIFFERENT bed?`)) return again();
@@ -488,12 +489,19 @@ const unfinished = () => packets().filter(p => p.stage === 'draft' && hasContent
 const unfinishedBox = () => { const u = unfinished(); return u.length ? `<div class="warn compact" id="unfin"><div><b>NOT ready to print: ${plural(u.length, 'unfinished packet')}.</b> Finish and save to outbox.</div><div class="bar">${u.map(p => `<button data-act="edit" data-id="${p.id}">Bed ${esc(p.bed || '?')}: ${esc(contents(p))}${p.by && p.by !== me() ? ', by ' + esc(p.by) : ''}</button>`).join('')}</div></div>` : ''; };
 function renderBeds(m) {
   const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true })), all = packets(), wt8 = all.filter(p => p.stage === 'outbox'), rnOnly = isRNView();
-  const hasAny = list.length || wt8.length || (typeof allCourses === 'function' && allCourses(true).length) || (typeof allLabs === 'function' && allLabs(true, false).length);
-  m.innerHTML = `${msg ? `<p class="warn topmsg">${esc(msg)}</p>` : ''}${typeof opStatusStrip === 'function' ? opStatusStrip() : ''}${typeof renderNursePanel === 'function' ? renderNursePanel() : ''}${wt8.length ? `<div class="warn compact" id="unitwait"><div><b>${plural(wt8.length, 'packet')} waiting to print</b> <span class="small">(${esc([...new Set(wt8.sort(byBed).map(p => 'bed ' + p.bed))].join(', '))})</span></div><div class="bar"><button class="go" id="printunit">Print everything (${wt8.length})</button><button data-tab="outbox">See outbox</button></div></div>` : ''}${rnOnly ? '' : unfinishedBox()}<div class="top bedsbar"><h2>My beds (${list.length})</h2><div class="bar tools" style="margin:0">${rnOnly ? '' : '<button class="go" data-loc="+">Add a bed</button>'}<button id="syncallqr" ${hasAny ? '' : 'disabled'} title="One-tap QR sync of all beds, labs, Hospital Course, RN status, and unprinted outbox packets">QRSync Patient List</button><button id="sharelist" ${list.length ? '' : 'disabled'} title="Choose what to send via QR">Send QR</button><button id="rxlist">Receive QR</button><button id="roundsheet">Rounding worksheet</button><button id="recovsheet">EMR recovery sheet</button></div></div>${shownTab() !== tab && list.length ? '<p class="small" id="pickbed"><b>Choose a bed to write orders.</b></p>' : ''}${list.length ? '' : '<p class="emptyhint">Click <b>Add a bed</b> (then <b>Save bed to My beds</b>) or <b>Receive QR</b> to build your rounding list.</p>'}
-    ${list.length ? '<div class="pr ph" aria-hidden="true"><span>Bed</span><span>Allergies</span><span>Weight</span><span>Kidneys</span><span>Last activity</span><span>Actions</span></div>' : ''}${list.map(b => { const ps = all.filter(p => p.ep === b.ep && hasContent(p)).sort((x, y) => y.made - x.made), l = ps[0], st = l && { draft:'Not finished', outbox:'Waiting in outbox', archived: wasHandedOff(l) ? 'Handed off' : 'Printed' }[l.stage], stCls = l ? (l.stage === 'outbox' ? 'st-wait' : l.stage === 'draft' ? 'st-draft' : 'st-done') : '';
-      const cn = typeof courseOf === 'function' ? courseOf(b.ep).length : 0;
+  m.innerHTML = `${msg ? `<p class="warn topmsg">${esc(msg)}</p>` : ''}${typeof opStatusStrip === 'function' ? opStatusStrip() : ''}${typeof renderNursePanel === 'function' ? renderNursePanel() : ''}${wt8.length ? `<div class="warn compact" id="unitwait"><div><b>${plural(wt8.length, 'packet')} waiting to print</b> <span class="small">(${esc([...new Set(wt8.sort(byBed).map(p => 'bed ' + p.bed))].join(', '))})</span></div><div class="bar"><button class="go" id="printunit">Print everything (${wt8.length})</button><button data-tab="outbox">See outbox</button></div></div>` : ''}${rnOnly ? '' : unfinishedBox()}<div class="top bedsbar"><h2>My beds (${list.length})</h2><div class="bar tools" style="margin:0">${rnOnly ? '' : '<button class="go" data-loc="+">Add a bed</button>'}<button id="roundsheet">Rounding worksheet</button><button id="recovsheet">EMR recovery sheet</button><button id="listqr" ${list.length ? '' : 'disabled'} title="Send patient list &amp; demographics via QR, with live options to add Orders, Labs, Course, and Daily Notes">List QR</button><button id="rxlist">Receive QR</button></div></div>${list.length ? `<p class="small" id="pickbed">${shownTab() !== tab ? '<b>Choose a bed to write orders.</b> ' : ''}Double-click a patient row (or tap on mobile) to open that bed.</p>` : '<p class="emptyhint">Click <b>Add a bed</b> (then <b>Save bed to My beds</b>) or <b>Receive QR</b> to build your rounding list.</p>'}
+    ${list.length ? '<div class="pr ph" aria-hidden="true"><span>Bed</span><span>Allergies</span><span>Weight</span><span>CC / PMH</span><span>Last activity</span><span>Actions</span></div>' : ''}${list.map(b => { const ps = all.filter(p => p.ep === b.ep && hasContent(p)).sort((x, y) => y.made - x.made), l = ps[0], st = l && { draft:'Not finished', outbox:'Waiting in outbox', archived: wasHandedOff(l) ? 'Handed off' : 'Printed' }[l.stage], stCls = l ? (l.stage === 'outbox' ? 'st-wait' : l.stage === 'draft' ? 'st-draft' : 'st-done') : '';
+      const br = typeof bedClinicalBrief === 'function' ? bedClinicalBrief(b.ep) : { cc:'', pmh:'', events:'', eventsDay:'', plan:'', planDay:'', courseCount:0 };
+      const cn = br.courseCount;
       const ln = typeof labsOf === 'function' ? labsOf(b.ep, false).length : 0;
-      const c = (h, v, req) => `<span data-h="${h}" class="${v ? '' : req ? 'missbadge' : 'none'}">${esc(v || 'Not entered')}</span>`; return `<div class="item pr"><b><span class="bedno">Bed ${esc(b.bed)}</span><span class="staypill">Stay ${esc(stayCodeOf(b.ep))}</span></b>${c('Allergies', b.all, 1)}${c('Weight', b.wt && b.wt + ' kg', 1)}${c('Kidneys', b.renal)}<span class="actcol">${l ? `<span class="stpill ${stCls}">${st}</span> <span class="small">${ago(l.made)} · ${esc(contents(l))}</span>` : `<span class="small">Saved ${ago(b.upd)}</span>`}${ln ? `<span class="lbadge">Labs: ${ln}</span>` : ''}${cn ? `<span class="cbadge">Course: ${cn}</span>` : ''}</span><div class="rowacts">${rnOnly ? '' : `<button class="go" data-bstart="${esc(b.bed)}">Start</button>`}<button class="${rnOnly ? 'go' : ''}" data-blabs="${esc(b.bed)}">Labs</button><button data-bcourse="${esc(b.bed)}">Course</button><button data-bqr="${esc(b.bed)}" title="QR sync this patient's details, labs, course and orders">QR Sync</button>${!rnOnly && l && l.stage !== 'archived' ? `<button data-act="edit" data-id="${l.id}">Open</button>` : ''}${rnOnly ? '' : `<button data-bnew="${esc(b.bed)}" title="Start a new patient in this bed">New pt</button>${canMove ? `<button data-bmove="${esc(b.bed)}" aria-label="Move or edit bed ${esc(b.bed)}" title="Move or edit bed">Move</button>` : ''}<button class="ghost" data-bdel="${esc(b.bed)}" aria-label="Remove bed ${esc(b.bed)}" title="Remove bed">Remove</button>`}</div>${moveTo && moveTo.ep === b.ep && moveTo.from === b.bed ? moveRow(b) : ''}</div>`; }).join('')}`;
+      const dn = typeof dailyNoteOf === 'function' && typeof dailyFilledCount === 'function' ? dailyFilledCount(dailyNoteOf(b.ep)) : 0;
+      const ccPmhHtml = (br.cc || br.pmh)
+        ? `${br.cc ? `<span class="ccrow"><b>CC:</b> ${esc(br.cc)}</span>` : ''}${br.pmh ? `<span class="ccrow"><b>PMH:</b> ${esc(br.pmh)}</span>` : ''}`
+        : '<span class="none">Not entered</span>';
+      const courseBar = (br.events || br.plan)
+        ? `<p class="pr-course">${br.events ? `<span><b>Major events${br.eventsDay ? ` (${esc(br.eventsDay)})` : ''}:</b> ${esc(br.events)}</span>` : ''}${br.plan ? `<span><b>Overall plan / dispo${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}</span>` : ''}</p>`
+        : '';
+      const c = (h, v, req) => `<span data-h="${h}" class="${v ? '' : req ? 'missbadge' : 'none'}">${esc(v || 'Not entered')}</span>`; return `<div class="item pr" data-bcard="${esc(b.bed)}" tabindex="0"><b><span class="bedno">${esc(b.bed)}</span><span class="staypill">Stay ${esc(stayCodeOf(b.ep))}</span></b>${c('Allergies', b.all, 1)}${c('Weight', b.wt && b.wt + ' kg', 1)}<span data-h="CC / PMH" class="ccpmh">${ccPmhHtml}</span><span class="actcol">${l ? `<span class="stpill ${stCls}">${st}</span> <span class="small">${ago(l.made)} · ${esc(contents(l))}</span>` : `<span class="small">Saved ${ago(b.upd)}</span>`}${ln ? `<span class="lbadge">Labs: ${ln}</span>` : ''}${cn ? `<span class="cbadge">Course: ${cn}</span>` : ''}${dn ? `<span class="nbadge">Note</span>` : ''}</span><div class="rowacts">${rnOnly ? '' : `<button data-bnew="${esc(b.bed)}" title="Start a new patient in this bed">New pt</button>${canMove ? `<button data-bmove="${esc(b.bed)}" aria-label="Move or edit bed ${esc(b.bed)}" title="Move or edit bed">Move</button>` : ''}<button class="ghost" data-bdel="${esc(b.bed)}" aria-label="Remove bed ${esc(b.bed)}" title="Remove bed">Remove</button>`}<button data-bqr="${esc(b.bed)}" title="QR sync this patient's details, labs, course, note and orders">QR Sync</button></div>${courseBar}${moveTo && moveTo.ep === b.ep && moveTo.from === b.bed ? moveRow(b) : ''}</div>`; }).join('')}`;
 }
 const waiting = () => packets().filter(p => p.stage === 'outbox' && p.id !== S.id && p.ep === S.ep && p.orders.length).sort((a, b) => a.made - b.made); // this patient's orders not yet in the chart
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -561,14 +569,15 @@ function renderMain() {
   } else if (tab === 'outbox') renderOutbox(m);
   else if (tab === 'archive') renderArchive(m);
   else if (tab === 'blank') {
-    m.innerHTML = `<h2>Blank tick-box sheets, notes &amp; downtime tools</h2><p>Print a stack ahead of time, or download blank Word (.docx) note &amp; procedure templates.</p><div class="bar"><button id="calsheet">Printer Calibration Test Page (100% scale)</button><button id="roundsheet">Bed Rounding Worksheet</button><button id="recovsheet">EMR Recovery &amp; Reconciliation Worksheet</button></div>${setList((s, i) => `<button class="row" data-bset="${i}"><span>${esc(s[0])} orders</span></button>`).join('')}<h3>Hospital drip, sliding scale and transfusion forms</h3>${FORMS.map((f, i) => ['drip','scale','attach','blood'].includes(f.use) ? `<button class="row" data-bform="${i}"><span>${esc(f.title)}</span></button>` : '').join('')}${noteList((s, i) => `<div class="item blanknote"><b>${esc(s[0])}</b><div>${typeof NOTE_FILES !== 'undefined' && NOTE_FILES[i] ? `<button class="go" data-docx="${i}">Download Word (.docx)</button>` : ''}<button data-bnote="${i}">Print blank</button></div></div>`, 'Blank notes & procedures: ')}<h3>For the reviewer</h3><button class="row" data-meds="1"><span>Full medication list with doses and sources</span></button>`;
+    const formRows = FORMS.map((f, i) => ['drip','scale','attach','blood'].includes(f.use) ? `<button class="row" data-bform="${i}"><span>${esc(f.title)}</span></button>` : '').join('');
+    m.innerHTML = `<h2>Blank tick-box sheets, notes &amp; downtime tools</h2><p>Print a stack ahead of time, or download blank Word (.docx) note &amp; procedure templates.</p><div class="bar"><button id="calsheet">Printer Calibration Test Page (100% scale)</button><button id="roundsheet">Bed Rounding Worksheet</button><button id="recovsheet">EMR Recovery &amp; Reconciliation Worksheet</button></div><h3 class="blank-super">Blank Order Sets</h3>${setList((s, i) => `<button class="row" data-bset="${i}"><span>${esc(s[0])} orders</span></button>`).join('')}${formRows ? `<h3 class="blank-super">Hospital Drip, Sliding Scale &amp; Transfusion Forms</h3>${formRows}` : ''}<h3 class="blank-super">Blank Notes</h3><div class="blank-notes">${noteList((s, i) => `<div class="item blanknote"><b>${esc(s[0])}</b><div>${typeof NOTE_FILES !== 'undefined' && NOTE_FILES[i] ? `<button class="go" data-docx="${i}">Download Word (.docx)</button>` : ''}<button data-bnote="${i}">Print blank</button></div></div>`)}</div><h3 class="blank-super">For the Reviewer</h3><button class="row" data-meds="1"><span>Full medication list with doses and sources</span></button>`;
   } else m.innerHTML = `<h2>Read first</h2><ul>
     <li>This prints paper orders. It sends nothing to pharmacy, lab or nursing. A printed order is only valid once it is signed, dated and timed by hand, and your hospital accepts it.</li>
     <li>Yellow warnings on this screen do not print. Put anything the nurse needs to know in Instructions.</li><li>It does <b>not</b> check allergies, drug interactions, pregnancy, kidney or liver dosing.</li>
     <li>Doses are typical adult starting points, not your hospital's formulary. Check every line. Call pharmacy when unsure.</li>
     <li>Weight-based doses use the weight you enter (actual body weight) and update if you change it. Heparin asks you to pick actual or adjusted weight; aminophylline uses ideal weight. Both of those need height and sex.</li>
     <li>Patient label goes on every page. Check that the label matches the patient before signing.</li>
-    <li>Phone and laptop: write on the phone, then press <b>Send QR</b> (or <b>QRSync Patient List</b> on Patient List). On the receiving device press <b>Receive QR</b>. It uses the camera, not a network.</li>
+    <li>Phone and laptop: write on the phone, then press <b>Send QR</b> (or <b>List QR</b> / per-patient <b>QR Sync</b> on Patient List). On the receiving device press <b>Receive QR</b>. It uses the camera, not a network.</li>
     <li>Daily Note saves locally on this device only (never cloud-synced). All other blank note and procedure forms are under <b>Blank sheets</b>.</li>
     <li>Use <b>Patient List</b> at the top left to switch beds or print for everyone. Each bed's tab bar holds Orders, Order sets, Labs, Course, and Daily Note.</li>
     <li>Patient List remembers each bed for the next round. Always choose <b>New pt</b> when the bed has someone new.</li>
@@ -686,9 +695,9 @@ function purge() {
     });
   } catch {}
 }
-let removed = null; // the last order taken off, for Undo
+let removed = null; // the last order (or cleared batch) taken off, for Undo
 function takeOff(id) { const i = S.orders.findIndex(o => o.id === id); if (i < 0) return; removed = { ep:S.ep, id:S.id, i, o:S.orders[i] }; S.orders = S.orders.filter(o => o.id !== id); }
-const undoRow = i => removed && removed.id === S.id && removed.i === i ? `<div class="item undo"><span>Removed: ${esc(removed.o.n)}</span><button id="undo">Undo</button></div>` : '';
+const undoRow = i => removed && removed.id === S.id && removed.i === i ? `<div class="item undo"><span>${removed.list ? `Removed all ${removed.list.length} orders` : `Removed: ${esc(removed.o.n)}`}</span><button id="undo">Undo</button></div>` : '';
 const OPENED = KEY + 'opened', setOpened = o => { opened = o; try { if (o) sessionStorage.setItem(OPENED, JSON.stringify(o)); else sessionStorage.removeItem(OPENED); } catch {} }; // survives a reload
 let opened = null; try { opened = JSON.parse(sessionStorage.getItem(OPENED)); } catch {} // a packet taken out of the outbox to look at. Left unchanged, it goes back by itself
 function putBack() { if (picks.size) { setOpened(null); return false; } const o = opened, p = o && packets().find(x => x.id === o.id); setOpened(null); if (p && S.id === o.id && p.stage === 'draft' && crc32(core(p)) === o.c && crc32(core(S)) === o.c) { S.stage = 'outbox'; put({ ...p, stage:'outbox' }); return true; } return false; }
@@ -703,7 +712,8 @@ function mergeOrdersInto(targetOrders, srcOrders, useReorder = false) {
   const orderSig = o => (o.v && o.v.pri ? o.v.pri : 'STAT') + '|' + text(o, true);
   const seenSig = new Set(out.map(orderSig));
   let added = 0, duped = 0;
-  let nextId = Math.max(0, ...out.map(o => Number(o.id) || 0), removed ? (Number(removed.o && removed.o.id) || 0) : 0);
+  const remMax = removed ? (removed.list ? Math.max(0, ...removed.list.map(o => Number(o && o.id) || 0)) : (Number(removed.o && removed.o.id) || 0)) : 0;
+  let nextId = Math.max(0, ...out.map(o => Number(o.id) || 0), remMax);
   for (const raw of (srcOrders || [])) {
     if (!raw || !byName.has(raw.n)) continue;
     const o = useReorder ? reorder(raw) : { ...raw, v: { ...(raw.v || {}) } };
@@ -742,11 +752,11 @@ function archive(id, sent) {
   }
   put({ ...p, printed, stage:'archived', done: now, sent: !!sent, disposition: sent ? 'transferred' : 'printed' });
 }
-const isOkMsg = m => /^(Bed .+ saved|Accepted |Saved |Combined |Added |Hospital Course entry appended|Marked as handed off|Sent\.|\d+ orders? added)/.test(m || '');
+const isOkMsg = m => /^(Bed .+ saved|Accepted |Saved |Combined |Added |Hospital Course entry (appended|updated|addended)|Marked as handed off|Sent\.|\d+ orders? added)/.test(m || '');
 function renderCart() {
   save(); if (swapped) { swapped = false; render(); return; } askBed();
   const bad = S.orders.filter(o => problems(o).length).length, at = $('#clist') ? $('#clist').scrollTop : 0;
-  $('#cart').innerHTML = `<h2>${S.bed ? 'Bed ' + esc(S.bed) : 'This patient'}: ${S.orders.length} order${S.orders.length === 1 ? '' : 's'}</h2><div id="clist">${S.orders.length ? '<p class="small">Tap an order to change it.</p>' : ''}${S.orders.map((o, i) => { const p = problems(o), w = [...dupes(o), ...unsafe(o)];
+  $('#cart').innerHTML = `<div class="chead"><h2>${S.bed ? 'Bed ' + esc(S.bed) : 'This patient'}: ${S.orders.length} order${S.orders.length === 1 ? '' : 's'}</h2>${S.orders.length && !isRNView() ? '<button type="button" class="ghost" id="clearcart" title="Remove all orders from this unsaved list">Clear all</button>' : ''}</div><div id="clist">${S.orders.length ? '<p class="small">Tap an order to change it.</p>' : ''}${S.orders.map((o, i) => { const p = problems(o), w = [...dupes(o), ...unsafe(o)];
     return undoRow(i) + `<div class="item ord${p.length ? ' bad' : ''}"><button class="ot" data-edit="${o.id}">${p.length ? ic('need') : ''}${i + 1}. ${o.v.pri !== 'STAT' ? `<b>${esc(o.v.pri)}</b> ` : ''}${esc(brief(text(o, p.length > 0)))}${tags(byName.get(o.n))}${p.length ? `<br><span class="err">${esc(p.join('. '))}</span>` : ''}</button><button class="ox" data-del="${o.id}" aria-label="Remove ${esc(o.n)}" title="Remove">${ic('x')}</button>${w.length ? `<div class="warn">${esc(w.join('. '))}</div>` : ''}</div>`; }).join('') || '<p class="small">No orders yet.</p>'}${undoRow(S.orders.length)}</div><div id="cfoot">
     ${storeOK ? '' : '<p class="err">This browser is not saving. Print before you leave this page.</p>'}${S.orders.length ? `<p class="small">${URGENT}</p>` : ''}${idHits(S).length ? `<p class="idbad">REMOVE THE PATIENT IDENTIFIER. This looks like ${esc(idHits(S).join(' and '))}. It will not be saved to the team, sent or printed.</p>` : ''}<div aria-live="polite">${msg ? `<p class="warn${isOkMsg(msg) ? ' okmsg' : ''}">${esc(msg)}</p>` : ''}</div>
     ${bad ? `<button class="need" data-next="1">${nextText(bad)}</button>` : ''}${picks.size ? `<p class="warn" id="unadded"><b>${plural(picks.size, 'ticked order')} not added yet.</b>${tab === 'sets' ? '' : ' <button data-tab="sets">Go to the order set</button>'}</p>` : ''}
@@ -897,10 +907,11 @@ function drawOrders() {
 function noteSheet(f, plain) { const p = el(`<img alt="" src="${plain ? f.plain : f.img}">`, 'pg form' + (textOnly ? ' txt' : '')); p.style.width = f.w + 'in'; p.style.height = f.h + 'in'; $('#print').append(p); bedMark(p, f); return p; }
 function noteText(p, x, y, w, t, cls = '') { const d = el(esc(t), 'z nt ' + cls); Object.assign(d.style, { left:x + 'in', top:(y - .22) + 'in', width:w + 'in', height:'.2in' }); p.append(d); } // sits on the line at y
 function numberSheets(f, pg) { pg.forEach((p, i) => [i + 1, pg.length].forEach((n, k) => { const [a, b] = f.page[k]; noteText(p, a, f.pageY, b - a, String(n), 'c'); })); }
+const CC_BLANK_ATTEST = 'Critical care attestation: Total time documented above was personally spent evaluating, managing, and providing direct critical care to this critically ill patient (including bedside care, review of labs/imaging/records, care coordination, and family/surrogate discussions when the patient was unable to participate), exclusive of time spent performing separately billable procedures, teaching, and care of other patients.';
 function blankNote([title, secs]) { // the hospital's Progress Notes form, with this note's headings on its lines
   const f = formFor('note'), pg = [], free = !secs[0][0]; let p, row = f.rows; // free: a blank page with no headings at all
   const next = () => { if (row >= f.rows) { p = noteSheet(f); pg.push(p); if (!free) noteText(p, f.x, f.rule, f.right - f.x, title + (pg.length > 1 ? ' (continued)' : ''), 'b'); row = 0; } return f.rule + ++row * f.pitch; };
-  secs.forEach(([l, h, st]) => { const s = st ? st.split('\n') : [], n = s.length ? s.length + 1 : h; if (n > 1 && row === f.rows - 1) row = f.rows; for (let i = 0; i < n; i++) { const y = next(); if (!i) { if (l) noteText(p, f.x, y, f.right - f.x, l + ':', 'b'); } else if (s[i - 1]) noteText(p, f.x, y, f.right - f.x, s[i - 1].replace(/ {4}/g, ' '.repeat(16))); } });
+  secs.forEach(([l, h, st]) => { const s = st ? st.split('\n') : [], n = s.length ? s.length + 1 : h; if (n > 1 && row === f.rows - 1) row = f.rows; for (let i = 0; i < n; i++) { const y = next(); if (!i) { if (l) noteText(p, f.x, y, f.right - f.x, l + ':', 'b'); } else if (s[i - 1]) noteText(p, f.x, y, f.right - f.x, s[i - 1].replace(/ {4}/g, ' '.repeat(16))); if (i === n - 1 && /^Critical care time/i.test(l || '')) { const d = el(esc(CC_BLANK_ATTEST), 'z ccfine'); Object.assign(d.style, { left: f.x + 'in', top: (y + .03) + 'in', width: (f.right - f.x) + 'in' }); p.append(d); } } });
   numberSheets(f, pg); return [];
 }
 function drawCert(c) { // a legal form with its own wording, label box and signatures on every copy
@@ -1150,20 +1161,47 @@ document.addEventListener('click', ev => {
     if ((typeof isVaultLead === 'function' && !isVaultLead()) || (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo)) return;
     const open = packets().filter(p => p.stage !== 'archived' && hasContent(p)).length;
     if (!confirm(open ? `${plural(open, 'unprinted packet')} on this device will be ERASED permanently. Erase all local data on this device?` : 'Erase all beds, packets and history stored in this browser? This cannot be undone.')) return;
+    allowLeaveApp = true;
     clearLocalAppData({ keepAppCache: true }).then(() => location.reload());
   }
-  else if (b.id === 'reload') { save(); location.reload(); }
+  else if (b.id === 'reload') { save(); allowLeaveApp = true; location.reload(); }
   else if (b.id === 'signin') signIn();
   else if (d.docx) saveFile(Uint8Array.from(atob(NOTE_FILES[+d.docx]), c => c.charCodeAt(0)), `${NOTES[+d.docx][0].replace(/[^\w &-]+/g, '-')} - blank.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   else if (d.act) act(d.act, d.id);
-  else if (d.bstart) { const r = bedRec(d.bstart); if (r) { msg = ''; const own = packets().some(p => p.stage === 'draft' && p.ep === r.ep && hasContent(p)); if (own && loc() !== bedKey(r.bed)) { switchBed(bedKey(r.bed)); return; } if (own && S.ep === r.ep) { tab = isRNView() ? 'labs' : 'orders'; render(); return; } startSame(r); query = cat = setQ = ''; tab = isRNView() ? 'labs' : 'orders'; render(); scrollTo(0, 0); } }
+  else if (d.bstart) openBedCard(d.bstart);
   else if (d.bcourse) { const r = bedRec(d.bcourse); if (r) { msg = ''; const own = packets().some(p => p.stage === 'draft' && p.ep === r.ep && hasContent(p)); if (own && loc() !== bedKey(r.bed)) { switchBed(bedKey(r.bed)); } else if (!(own && S.ep === r.ep)) { startSame(r); } tab = 'course'; render(); scrollTo(0, 0); } }
   else if (d.bnew) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Creating new patients is disabled in Educational Demo mode.'); return; } if (denyRN('Starting a new patient or writing orders')) return; msg = ''; save(); startNew(); allBeds = false; S.bed = d.bnew; S.newIn = bedKey(d.bnew); S.newAt = (bedRec(d.bnew) || {}).upd || 0; renderStory(); query = cat = setQ = ''; tab = 'orders'; render(); $('#wt').focus(); }
   else if (d.bmove) { if (denyRN('Moving beds')) return; startMove(d.bmove); }
   else if (b.id === 'movebed') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Moving or renaming beds is disabled in Educational Demo mode.'); return; } if (denyRN('Moving beds')) return; const r = bedRec(S.bed); if (r && r.ep === S.ep && sameFacts(r, S)) startMove(S.bed, true); else { showStory(true); calc(); $('#bed').focus(); $('#bed').select(); } } // not saved as a bed yet, or details changed since: the bed box takes everything typed along
   else if (b.id === 'mvok') doMove();
   else if (b.id === 'mvx') { const k = moveTo && moveTo.back && bedKey(moveTo.from); moveTo = null; if (k && beds().some(x => bedKey(x.bed) === k)) switchBed(k); else render(); }
-  else if (d.bdel) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Removing demo beds is disabled in Educational Demo mode.'); return; } if (denyRN('Removing beds')) return; if (confirm(`Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}? Its weight, allergies and kidney function are erased. Its orders and notes are kept: delete those packets separately if you no longer need them.`)) { forgetBed(d.bdel); if (typeof auditLog === 'function') auditLog(`Removed bed ${d.bdel}`, d.bdel); render(); } }
+  else if (d.bdel) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Removing demo beds is disabled in Educational Demo mode.'); return; }
+    if (denyRN('Removing beds')) return;
+    const r = bedRec(d.bdel);
+    const unprinted = r ? packets().filter(p => p.ep === r.ep && p.stage !== 'archived') : [];
+    const outN = unprinted.filter(p => p.stage === 'outbox' && hasContent(p)).length;
+    const draftN = unprinted.filter(p => p.stage === 'draft' && hasContent(p)).length;
+    const openAlso = [outN && plural(outN, 'unprinted outbox packet'), draftN && plural(draftN, 'unfinished draft')].filter(Boolean).join(' and ');
+    const promptTxt = openAlso
+      ? `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}?\n\nIts weight, allergies, kidney function, and ${openAlso} will be removed. Already-printed packets stay in Archive.`
+      : `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}? Its weight, allergies and kidney function are erased. Already-printed packets stay in Archive.`;
+    if (confirm(promptTxt)) {
+      forgetBed(d.bdel);
+      unprinted.forEach(p => drop(p.id));
+      if (r && S.ep === r.ep) {
+        setOpened(null);
+        S = fresh();
+        allBeds = storyOpen = true;
+        adding = false;
+        picks.clear();
+        removed = null;
+        try { sessionStorage.removeItem(KEY + 'current'); } catch {}
+        renderStory();
+      }
+      if (typeof auditLog === 'function') auditLog(`Removed bed ${d.bdel}${openAlso ? ` (${openAlso} removed)` : ''}`, d.bdel);
+      render();
+    }
+  }
   else if (d.same) { const r = bedRec(d.same); if (r) { startSame(r, true); renderMain(); renderCart(); } }
   else if (b.id === 'newin') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Creating new patients is disabled in Educational Demo mode.'); return; } if (S.carried) { if (hasContent(S) && !confirm('Clear the weight, allergies and kidney function and treat this as a new patient? Orders and notes already written here stay in this packet.')) return; S.wt = S.ht = S.sex = S.all = S.renal = ''; } S.newIn = bedKey(S.bed); S.ep = newId(); delete S.carried; S.newAt = (bedRec(S.bed) || {}).upd || 0; renderStory(); renderMain(); renderCart(); }
   else if (b.id === 'nottwin') { S.notTwin = bedKey(S.bed); renderStory(); render(); }
@@ -1315,11 +1353,12 @@ document.addEventListener('click', ev => {
     const savedLibWarn = rxLibWarn;
     const n = accept(remapped);
     const pFailed = rxAcceptFailed || 0;
-    let cRes = { added:0, failed:0, held:0 }, lRes = { added:0, updated:0, failed:0, held:0 }, rRes = { added:0, failed:0 }, dRes = { added:0, merged:0, kept:0, failed:0, held:0 };
+    let cRes = { added:0, failed:0, held:0 }, lRes = { added:0, updated:0, failed:0, held:0 }, rRes = { added:0, failed:0 }, dRes = { added:0, merged:0, kept:0, failed:0, held:0 }, prRes = { marked:0, failed:0 };
     if (ex) {
       if (ex.course && typeof mergeCourseEntries === 'function') cRes = mergeCourseEntries(ex.course, { epMap, bedMap, skipEps });
       if (ex.labs && typeof mergeLabEntries === 'function') lRes = mergeLabEntries(ex.labs, { epMap, bedMap, skipEps });
       if (ex.nurse && typeof mergeNurseRecs === 'function') rRes = mergeNurseRecs(ex.nurse, { epMap });
+      if (ex.printed && typeof mergePrintedReceipts === 'function') prRes = mergePrintedReceipts(ex.printed, { epMap, skipEps });
       if (ex.dnotes && typeof mergeDailyNotes === 'function') {
         const noteChoices = new Map();
         document.querySelectorAll('.rxnconf[data-rxnconf]').forEach(box => {
@@ -1329,7 +1368,7 @@ document.addEventListener('click', ev => {
         dRes = mergeDailyNotes(ex.dnotes, { epMap, bedMap, skipEps, noteChoices });
       }
     }
-    if (pFailed || cRes.failed || lRes.failed || rRes.failed || dRes.failed) {
+    if (pFailed || cRes.failed || lRes.failed || rRes.failed || dRes.failed || prRes.failed) {
       const partBits = [];
       if (n) partBits.push(`${n} packet${n === 1 ? '' : 's'}`);
       if (bRes.added) partBits.push(`${bRes.added} new bed${bRes.added === 1 ? '' : 's'}`);
@@ -1338,9 +1377,10 @@ document.addEventListener('click', ev => {
       if (cRes.added) partBits.push(`${cRes.added} course`);
       if (dRes.added || dRes.merged) partBits.push(`${dRes.added + dRes.merged} Daily Note(s)`);
       if (rRes.added) partBits.push(`${rRes.added} RN status`);
+      if (prRes.marked) partBits.push(`${prRes.marked} marked printed`);
       if (partBits.length && typeof auditLog === 'function') auditLog(`Partially accepted QR transfer (storage full): ${partBits.join(', ')}`);
       rxLibWarn = savedLibWarn; // preserve medication-list mismatch hold across retry
-      alert(`Storage full or locked: ${pFailed + cRes.failed + lRes.failed + rRes.failed + dRes.failed} imported item(s) could NOT be saved. Free space and press Accept again.`);
+      alert(`Storage full or locked: ${pFailed + cRes.failed + lRes.failed + rRes.failed + dRes.failed + prRes.failed} imported item(s) could NOT be saved. Free space and press Accept again.`);
       return;
     }
     rxLibWarn = null;
@@ -1355,6 +1395,7 @@ document.addEventListener('click', ev => {
     if (dRes.added) bits.push(`${dRes.added} Daily Note${dRes.added === 1 ? '' : 's'}`);
     if (dRes.merged) bits.push(`${dRes.merged} updated Daily Note${dRes.merged === 1 ? '' : 's'}`);
     if (rRes.added) bits.push(`${rRes.added} RN status update${rRes.added === 1 ? '' : 's'}`);
+    if (prRes.marked) bits.push(`${prRes.marked} packet${prRes.marked === 1 ? '' : 's'} marked printed`);
     const warns = [...bRes.conflicts];
     if (lRes.held) warns.push(`${lRes.held} lab result${lRes.held === 1 ? '' : 's'} held for unmerged bed(s) — re-scan and select "Same patient" if same patient.`);
     if (cRes.held) warns.push(`${cRes.held} Hospital Course entr${cRes.held === 1 ? 'y' : 'ies'} held for unmerged bed(s) — re-scan and select "Same patient" if same patient.`);
@@ -1364,7 +1405,7 @@ document.addEventListener('click', ev => {
     if (typeof auditLog === 'function' && bits.length) auditLog(`Accepted QR transfer: ${bits.join(', ')}`);
     const isStn = !!document.querySelector('meta[name="icu-station"]');
     if (isStn && typeof log === 'function' && bits.length) log(`Received QR sync: ${bits.join(', ')}`);
-    const hasExtra = !!(cRes.added || lRes.added || lRes.updated || rRes.added || bRes.added || bRes.merged || dRes.added || dRes.merged);
+    const hasExtra = !!(cRes.added || lRes.added || lRes.updated || rRes.added || bRes.added || bRes.merged || dRes.added || dRes.merged || prRes.marked);
     if (!n && (lRes.added || lRes.updated) && !cRes.added && !dRes.added && !dRes.merged && !rRes.added && !bRes.added && loc()) tab = 'labs';
     else if (!n && (dRes.added || dRes.merged) && !cRes.added && !lRes.added && !lRes.updated && !rRes.added && !bRes.added && loc()) tab = 'notes';
     else if (!n && hasExtra) tab = isStn ? 'board' : 'beds';
@@ -1374,7 +1415,21 @@ document.addEventListener('click', ev => {
     renderStory(); render();
   }
   else if (d.del) { takeOff(+d.del); renderCart(); }
-  else if (b.id === 'undo') { if (removed && removed.id === S.id) S.orders.splice(removed.i, 0, removed.o); removed = null; renderCart(); }
+  else if (b.id === 'clearcart') {
+    if (denyRN('Removing orders')) return;
+    if (!S.orders.length) return;
+    if (S.orders.length > 1 && !confirm(`Remove all ${S.orders.length} orders from Bed ${S.bed || '?'}'s active order list?`)) return;
+    removed = { ep:S.ep, id:S.id, i:0, list:[...S.orders] };
+    S.orders = [];
+    renderCart();
+  }
+  else if (b.id === 'undo') {
+    if (removed && removed.id === S.id) {
+      if (removed.list) S.orders.splice(removed.i, 0, ...removed.list);
+      else S.orders.splice(removed.i, 0, removed.o);
+    }
+    removed = null; renderCart();
+  }
   else if (d.k) {
     const e = byName.get(ed.o.n), v = ed.o.v, opt = !fields(e).find(f => f[0] === d.k)[3];
     v[d.k] = opt && v[d.k] === d.v ? '' : d.v; typing.delete(d.k);
@@ -1413,7 +1468,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev.target.id === 'q' ? query : ev.target.id === 'sq' ? setQ : '').trim()) { const b = $(ev.target.id === 'q' ? '#res [data-open]' : '#sres [data-set]'); if (b) { ev.preventDefault(); b.click(); } } }); // opens the first match to check; it never adds it
 document.addEventListener('input', ev => {
   const t = ev.target, d = t.dataset;
-  if (d.s) { S[d.s] = d.s === 'bed' ? t.value.trim().replace(/^(bed|room)\b\s*/i, '') : t.value.trim(); // the screen already says "Bed"
+  if (d.s) { S[d.s] = d.s === 'bed' ? normBed(t.value) : t.value.trim(); // the screen already says "Bed" and valid locations uppercase automatically
     const was = !!$('#nobed'); if (d.s === 'bed') { delete S.newIn; allBeds = !!bedProblem(S.bed); if (allBeds) adding = true; } calc(); askBed(); renderCart(); renderBedBar(); if (d.s === 'bed' && (['labs','course'].includes(tab) || (['orders','sets'].includes(tab) && (was || bedProblem(S.bed))))) renderMain(); else if (d.s === 'bed') { const h = $('#main h2'); if (h) { const l = h.querySelector('label') || h; l.textContent = l.textContent.replace(/^Bed [^:]*:/, `Bed ${S.bed}:`); } } if (tab === 'sets') renderMain(); }
   else if (t.id === 'sq') { setQ = t.value; $('#sres').innerHTML = setResults(); }
   else if (t.id === 'q') { query = t.value; if (query && cat) { cat = ''; document.querySelectorAll('#cats button').forEach(b => b.setAttribute('aria-pressed', false)); } $('#cats').hidden = !!query; /* typing searches everything */ $('#res').innerHTML = results(); }
@@ -1449,8 +1504,66 @@ function fitCart() { const c = $('#cart'); c.style.maxHeight = innerWidth > 1050
 addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', fitCart);
 document.addEventListener('change', async ev => { if (ev.target.id !== 'rxfile' || !ev.target.files[0]) return; const r = { parts:new Map(), key:'' };
   if (ev.target.files[0].size < 100000 && collect(r, (await ev.target.files[0].text()).trim())) received(r.body); else $('#rxn').textContent = 'That is not a valid or supported transfer file.'; });
+function openBedCard(bed) {
+  const r = bedRec(bed); if (!r) return;
+  if (!storeOK && hasContent(S) && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
+  if (picks.size && !dropTicks()) return;
+  msg = '';
+  const own = packets().some(p => p.stage === 'draft' && p.ep === r.ep && hasContent(p));
+  if (own && loc() !== bedKey(r.bed)) { switchBed(bedKey(r.bed)); return; }
+  if (own && S.ep === r.ep) { tab = isRNView() ? 'labs' : 'orders'; render(); scrollTo(0, 0); return; }
+  startSame(r); query = cat = setQ = ''; tab = isRNView() ? 'labs' : 'orders'; render(); scrollTo(0, 0);
+}
+const isCardInteractive = t => !!t.closest('button, a, input, select, textarea, label, .mv');
+const isMobileCardTap = () => innerWidth <= 680 || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
+document.addEventListener('dblclick', ev => {
+  const card = ev.target.closest('.item.pr[data-bcard]');
+  if (!card || isCardInteractive(ev.target)) return;
+  ev.preventDefault();
+  openBedCard(card.dataset.bcard);
+});
+document.addEventListener('click', ev => {
+  if (!isMobileCardTap()) return;
+  const card = ev.target.closest('.item.pr[data-bcard]');
+  if (!card || isCardInteractive(ev.target)) return;
+  if (window.getSelection && String(window.getSelection()).trim()) return;
+  openBedCard(card.dataset.bcard);
+});
+document.addEventListener('keydown', ev => {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.matches && ev.target.matches('.item.pr[data-bcard]')) {
+    ev.preventDefault();
+    openBedCard(ev.target.dataset.bcard);
+  }
+});
+let allowLeaveApp = false, backGuardArmed = false;
+function armBackGuard() {
+  if (document.querySelector('meta[name="icu-station"]')) return;
+  try {
+    if (!history.state || !history.state.icudtGuard) history.pushState({ icudtGuard: 1 }, '');
+    backGuardArmed = true;
+  } catch {}
+}
+if (!document.querySelector('meta[name="icu-station"]')) {
+  armBackGuard();
+  addEventListener('pointerdown', armBackGuard, { once: true, passive: true });
+  addEventListener('keydown', armBackGuard, { once: true, passive: true });
+  addEventListener('popstate', () => {
+    if (allowLeaveApp || !backGuardArmed) return;
+    if (confirm('Leave Clinical Downtime?\n\nPress Cancel to stay in the app.')) {
+      allowLeaveApp = true;
+      history.back();
+    } else {
+      try { history.pushState({ icudtGuard: 1 }, ''); } catch {}
+    }
+  });
+}
 addEventListener('pagehide', () => { if (typeof flushDailyNote === 'function') flushDailyNote(); if (picks.size) setOpened(null); }); // ticks do not survive a reload, so the packet they were for stays listed as unfinished
-addEventListener('beforeunload', ev => { if (typeof flushDailyNote === 'function') flushDailyNote(); if (!storeOK && hasContent(S)) ev.preventDefault(); });
+addEventListener('beforeunload', ev => {
+  if (typeof flushDailyNote === 'function') flushDailyNote();
+  if (allowLeaveApp) return;
+  const unsaved = (!storeOK && hasContent(S)) || picks.size > 0 || (typeof labDraftCount === 'function' && labDraftCount() > 0) || (typeof dnDirty !== 'undefined' && dnDirty);
+  if (unsaved) { ev.preventDefault(); ev.returnValue = ''; }
+});
 addEventListener('storage', e => { if (e.key === KEY + S.id) { reconcile(); if (swapped) refresh(); return; } if (!prev && (tab === 'outbox' || tab === 'archive')) render(); });
 if (!SYNC) purge(); setInterval(() => { if (!syncing && (!SYNC || lastSync)) purge(); }, 36e5); // the team version waits until it knows the server's time
 try { const c = packets().find(p => p.id === sessionStorage.getItem(KEY + 'current') && p.stage === 'draft'); if (c) { adopt(c); allBeds = storyOpen = !!bedProblem(S.bed); if (!allBeds) tab = 'orders'; } } catch {}

@@ -248,7 +248,7 @@ function applyDemoLocks() {
     });
     const lockSel = [
       '#bed', '#wt', '#ht', '#sex', '#all', '#renal', '#storyok', '#storysave', '#storyedit', '#movebed', '#newin', '#next',
-      '#rxgo', '#rxlist', '#cday', '#cevents', '#cprog', '#cplan', '#cadd',
+      '#rxgo', '#rxlist', '#cday', '#cevents', '#cprog', '#cplan', '#cadd', '#cnewday', '[data-cedit]',
       '#dnform textarea', '#dnsave', '#dnstarter', '#dnpullc', '#dnclear', '#dnrx',
       '#labform input', '#labform select', '#labform button', '#labrx', '#labtoggle',
       '[data-bnew]', '[data-bmove]', '[data-bdel]', '[data-act="del"]',

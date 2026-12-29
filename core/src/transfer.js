@@ -24,6 +24,10 @@ async function encodePackets(list, extra = null) { // first character says wheth
     const sortedL = extra.labs.map(cleanLabEntry).filter(Boolean).sort((a, b) => (Math.max(a.upd || 0, a.colT || 0) - Math.max(b.upd || 0, b.colT || 0)));
     if (sortedL.length) payload.labs = sortedL.slice(-300);
   }
+  if (extra && Array.isArray(extra.printed) && extra.printed.length) {
+    const cleanP = extra.printed.map(cleanPrintedReceipt).filter(Boolean).slice(-80);
+    if (cleanP.length) payload.printed = cleanP;
+  }
   const raw = new TextEncoder().encode(JSON.stringify(payload));
   if (raw.byteLength > MAX_RAW) throw new Error('Transfer is too large to send at once');
   const body = typeof CompressionStream === 'function' ? 'z' + b64(await pipe(raw, new CompressionStream('deflate-raw'))) : 'u' + b64(raw);
@@ -35,7 +39,10 @@ function cleanCourseEntry(e) {
   if (!e || typeof e !== 'object') return null;
   const s = (v, n) => typeof v === 'string' ? stripXmlCtrl(v).slice(0, n) : '';
   if (!/^[a-z0-9]{8,24}$/.test(e.entryId) || !/^[a-z0-9]{8,24}$/.test(e.ep)) return null;
-  const out = { entryId:e.entryId, ep:e.ep, bed:s(e.bed, 10), day:s(e.day, 20), t: Number.isFinite(e.t) && e.t > 0 && e.t <= clock() + 864e5 ? e.t : clock(), by: /^[A-Z]{2,4}$/.test(e.by) ? e.by : '', role: e.role === 'RN' ? 'RN' : 'MD/APP', events:s(e.events, 600), progress:s(e.progress, 1200), plan:s(e.plan, 800) };
+  const t = Number.isFinite(e.t) && e.t > 0 && e.t <= clock() + 864e5 ? e.t : clock();
+  const upd = Number.isFinite(e.upd) && e.upd > 0 && e.upd <= clock() + 864e5 ? e.upd : 0;
+  const edBy = /^[A-Z]{2,4}$/.test(e.edBy) ? e.edBy : '';
+  const out = { entryId:e.entryId, ep:e.ep, bed:s(e.bed, 10), day:s(e.day, 20), t, ...(upd ? { upd } : {}), ...(edBy ? { edBy } : {}), by: /^[A-Z]{2,4}$/.test(e.by) ? e.by : '', role: e.role === 'RN' ? 'RN' : 'MD/APP', events:s(e.events, 600), progress:s(e.progress, 1200), plan:s(e.plan, 800) };
   if (!out.events && !out.progress && !out.plan) return null;
   const probe = { bed:out.bed, wt:'', ht:'', all:'', renal:'', orders:[{ n:'', v:{ a:out.events, b:out.progress, c:out.plan, d:out.day } }], notes:{} };
   if (typeof idHits === 'function' && idHits(probe).length) return null; // drop identifier-flagged course entries (including day)
@@ -84,6 +91,11 @@ function cleanDailyNote(d) {
   if (typeof idHits === 'function' && idHits({ bed:noteObj.bed, wt:'', ht:'', all:'', renal:'', orders:[], notes:{ dnote: { ...f, _by: byClean } } }).length) return null;
   return noteObj;
 }
+function cleanPrintedReceipt(r) {
+  if (!r || typeof r !== 'object' || !/^[a-z0-9]{8,24}$/.test(r.id) || !/^[a-z0-9]{8,24}$/.test(r.ep) || !/^[0-9a-f]{8}$/.test(r.sig)) return null;
+  const done = Number.isFinite(r.done) && r.done > 0 && r.done <= clock() + 864e5 ? r.done : clock();
+  return { id:r.id, ep:r.ep, sig:r.sig, done };
+}
 async function decodePackets(body) {
   if (typeof body !== 'string' || body.length < 2 || body.length > MAX_BODY || !'zu'.includes(body[0])) throw new Error('Transfer is too large or not readable');
   let raw = unb64(body.slice(1));
@@ -101,7 +113,8 @@ async function decodePackets(body) {
   const bedsIn = Array.isArray(o.beds) ? o.beds.slice(0, 40).map(cleanBedSummary).filter(Boolean) : [];
   const dnotes = !isStn && Array.isArray(o.dnotes) ? o.dnotes.slice(0, 12).map(cleanDailyNote).filter(Boolean) : [];
   const labs = Array.isArray(o.labs) && typeof cleanLabEntry === 'function' ? o.labs.slice(-300).map(cleanLabEntry).filter(Boolean) : [];
-  rxExtra = (course.length || nurse.length || bedsIn.length || dnotes.length || labs.length) ? { course, nurse, beds:bedsIn, dnotes, labs } : null;
+  const printed = Array.isArray(o.printed) ? o.printed.slice(-80).map(cleanPrintedReceipt).filter(Boolean) : [];
+  rxExtra = (course.length || nurse.length || bedsIn.length || dnotes.length || labs.length || printed.length) ? { course, nurse, beds:bedsIn, dnotes, labs, printed } : null;
   return o.packets.map(p => cleanPacket(p));
 }
 function frames(body, chunk = CHUNK) {
@@ -155,6 +168,8 @@ function dupRevision(old, p) { // detect an already-imported or already-printed 
 }
 function plan(p) { // what accepting this packet would do
   const old = packets().find(x => x.id === p.id), sameClin = old && old.ep === p.ep && ordersSig(old) === ordersSig(p) && sameFacts(old, p);
+  // Already printed on this device with exact same orders (not a newer edit): never resurrect as active even if bed facts updated or stay merged
+  if (old && old.stage === 'archived' && wasPrinted(old) && ordersSig(old) === ordersSig(p) && (sameClin || p.made <= old.made + 1000)) return 'done';
   if (old && old.ep !== p.ep) { const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
   if (old && old.stage !== 'archived' && p.made <= old.made) { if (sameClin) return 'same'; const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
   const cur = bedRec(p.bed);
@@ -318,6 +333,10 @@ function renderReceivedView(list) {
   if (rxExtra && rxExtra.course && rxExtra.course.length) extraBits.push(`${rxExtra.course.length} Hospital Course entr${rxExtra.course.length === 1 ? 'y' : 'ies'}`);
   if (rxExtra && rxExtra.dnotes && rxExtra.dnotes.length) extraBits.push(`${rxExtra.dnotes.length} Daily Note${rxExtra.dnotes.length === 1 ? '' : 's'} (${rxExtra.dnotes.map(d => `Bed ${d.bed} ${d.type === 'hp' ? 'H&P' : 'APSO'}`).join(', ')})`);
   if (rxExtra && rxExtra.nurse && rxExtra.nurse.length) extraBits.push(`${rxExtra.nurse.length} nursing follow-up status update${rxExtra.nurse.length === 1 ? '' : 's'}`);
+  if (rxExtra && rxExtra.printed && rxExtra.printed.length) {
+    const matchN = rxExtra.printed.filter(r => { const locP = stored(r.id); return locP && !wasPrinted(locP) && ordersSig(locP) === r.sig; }).length;
+    if (matchN) extraBits.push(`${matchN} printed-order confirmation${matchN === 1 ? '' : 's'}`);
+  }
   const conflicts = typeof rxBedConflicts === 'function' ? rxBedConflicts(list, rxExtra) : [];
   const sameStayDiffs = typeof rxSameStayFactDiffs === 'function' ? rxSameStayFactDiffs(rxExtra) : [];
   const noteOverlaps = typeof rxDailyNoteOverlaps === 'function' ? rxDailyNoteOverlaps(rxExtra) : [];
