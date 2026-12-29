@@ -1,9 +1,10 @@
 <!-- Clinical Downtime | Copyright (C) 2026 AClinical Studio / A Clinical Workspace (https://aclinicaltool.com) | GNU AGPLv3 (see LICENSE & NOTICE) -->
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ORAzwasSm2v7Ag4wWYsTSQziBUCMsM1FrOpcpkUDeow='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/I0UB/2WCMUcfOTkF4C8oNzh1iXTgk2vkhCdEyT8pXw='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
 <title>Clinical Downtime Orders (Generic Example Pack)</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#12202b;--mute:#4b5d6b;--line:#c6d2dc;--line-soft:#e2e9ef;--bg:#e8eef3;--top:#f7f9fb;--bar:#153e5c;--bar-hi:#225377;--side:#1b4965;--act:#145b8e;--act-hover:#0f4973;--ok:#1e6b3a;--ok-soft:#e8f5ec;--warn:#7c4300;--warnbg:#fef6e6;--warnln:#f0ca7d;--bad:#a81c2c;--badbg:#fdf1f2;--sel:#dcebf6;--r:8px}
@@ -48,7 +49,7 @@ header b{font-size:17px;font-weight:700;letter-spacing:-.015em;color:var(--bar)}
 #draft{background:var(--warnbg);color:var(--warn);border-bottom:1px solid var(--warnln);padding:6px 14px;font-size:14px;font-weight:600}
 #cols{display:grid;grid-template-columns:236px minmax(0,1fr) 368px;gap:12px;padding:12px 14px;align-items:start}
 #cols.nostory{grid-template-columns:minmax(0,1fr) 368px}#cols.nocart{grid-template-columns:236px minmax(0,1fr)}#cols.nostory.nocart{grid-template-columns:minmax(0,1fr)}
-#story{background:var(--side);color:#fff;border-radius:var(--r);padding:14px;position:sticky;top:96px;max-height:calc(100vh - 108px);overflow:auto}
+#story{background:var(--side);color:#fff;border-radius:var(--r);padding:14px;position:sticky;top:112px;max-height:calc(100vh - 122px);overflow:auto}
 #story input,#story select,#story .warn button{color:var(--ink)}
 #story .small{color:#d3e6f4;font-size:13px}
 #story .err{display:block;background:#fff;color:var(--bad);padding:6px 8px;border-radius:6px;margin-top:6px}
@@ -59,8 +60,8 @@ header b{font-size:17px;font-weight:700;letter-spacing:-.015em;color:var(--bar)}
 #storysave:hover:not(:disabled){background:#d3eedd;color:#0e3d1e;border-color:#5ec483}
 #storyok{margin-top:8px;background:#fff;color:var(--bar);border-color:#fff;font-weight:700}
 #storyok:hover:not(:disabled){background:#eef5fa;color:var(--bar);border-color:#eef5fa}
-.who{display:flex;gap:10px;align-items:center}.who b{display:block;font-size:19px;line-height:1.2;letter-spacing:-.01em}.who span{font-size:13px;color:#d6e9f6}
-.who .av{display:grid;place-items:center;min-width:48px;height:48px;padding:0 8px;border-radius:999px;background:#fff;color:var(--bar);font-size:15px;font-weight:800;white-space:nowrap}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:nowrap}.who>div{min-width:0}.who b{display:block;font-size:19px;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}.who span{font-size:13px;color:#d6e9f6}
+.who .av{display:block;flex:0 0 auto;min-width:48px;max-width:96px;height:48px;line-height:48px;text-align:center;padding:0 8px;border-radius:999px;background:#fff;color:var(--bar);font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sum dl{margin:12px 0}#sum dl div{padding:7px 0;border-top:1px solid rgba(255,255,255,.18)}
 #sum dt{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#cde2f2}
 #sum dd{margin:2px 0 0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
@@ -82,7 +83,7 @@ main,#cart{background:#fff;border:1px solid var(--line);border-radius:var(--r);p
 #homebtn[aria-current=true]{background:var(--bg);color:var(--bar)}
 #homebtn .ic.home{stroke:currentColor;width:15px;height:15px;margin-right:6px;vertical-align:-2px;border-radius:0}
 #bedbar label{display:none;font-size:13px;font-weight:600;color:#c7dfef;align-self:center;padding-bottom:6px;margin-left:2px}
-#bedbar select{display:none;width:auto;min-width:136px;max-width:42vw;flex:none;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);border-radius:6px;padding:3px 8px;min-height:30px;margin-bottom:6px}
+#bedbar select{display:none;appearance:none;-webkit-appearance:none;width:auto;min-width:136px;max-width:52vw;flex:none;font-size:14px;font-weight:600;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23153e5c' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E") no-repeat right 8px center;border:1px solid rgba(255,255,255,.75);border-radius:6px;padding:4px 26px 4px 9px;min-height:34px;margin-bottom:6px}
 #bedbar select option{color:var(--ink);background:#fff}
 #bedfacts{display:none;font-size:13px}
 #bedtabswrap{display:flex;align-items:flex-end;gap:2px;flex:1 1 auto;min-width:0}
@@ -98,7 +99,7 @@ main,#cart{background:#fff;border:1px solid var(--line);border-radius:var(--r);p
 #bedtabs button[aria-current=true]{background:var(--top);color:var(--bar);font-weight:700}
 #bedtabs button.addtab{background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.42);border-bottom:0;color:#fff;font-weight:600}
 #bedtabs button.addtab:hover:not(:disabled){background:rgba(255,255,255,.22);color:#fff}
-#cart{position:sticky;top:96px;max-height:calc(100vh - 108px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+#cart{position:sticky;top:112px;max-height:calc(100vh - 122px);display:flex;flex-direction:column;padding:0;overflow:hidden}
 #cart .chead{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sel);padding:8px 12px 8px 14px;border-bottom:1px solid var(--line)}
 #cart h2{background:none;color:var(--bar);margin:0;padding:0;font-size:16px;font-weight:700;border:0}
 #clearcart{min-height:28px;padding:2px 9px;font-size:12.5px;white-space:nowrap}
@@ -176,7 +177,7 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px;color:va
 .dn-dtlbl{display:inline-flex;align-items:center;gap:4px;margin:0;color:var(--ink);font-weight:600}
 .dn-dtlbl input{width:auto;min-height:28px;padding:2px 6px;font-size:13px}
 .dn-req{color:var(--bad);margin-left:1px}.dn-req-miss{border-color:var(--bad)!important;background:var(--badbg)!important}
-.dn-nowbtn{min-height:28px;padding:2px 9px;font-size:12.5px}
+.dn-nowbtn{min-height:28px;padding:2px 9px;font-size:12.5px;font-weight:600;color:var(--act);border-color:#9fc1d9;background:#fff}
 .dn-prt-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1.5px solid #000;padding-bottom:3px;margin-bottom:4px}
 .dn-prt-top h1{margin:0!important}.dn-prt-dt{font-size:10.5pt;white-space:nowrap}
 .dn-sec{margin:0 0 10px}.dn-sec label{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:700;color:var(--bar);margin:0 0 3px}.dn-sec label span{font-size:11.5px;font-weight:500;color:var(--mute)}
@@ -203,7 +204,7 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px;color:va
 .fb-c{padding:1px 5px;text-align:center;min-width:24px;white-space:nowrap}.dn-labs-prt .fb-c{padding:0 4px;min-width:18px}
 .fb-t{border-bottom:1.5px solid #222}.fb-r{border-right:1.5px solid #222}
 .fb-fork{display:inline-flex;align-items:center;gap:1px;white-space:nowrap}.fb-v{width:7px;height:24px;fill:none;stroke:#222;stroke-width:1.6;flex:none}.dn-labs-prt .fb-v{width:6px;height:20px}
-.fb-na{color:#8898a6}.fb-abn{color:var(--warn)}.fb-crit{color:var(--bad);text-decoration:underline}.dn-labs-prt .fb-abn,.dn-labs-prt .fb-crit{color:#000}
+.fb-na{color:#526473}.fb-abn{color:var(--warn)}.fb-crit{color:var(--bad);text-decoration:underline}.dn-labs-prt .fb-abn,.dn-labs-prt .fb-crit{color:#000}
 .fb-other{margin-top:4px;padding-top:3px;border-top:1px dashed var(--line);font-size:12px;line-height:1.3;color:var(--ink)}.dn-labs-prt .fb-other{margin-top:2px;padding-top:2px;border-top:1px dashed #999;font-size:8pt;color:#000}
 .blanknote{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0}.blanknote div{margin:0}
 @media(max-width:680px){.rxconf-cmp{grid-template-columns:1fr}}
@@ -214,7 +215,7 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px;color:va
 dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(680px,96vw);max-height:92vh;color:inherit;box-shadow:0 18px 48px rgba(15,36,56,.28)}
 dialog:modal{overscroll-behavior:contain}
 dialog::backdrop{background:rgba(11,28,39,.55);overflow:hidden;overscroll-behavior:contain}
-.dh h1{margin:0;font:inherit}
+.dh h1,.dh h2{margin:0;color:#fff}.dh h1{font:inherit}
 .labentry{margin:8px 0 12px}
 .labentry-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;margin-bottom:8px}
 .labtimebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -263,7 +264,7 @@ dialog::backdrop{background:rgba(11,28,39,.55);overflow:hidden;overscroll-behavi
 .labflg.f-l{background:#114a8b;color:#fff}.labflg.f-h{background:#b45309;color:#fff}.labflg.f-c{background:var(--bad);color:#fff}
 .labndot{color:var(--act);font-size:14px;line-height:1}
 .labstack{font-size:10px;font-weight:700;background:var(--sel);color:var(--bar);border-radius:999px;padding:0 4px;line-height:1.3}
-.pqrbar{background:var(--top);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin:8px 0}
+.pqrbar{background:var(--top);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin:8px 0}.pqrbar .chips{align-items:center}
 .qrchip{min-height:32px;padding:4px 10px;font-size:13px;font-weight:600}
 .qrchip[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
 .dh{position:sticky;top:0;background:var(--bar);color:#fff;padding:12px 16px;font-weight:700;font-size:17px;z-index:1;display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between;align-items:center}.dh span{font-size:14px;color:#d6e9f6;font-weight:500}
@@ -304,7 +305,8 @@ body.demo-mode #story,body.demo-mode #cart{top:148px;max-height:calc(100vh - 160
 #sum .who,#sum dl{display:none}#story{display:flex;flex-wrap:wrap;gap:8px}#story>*{flex:1 1 100%;margin:0}#sum:not([hidden]),#sum:not([hidden])~#next{flex:1 1 40%}#sum:not([hidden])~#next{order:1}#form{order:3}#form~p,#form:not([hidden])~#next{order:4}#sum:not([hidden])~p{display:none}#bedask:empty{display:none!important}#bedask .warn{margin:0}
 header{padding:4px 8px}header b{font-size:15px}header .sub{display:none}#lbar{margin-left:0;margin-top:3px;gap:4px}#lbar .pill{font-size:11px;padding:2px 6px;min-height:24px}#lbar button{font-size:11px;padding:3px 7px;min-height:30px}#tabs{gap:0;justify-content:space-between;width:100%;flex-wrap:nowrap}#tabs button{padding:6px 4px;font-size:13px;white-space:nowrap;min-height:40px}#tabs button.rxnav{margin-left:0;border:0;border-radius:0;background:none;color:var(--act);min-height:40px;padding:6px 4px;align-self:stretch}
 #idwarn{font-size:12.5px;padding:4px 8px}#idwarn span{font-size:11.5px;margin-left:4px}
-#bedbar{flex-wrap:wrap;gap:4px 8px;padding:5px 8px}#homebtn{font-size:13px;min-height:34px;padding:4px 10px;margin-bottom:2px;border-radius:6px}#bedbar label{display:inline-block;margin:0;padding-bottom:2px}#bedbar select{display:block;flex:1;margin:0;padding-bottom:2px}#bedfacts{display:block;flex-basis:100%;margin-top:2px;color:#d6e9f6;line-height:1.35}#bedtabswrap,#bedtabs{display:none}#acts{padding:0}#acts button{flex:1;padding:6px 4px;font-size:13.5px;min-height:40px}
+#bedbar{flex-wrap:wrap;gap:4px 8px;padding:5px 8px}#homebtn{font-size:13px;min-height:34px;padding:4px 10px;margin-bottom:2px;border-radius:6px}#bedbar label{display:inline-block;margin:0;padding-bottom:2px}#bedbar select{display:block;flex:1;margin:0;max-width:none;font-size:16px}#bedfacts{display:block;flex-basis:100%;margin-top:2px;color:#d6e9f6;line-height:1.35}#bedtabswrap,#bedtabs{display:none}#acts{padding:0}#acts button{flex:1;padding:6px 4px;font-size:13.5px;min-height:40px}
+.dn-dtlbl input{font-size:16px;min-height:36px}.dn-nowbtn{min-height:36px;font-size:14px;padding:4px 12px}
 .foot{bottom:0}.foot button{width:100%;min-height:44px}#mbar{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--top);border-top:1px solid var(--line);padding:8px}#mbar button{flex:1;min-height:44px;margin:0;font-weight:700}#cols:has(.foot)~#mbar{display:none}
 .pr{display:block;padding:10px}.ph{display:none}.item.pr{padding:11px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fff}.item.pr>b{display:flex;align-items:center;gap:8px;padding:0;margin-bottom:5px}.item.pr>:first-child{padding:0}.item.pr>[data-h]{margin-right:12px;display:inline-block;font-size:13.5px}.item.pr>[data-h]::before{content:attr(data-h) ': ';font-weight:600;color:var(--mute)}.item.pr>.ccpmh{display:block;margin:4px 0 0}.item.pr>.ccpmh::before{display:none}.item.pr>.actcol{margin-top:6px}.pr>.rowacts{margin-top:8px;justify-content:flex-start;gap:6px}.pr>.rowacts button{min-height:34px;padding:4px 10px}.pr>.rowacts [data-bqr]{margin-left:auto}.pr-course{margin-top:8px;display:block}.pr-course span{display:block}.pr-course span+span{margin-top:2px}
 .tools{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:6px}.tools button{width:100%}.tools .go{grid-column:1/-1}
@@ -320,7 +322,7 @@ header{padding:4px 8px}header b{font-size:15px}header .sub{display:none}#lbar{ma
 .covsub{font-size:8pt;color:#333}.covwarn{border:2px solid #000;padding:6px 8px;margin:8px 0;font-size:9pt}
 .covlist{list-style:none;padding:0;margin:6px 0}.covlist li{padding:4px 0;border-bottom:1px solid #ccc;font-size:10pt}
 .covfoot{margin-top:auto;padding-top:8px;border-top:1px solid #000;font-size:8pt}
-.rtbl{width:100%;border-collapse:collapse;font-size:8.5pt;margin-top:6px}.rtbl th,.rtbl td{border:1px solid #000;padding:4px;vertical-align:top;text-align:left}.rround .rbedcol{text-align:center;vertical-align:middle}.rround .rbed{font-size:22pt;font-weight:900;line-height:1.05;letter-spacing:-.02em;text-transform:uppercase;margin-bottom:4px;overflow-wrap:anywhere}.rround .rbed.sm{font-size:16.5pt}.rround .rbed.xs{font-size:13.5pt}.rround tr.rcourse td{background:#f7f7f7;border-top:1px dashed #666;border-bottom:2px solid #000;font-size:8pt;padding:4px 6px}
+.rtbl{width:100%;border-collapse:collapse;font-size:8.5pt;margin-top:6px}.rround,.rlabs{table-layout:fixed}.rtbl th,.rtbl td{border:1px solid #000;padding:4px;vertical-align:top;text-align:left;overflow-wrap:anywhere;word-break:break-word}.rround .rbedcol{text-align:center;vertical-align:middle}.rround .rbed{font-size:22pt;font-weight:900;line-height:1.05;letter-spacing:-.02em;text-transform:uppercase;margin-bottom:4px;overflow-wrap:anywhere}.rround .rbed.sm{font-size:16.5pt}.rround .rbed.xs{font-size:13.5pt}.rround tr.rcourse td{background:#f7f7f7;border-top:1px dashed #666;border-bottom:2px solid #000;font-size:8pt;padding:4px 6px}
 .calbox{border:2px solid #000;padding:.2in;height:100%;display:flex;flex-direction:column}.calrow{display:flex;gap:.25in;align-items:center;margin:10px 0}.calin{border:2px solid #000;display:grid;place-items:center;text-align:center;font:bold 8pt/1.2 Arial,Helvetica,sans-serif}
 .calgray{display:flex;gap:4px;margin:8px 0}.calgray span{flex:1;text-align:center;padding:6px 0;font:bold 8pt Arial,Helvetica,sans-serif;border:1px solid #000}
 .opstrip{display:inline-flex;gap:8px;flex-wrap:wrap;font-size:13px;background:var(--top);border:1px solid var(--line-soft);border-radius:999px;padding:3px 12px;margin-bottom:8px;color:var(--mute)}.opstrip b{color:var(--bar)}
@@ -347,17 +349,18 @@ header{padding:4px 8px}header b{font-size:15px}header .sub{display:none}#lbar{ma
 #studiofoot{display:flex;justify-content:flex-end;padding:0 14px 16px}#cols[hidden]~#studiofoot{display:none}
 #studiobadge{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.78);color:var(--mute);font-size:12px;font-weight:500;letter-spacing:.01em}#studiobadge b{color:var(--bar);font-weight:700}#studiobadge .acwmk{flex:none;border-radius:3px}#studiobadge:hover{background:#fff;border-color:var(--act);color:var(--bar)}
 @media(max-width:680px){#secdlg .secgrid,#aboutdlg .abcards{grid-template-columns:1fr}#studiofoot{justify-content:center;padding:0 8px 76px}}
+html.in-preview,body.in-preview{overflow-x:clip}body.in-preview{padding-bottom:1px}
 body.screen-locked #app,body.screen-locked #print{visibility:hidden!important}
 .rntick[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
-@media print{@page{size:letter;margin:0}@page land{size:letter landscape;margin:0}.pg:not(.form){margin:.5in!important}.pg.land{page:land}
+@media print{@page{size:letter;margin:0}.pg:not(.form){width:8.5in;height:10.9in;padding:.5in!important;box-sizing:border-box;margin:0!important}.pg.land:not(.form){width:11in;height:8.4in}
 .reprint1w{display:none!important}
 body.screen-locked #print{display:none!important}
 .form{height:10.85in!important;overflow:hidden}.form>img{height:11in!important}.form .strip{bottom:.1in} /* a little short of the sheet, or a printer pushes the last sliver onto another page */
 html,body{background:#fff}body>*:not(#print){display:none!important}
-#print{padding:0;zoom:1!important}.pg{margin:0;box-shadow:none;outline:0;break-after:page;break-inside:avoid}.pg:last-child{break-after:auto}
+#print{padding:0!important;zoom:1!important;transform:none!important;width:auto!important;margin:0!important}.pg{margin:0;box-shadow:none;outline:0;break-after:page;break-inside:avoid}.pg:last-child{break-after:auto}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
-.pg.land { width: 10.6in; height: 7.15in; } @media print { @page { size: A4; margin: 0; } @page land { size: A4 landscape; margin: 0; } .form { height: 11.54in !important; overflow: hidden; } .form > img { height: 11.69in !important; } }
+.pg.land { width: 10.6in; height: 7.15in; } @media print { @page { size: A4; margin: 0; } .pg:not(.form) { width: 8.27in; height: 11.55in; } .pg.land:not(.form) { width: 11.69in; height: 8.15in; } .form { height: 11.54in !important; overflow: hidden; } .form > img { height: 11.69in !important; } }
 /* Generic Open-Source Theme — cohesive warm-slate / deep-teal clinical aesthetic */
 :root {
   --ink: #112422;
@@ -390,7 +393,7 @@ header nav button[aria-current="page"] { background: #f0fdfa; color: #134e4a; bo
 #tabs button.rxnav { background: rgba(255,255,255,.16); border-color: #5eead4; color: #f0fdfa; }
 #tabs button.rxnav:hover:not(:disabled) { background: #f0fdfa; color: #134e4a; border-color: #f0fdfa; }
 #tabs button.rxnav:disabled { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); color: rgba(240,253,250,.55); }
-@media (max-width: 680px) { #tabs button.rxnav { background: none; border-color: transparent; color: #5eead4; } }
+@media (max-width: 680px) { #tabs button.rxnav, #tabs button.rxnav:disabled { background: none; border-color: transparent; } #tabs button.rxnav { color: #5eead4; } }
 #homebtn:hover, #bedtabs button:hover { background: #227872; }
 #draft { background: #fef3c7; color: #78350f; border-bottom: 2px solid #d97706; font-weight: 700; }
 </style></head>
@@ -13481,9 +13484,11 @@ function missingFramesText(me) {
   return miss.length && miss.length <= 5 ? `Got ${me.parts.size} of ${me.n} codes — waiting for ${miss.join(', ')}.` : `Got ${me.parts.size} of ${me.n} codes. Keep holding still.`;
 }
 let webCamPick = '';
-async function receiveScreen() {
+let rxPrev = null;
+async function receiveScreen(keepPrev) {
   if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return;
   if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return;
+  if (!keepPrev) rxPrev = (typeof prev !== 'undefined' && prev) ? prev : null;
   if (typeof prev !== 'undefined' && prev) { prev = null; render(); }
   stopTransfer(); const me = rx = { on:true, camActive:false, parts:new Map(), key:'', got:0, since:Date.now() };
   $('#main').innerHTML = `<h2>Receive QR</h2><p>On the sending device press <b>Send QR</b>, turn brightness up, and hold the QR inside the yellow frame.</p><div class="camw"><video id="cam" class="cam" playsinline muted></video><i></i></div><p id="rxn" aria-live="polite">Starting camera.</p><p id="rxt" class="warn" hidden></p>
@@ -13618,13 +13623,13 @@ const allergyPrint = v => (v || '').trim() ? v : 'NOT RECORDED — VERIFY WRISTB
 
 function sheetKindOf(pg) {
   const txt = (pg.querySelector('.strip')?.textContent || pg.querySelector('h1')?.textContent || '').trim();
+  if (/END OF ORDERS|Page \d+ of \d+/i.test(txt)) return 'Physician order sheet';
   if (/DRIP FORM/i.test(txt)) return 'Drip form';
   if (/SLIDING SCALE/i.test(txt)) return 'Sliding scale form';
   if (/NURSE TITRATION/i.test(txt)) return 'Insulin titration table';
   if (/LAB FORM/i.test(txt)) return 'Lab requisition';
   if (/TRANSFUSION FORM/i.test(txt)) return 'Transfusion form';
   if (/IMAGING FORM/i.test(txt)) return 'Imaging requisition';
-  if (/Page \d+ of \d+/i.test(txt)) return 'Physician order sheet';
   return 'Order / note sheet';
 }
 
@@ -14686,7 +14691,7 @@ function hasPositiveCcTime(val) {
   if (/\b0+(?:\.0+)?\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m\b|h\b)/i.test(s) && !/\b(?:critical\s+care|cc)(?:\s+time)?\s*[:=]?\s*(?:0*[1-9]\d*(?:\.\d+)?|0?\.[1-9]\d*)\s*(?:min|hr|hour|m\b|h\b)/i.test(s)) return false;
   const rest = s.replace(/^(?:(?:total|approx\.?|approximately|about|critical\s+care(?:\s+time)?|cc\s+time)\s*:?\s*|~\s*)+/i, '');
   if (/^-/.test(rest)) return false;
-  const m = /^(\d+(?:\.\d+)?|\.\d+)(?:\s*$|\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m|h)\b(?:\s+(?!procedure\b|procedures\b)[\w\s,/().:-]*)?$)/i.exec(rest);
+  const m = /^(\d+(?:\.\d+)?|\.\d+)(?:\s*$|\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m|h)\b(?:(?![\W_]*procedures?\b)[\s,/().:;—–-][\w\s,/().:;—–-]*)?$)/i.exec(rest);
   return !!(m && parseFloat(m[1]) > 0);
 }
 function renderDailyNoteTab(m) {
@@ -14724,7 +14729,7 @@ function renderDailyNoteTab(m) {
     </div>
     <p id="dnerr" class="err" role="alert" style="margin:0 0 8px"></p>
     <div id="dnform" data-dnep="${esc(S.ep)}" data-dnupd="${rec.upd || 0}">
-      <div class="dn-dtrow"><label for="dndate" class="dn-dtlbl">Date<b class="dn-req">*</b>: <input type="date" id="dndate" required class="${isDailyDateOk(rec.date) ? '' : 'dn-req-miss'}" value="${esc(rec.date || '')}" ${isDemo ? 'disabled' : ''}></label><label for="dntime" class="dn-dtlbl">Time<b class="dn-req">*</b>: <input type="time" id="dntime" required class="${isDailyTimeOk(rec.time) ? '' : 'dn-req-miss'}" value="${esc(rec.time || '')}" ${isDemo ? 'disabled' : ''}></label><button type="button" class="ghost dn-nowbtn" id="dnnow" ${isDemo ? 'disabled' : ''}>Now</button></div>
+      <div class="dn-dtrow"><label for="dndate" class="dn-dtlbl">Date<b class="dn-req">*</b>: <input type="date" id="dndate" required class="${isDailyDateOk(rec.date) ? '' : 'dn-req-miss'}" value="${esc(rec.date || '')}" ${isDemo ? 'disabled' : ''}></label><label for="dntime" class="dn-dtlbl">Time<b class="dn-req">*</b>: <input type="time" id="dntime" required class="${isDailyTimeOk(rec.time) ? '' : 'dn-req-miss'}" value="${esc(rec.time || '')}" ${isDemo ? 'disabled' : ''}></label><button type="button" class="dn-nowbtn" id="dnnow" ${isDemo ? 'disabled' : ''}>Now</button></div>
       ${schema.keys.map(k => {
       const def = DAILY_FIELDS[k];
       const ph = k === 'allergies' && S.all ? `Bed allergy header: ${S.all} (add reaction details here if needed)` : def.ph;
@@ -15694,6 +15699,8 @@ function openAboutModal() {
     </div>
     <div class="df"><button type="button" id="aboutclose">Close</button></div>`;
   if (!d.open) d.showModal();
+  d.scrollTop = 0;
+  d.querySelector('#aboutclose')?.focus({ preventScroll: true });
 }
 
 function checkVaultIdle() {
@@ -15952,8 +15959,17 @@ document.addEventListener('click', async ev => {
   if (b.id === 'rolebtn') {
     if (vaultEnabled() && vaultIsV2()) return;
     const next = currentRole() === 'RN' ? 'MD/APP' : 'RN';
+    if (next === 'RN' && !storeOK && hasContent(S) && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
+    if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return;
+    if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return;
+    if (next === 'RN') {
+      if (picks.size && !dropTicks()) return;
+      save(); putBack(); startNew();
+      allBeds = true; adding = false; moveTo = null; tab = 'beds'; prev = null;
+    } else if (!loc() && !noBed()) {
+      tab = 'beds';
+    }
     setRoleLocal(next);
-    if (next === 'RN') { allBeds = true; tab = 'beds'; }
     renderStory(); render(); return;
   }
   if (d.favOrd) { ev.stopPropagation(); toggleFav('orders', d.favOrd); renderMain(); return; }
@@ -16762,6 +16778,7 @@ function renderLabsPrint(bed, ep) {
   const colChunks = [];
   for (let i = 0; i < cols.length; i += MAX_COLS) colChunks.push(cols.slice(i, i + MAX_COLS));
   if (!colChunks.length) colChunks.push([]);
+  const allPages = [];
   colChunks.forEach((chunk, ci) => {
     const trs = rows.map(r => {
       const ref = labRefText(r.def);
@@ -16771,13 +16788,14 @@ function renderLabsPrint(bed, ep) {
         return `<td>${hit.all.map(e => `<div><b>${esc(e.v)}</b>${e.flag ? ` <b>[${e.flag === 'C' ? 'CRIT' : e.flag}]</b>` : ''}${e.note ? `<br><span class="covsub">${esc(e.note)}</span>` : ''}</div>`).join('')}</td>`;
       }).join('')}</tr>`;
     });
-    paginateTable(root, trs, () => el(`<div class="covhd"><b>LAB RESULTS FLOWSHEET — REFERENCE ONLY</b><span class="pgnum"></span></div>
+    allPages.push(...paginateTable(root, trs, () => el(`<div class="covhd"><b>LAB RESULTS FLOWSHEET — REFERENCE ONLY</b><span class="pgnum"></span></div>
       <div class="covmeta"><div><b>BED ${esc(bedLbl)}</b> · Stay <b>${esc(sc)}</b> <span class="covsub">(App code — verify wristband)</span><br>${b ? `<b>Allergies:</b> ${esc(allergyPrint(b.all))} · <b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'}` : ''}${colChunks.length > 1 ? `<br>Time columns ${ci * MAX_COLS + 1}–${ci * MAX_COLS + chunk.length} of ${cols.length} (newest first)` : ''}</div>
       <div class="stk">PATIENT LABEL (verify wristband)<br><b style="font-size:12pt">Bed ${esc(bedLbl)}</b> · Stay ${esc(sc)}</div></div>
       <p class="covwarn"><b>NOT AN OFFICIAL LAB REPORT.</b> Manually entered downtime reference only. Verify critical and clinical values against official hospital lab reports.</p>
-      <table class="rtbl"><thead><tr><th style="width:22%">Lab (Ref)</th>${chunk.map(ct => `<th>${esc(labColHeader(ct).full)}</th>`).join('')}</tr></thead><tbody></tbody></table>
-      <p class="covfoot">Printed ${esc(stamp())} · App v${APP_VERSION}</p>`, 'pg'));
+      <table class="rtbl rlabs"><thead><tr><th style="width:22%">Lab (Ref)</th>${chunk.map(ct => `<th>${esc(labColHeader(ct).full)}</th>`).join('')}</tr></thead><tbody></tbody></table>
+      <p class="covfoot">Printed ${esc(stamp())} · App v${APP_VERSION}</p>`, 'pg')));
   });
+  allPages.forEach((p, i) => { const n = p.querySelector('.pgnum'); if (n) n.textContent = `Page ${i + 1} of ${allPages.length}`; });
 }
 
 const LAB_SHORT = {
@@ -17280,14 +17298,14 @@ const newId = () => clock().toString(36) + Math.random().toString(36).slice(2, 7
 // Text that looks like a patient identifier. Such a packet cannot be printed, sent or shared until it is removed.
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?', BORN = '(?:19\\d\\d|200\\d)';
 const IDS = [[/\b(MRN|DOB|SSN)(?=\b|\d|_)|\bM\.R\.N|\bD\.O\.B|\bMR ?#|\b(date of birth|medical record|social security)\b|\bborn (on |in )?\d/i, 'an MRN, DOB or SSN'], [/\b[a-z]?\d{7,}\b|# ?\d{5,}|\b(?:acct\.?|account) ?#?\d{4,}|(?:^|[^:\w])(?!\d{1,3}0{3,}\b)\d{6}\b(?! ?(units?|mg|mcg|ng|pg|mL|copies|cells|CFU)\b|\/)/i, 'a long number, like an MRN or account number'], [/(?:\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-. ]\d{4}\b/, 'a phone number'], [/\b\d{3}-\d{2}-\d{4}\b/, 'a Social Security number'], [/[\w.+-]+@[\w-]+\.\w+/, 'an email address'],
-  [new RegExp(`\\b\\d{1,2}[/-]\\d{1,2}[/-](19\\d\\d|200\\d|201\\d|[3-9]\\d)\\b|\\b\\d{1,2}\\.\\d{1,2}\\.${BORN}\\b|\\b${BORN}[-/.]\\d{1,2}[-/.]\\d{1,2}\\b|\\b${MONTH} \\d{1,2}(st|nd|rd|th)?,? ${BORN}\\b|\\b\\d{1,2} ${MONTH},? ${BORN}\\b`, 'i'), 'a birth date'], [/\b(Mr|Mrs|Ms|Miss)\b\.?\s+[A-Z][a-z]+|\b[Mm]rs\b\.?\s+[a-z]{2,}|\bmr\.\s+[a-z]{2,}/, 'a patient name'], [/\b\d{1,5} ([A-Za-z]+ ){1,3}(street|avenue|boulevard|blvd|lane|road)\b/i, 'an address']];
+  [new RegExp(`(?:^|\\D)\\d{1,2}[/-]\\d{1,2}[/-](?:19\\d\\d|200\\d|201\\d)(?!\\d)|(?:^|[^\\d./-]|[^\\d][./-])\\d{1,2}[/-]\\d{1,2}[/-][3-9]\\d(?!\\d|%|[/-]\\d)|\\b\\d{1,2}\\.\\d{1,2}\\.${BORN}\\b|\\b${BORN}[-/.]\\d{1,2}[-/.]\\d{1,2}\\b|\\b${MONTH} \\d{1,2}(st|nd|rd|th)?,? ${BORN}\\b|\\b\\d{1,2} ${MONTH},? ${BORN}\\b`, 'i'), 'a birth date'], [/\b(Mr|Mrs|Ms|Miss)\b\.?\s+[A-Z][a-z]+|\b[Mm]rs\b\.?\s+[a-z]{2,}|\bmr\.\s+[a-z]{2,}/, 'a patient name'], [/\b\d{1,5} ([A-Za-z]+ ){1,3}(street|avenue|boulevard|blvd|lane|road)\b/i, 'an address']];
 function idHits(p) { const t = [p.bed, p.wt, p.ht, p.all, p.renal, ...p.orders.flatMap(o => Object.values(o.v)), ...Object.values(p.notes).flatMap(n => Object.values(n))].filter(x => typeof x === 'string'); return IDS.filter(([r]) => t.some(x => r.test(x))).map(x => x[1]); }
 const fresh = () => ({ by: me(), ep: newId(), id: newId(), code: newCode(), bed:'', stage:'draft', made: clock(), printed:[], wt:'', ht:'', sex:'', all:'', renal:'', orders:[], notes:{} });
 const usedNotes = p => NOTES.filter(n => n[1].some(([l,, st]) => { const t = ((p.notes[n[0]] || {})[l] || '').trim(); return t && t !== (st || '').trim(); }));
 const hasContent = p => p.orders.length > 0 || usedNotes(p).length > 0;
-const bedProblem = b => !b ? 'Enter a bed or room number first' : !/\d/.test(b) || /[a-z]{5,}/i.test(b) ? 'Use only a bed or room number, such as 12 or ICU 4B. No names' : '';
 const WARD = /^(bed|room|rm|icu|cvicu|cvi|ccu|micu|sicu|nicu|ticu|nsicu|cticu|csicu|picu|pcu|pacu|imc|sdu|obs|tele|cath|surg|med|cvu|ccl|neuro|trauma|burn|ortho|onc|stepdown|iso|left|right|pod|bay|unit|east|west|north|south|main|tower|hall|annex)$/i; // words a bed may hold. Anything else longer than two small letters may be a name
-const nameish = b => !bedRec(b) && (b.match(/[a-z]+/gi) || []).some(w => w.length > 2 && !WARD.test(w) && (w !== w.toUpperCase() || w.length > 4)) ? 'That looks like a name. Use only the bed or room number, such as 12 or ICU 4B. Write a unit name in capitals' : '';
+const bedProblem = b => !b ? 'Enter a bed or room number first' : b.length > 10 ? 'Bed number is too long (max 10 characters). Shorten it, such as CVI 1234B' : !/\d/.test(b) || (b.match(/\p{L}+/gu) || []).some(w => w.length >= 5 && !WARD.test(w)) ? 'Use only a bed or room number, such as 12 or ICU 4B. No names' : '';
+const nameish = b => !bedRec(b) && (b.match(/\p{L}+/gu) || []).some(w => w.length > 2 && !WARD.test(w) && (w !== w.toUpperCase() || w.length > 4)) ? 'That looks like a name. Use only the bed or room number, such as 12 or ICU 4B. Write a unit name in capitals' : '';
 const normBed = b => { const raw = String(b || '').trim().replace(/^(bed|room)\b\s*/i, '').replace(/\s+/g, ' '); return nameish(raw) ? raw : raw.toUpperCase(); };
 const bedParts = b => { const m = /^(.*?)[^a-z0-9]*0*(\d+)[^a-z0-9]*([a-z]?)[^a-z0-9]*$/.exec(b.trim().toLowerCase()); return m && [m[1].replace(/[^a-z0-9]/g, '').replace(/^(bed|room|rm)/, ''), m[2] + m[3]]; };
 function twin(b, but) { // a bed already in use that may be this one written another way: 12, 012, ICU 12, Rm 12. ICU-A 12 and ICU-B 12 stay two beds
@@ -17608,6 +17626,7 @@ function render() {
   showLocalBar();
   if (prev) { layout(); return renderPreview(); }
   syncPageOrient(false);
+  fitPrintPreview();
   $('#print').innerHTML = '';
   renderMain(); renderCart();
 }
@@ -17626,7 +17645,7 @@ function renderSum() {
 }
 function renderStory() {
   if (typeof vaultBlocked === 'function' && vaultBlocked()) return;
-  $('#story').innerHTML = `<div id="bedask" class="wide"></div><div id="sum"></div><div id="form"><label for="bed" class="wide">Bed or room (change if moved)</label><input id="bed" class="wide" data-s="bed" maxlength="10" value="${esc(S.bed)}" placeholder="12, or ICU 4B" autocomplete="off"><p class="small wide">Packet code <b>${S.code}</b>, printed on every page</p>
+  $('#story').innerHTML = `<div id="bedask" class="wide"></div><div id="sum"></div><div id="form"><label for="bed" class="wide">Bed or room (change if moved)</label><input id="bed" class="wide" data-s="bed" maxlength="20" value="${esc(S.bed)}" placeholder="12, or ICU 4B" autocomplete="off"><p class="small wide">Packet code <b>${S.code}</b>, printed on every page</p>
   <label for="wt">Weight (kg)</label><input id="wt" data-s="wt" maxlength="6" inputmode="decimal" value="${esc(S.wt)}">
   <label for="ht">Height (cm)</label><input id="ht" data-s="ht" maxlength="6" inputmode="decimal" value="${esc(S.ht)}">
   <label for="sex">Sex (for predicted weight)</label><select id="sex" data-s="sex"><option value="">Not set</option><option value="F">Female</option><option value="M">Male</option></select>
@@ -17694,7 +17713,7 @@ function startSame(r, keep) { allBeds = false; if (!keep) storyOpen = false; // 
 // Moving a patient, or correcting a bed number: the saved bed and every order not yet printed and done change together.
 let factsSaid = null; // the press for which the station has already asked which details are right
 let moveTo = null, canMove = true; // { ep, from, to, err, back }: the row on My beds that is being changed
-const moveRow = b => `<div class="mv"><label for="mvto">Bed ${esc(b.bed)}: new bed number</label><input id="mvto" maxlength="10" value="${esc(moveTo.to)}" placeholder="12, or ICU 4B" autocomplete="off"><button class="go" id="mvok">Move</button><button id="mvx">Cancel</button>${moveTo.err ? `<p class="err" role="alert">${esc(moveTo.err)}</p>` : ''}</div>`;
+const moveRow = b => `<div class="mv"><label for="mvto">Bed ${esc(b.bed)}: new bed number</label><input id="mvto" maxlength="20" value="${esc(moveTo.to)}" placeholder="12, or ICU 4B" autocomplete="off"><button class="go" id="mvok">Move</button><button id="mvx">Cancel</button>${moveTo.err ? `<p class="err" role="alert">${esc(moveTo.err)}</p>` : ''}</div>`;
 function startMove(bed, back) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Moving or renaming beds is disabled in Educational Demo mode.'); return; } // the patient on screen is put away first, so nothing half typed moves with the wrong bed
   const r = bedRec(bed); msg = ''; if (r) { save(); startNew(); moveTo = { ep:r.ep, from:r.bed, to:'', err:'', back }; } tab = 'beds'; prev = null; render(); const i = $('#mvto'); if (i) { i.focus(); i.scrollIntoView({ block:'center' }); }
 }
@@ -17885,7 +17904,7 @@ function renderBedBar() {
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(syncBedTabNav);
 }
 const dropTicks = () => { if (picks.size && !confirm(`${plural(picks.size, 'ticked order')} for bed ${S.bed} ${picks.size === 1 ? 'is' : 'are'} NOT added yet and will be dropped. Leave anyway?`)) return false; picks.clear(); return true; }; // every way of leaving a bed asks
-function switchBed(key) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo && key === '+') { alert('Educational Demo uses 4 fixed fictional ICU beds only. Download the open-source Generic template to customize for your hospital.'); return renderBedBar(); } if ((key !== loc() || !key) && !dropTicks()) return renderBedBar(); if (key !== loc() && typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs(key)) return renderBedBar(); if (key !== loc() && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return renderBedBar(); clearMsg(false); // the last bed's message must not sit beside this bed's orders
+function switchBed(key) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo && key === '+') { alert('Educational Demo uses 4 fixed fictional ICU beds only. Download the open-source Generic template to customize for your hospital.'); return renderBedBar(); } if ((key !== loc() || !key) && !dropTicks()) return renderBedBar(); if (key !== loc() && typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs(key)) return renderBedBar(); if (key !== loc() && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return renderBedBar(); clearMsg(false); if (typeof rxPrev !== 'undefined') rxPrev = null; // the last bed's message must not sit beside this bed's orders
   if (key === '+' && isRNView() && typeof vaultEnabled === 'function' && vaultEnabled() && typeof vaultIsV2 === 'function' && vaultIsV2()) { alert('Adding beds or writing orders requires a Doctor or APP account.'); return renderBedBar(); }
   if (key === '+' || !key) { save(); startNew(); adding = !!key; if (key || TO_BEDS.includes(tab)) tab = key ? (isRNView() ? 'labs' : 'orders') : 'beds'; prev = null; render(); if (key) $('#bed').focus(); return; }
   if (key === loc()) return; save(); putBack(); const r = beds().find(b => bedKey(b.bed) === key), all = packets().filter(p => hasContent(p) && bedKey(p.bed) === key).sort((a, b) => b.made - a.made);
@@ -18244,9 +18263,37 @@ function syncPageOrient(land) {
   const sz = (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4') ? 'A4 landscape' : 'letter landscape';
   st.textContent = `@media print{@page{size:${sz};margin:0}}`;
 }
+function fitPrintPreview() {
+  const root = $('#print');
+  const on = !!(prev && root && !root.hidden);
+  document.documentElement.classList.toggle('in-preview', on);
+  document.body.classList.toggle('in-preview', on);
+  if (!root) return;
+  root.style.zoom = '';
+  if (!on) {
+    root.style.transform = ''; root.style.transformOrigin = ''; root.style.width = ''; root.style.marginBottom = ''; root.style.marginLeft = '';
+    return;
+  }
+  const wide = !!root.querySelector('.pg.land');
+  const isA4 = typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4';
+  const baseW = wide ? (isA4 ? 1100 : 1044) : 840;
+  const vw = document.documentElement.clientWidth;
+  if (vw >= baseW) {
+    root.style.transform = ''; root.style.transformOrigin = ''; root.style.width = ''; root.style.marginBottom = ''; root.style.marginLeft = '';
+    return;
+  }
+  const s = Math.max(0.25, Math.min(1, vw / baseW));
+  root.style.width = baseW + 'px';
+  root.style.transformOrigin = 'top left';
+  root.style.transform = `scale(${s})`;
+  root.style.marginLeft = Math.max(0, Math.floor((vw - baseW * s) / 2)) + 'px';
+  root.style.marginBottom = '';
+  const h = root.offsetHeight;
+  root.style.marginBottom = Math.round(h * (s - 1)) + 'px';
+}
 function renderPreview() {
   const oldBar = $('#pbar'); if (oldBar) oldBar.remove();
-  const root = $('#print'), mine = S; root.innerHTML = ''; root.style.zoom = 1; const over = [];
+  const root = $('#print'), mine = S; root.innerHTML = ''; root.style.zoom = ''; root.style.transform = ''; root.style.width = ''; root.style.marginBottom = ''; root.style.marginLeft = ''; const over = [];
   const list = prev.t === 'packets' ? prev.ids.map(id => packets().find(p => p.id === id)).filter(Boolean) : [];
   if (prev.t === 'packets') {
     if (!prev.sent) prev.snap = Object.fromEntries(list.map(p => [p.id, { is: snapKey(p), others: p.printed.filter(x => !isMine(x)).length }]));
@@ -18316,7 +18363,7 @@ function renderPreview() {
     : `<div class="bar" style="padding:0 12px"><button id="back">Back</button><button class="go" id="doprint" ${over.length || !n ? 'disabled' : ''}>Print ${n} page${n === 1 ? '' : 's'}</button>${form ? `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tonly" style="width:20px;min-height:20px" ${textOnly ? 'checked' : ''}>Text only, for pre-printed forms</label>` : ''}</div><p style="padding:0 12px">${printHint}</p>${hasRevised ? `<p class="warn" style="margin:8px 12px"><b>REVISED ORDERS:</b> This revises a previously printed packet. Omitted orders are <b>NOT discontinued</b> — write a separate discontinue order to stop a prior order. Reconcile with the signed chart, notify nursing and pharmacy, and keep prior signed pages per hospital policy.</p>` : ''}${over.length ? `<p class="err" style="padding:0 12px">Too long for the form: ${esc(over.join(', '))}. Shorten it before printing.</p>` : ''}`);
   if (jobs.length && unfinished().length) bar.prepend(el(`<b>NOT in this print: unfinished orders for ${esc([...new Set(unfinished().map(p => 'bed ' + (p.bed || '?')))].join(', '))}.</b> They are under My beds.`, 'warn'));
   bar.id = 'pbar'; $('#app').append(bar);
-  root.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / (wide ? 1040 : 780)); scrollTo(0, 0);
+  fitPrintPreview(); scrollTo(0, 0);
 }
 
 /* ---- events ---- */
@@ -18435,12 +18482,12 @@ function act(a, id) {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
   if (b.closest('#bedask')) { const k = $('#bedask').dataset.k; askBed(); if ($('#bedask').dataset.k !== k) { msg = 'That just changed on another device. Read the yellow box again.'; renderCart(); return; } } // act only on what was on screen
-  if (!storeOK && hasContent(S) && (d.loc !== undefined || d.bstart || d.bnew || d.bmove || b.id === 'next' || b.id === 'movebed') && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
+  if (!storeOK && hasContent(S) && (d.loc !== undefined || d.bstart || d.bnew || d.bmove || b.id === 'homebtn' || b.id === 'next' || b.id === 'movebed' || b.id === 'openbed') && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
   if (picks.size && (d.bstart || d.bnew || d.bmove || d.act === 'edit' || d.act === 'same' || b.id === 'next' || b.id === 'movebed' || b.id === 'openbed') && !dropTicks()) return;
   if (d.dismissmsg) { clearMsg(true); return; }
   if (d.loc !== undefined) switchBed(d.loc);
-  else if (b.id === 'homebtn') { if (picks.size && !dropTicks()) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); if (opened && !picks.size) { save(); if (putBack()) { startNew(); } } if (loc() || noBed()) { tab = 'beds'; switchBed(''); } else { tab = 'beds'; adding = false; prev = null; render(); } toMain(); }
-  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); tab = d.tab; setQ = ''; prev = null; const isUnitTab = tab === 'help' || TABS.some(a => a[0] === tab); if (isUnitTab) adding = false; if (opened && !picks.size && isUnitTab) { save(); if (putBack()) { startNew(); } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
+  else if (b.id === 'homebtn') { if (picks.size && !dropTicks()) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); if (typeof rxPrev !== 'undefined') rxPrev = null; if (opened && !picks.size) { save(); if (putBack()) { startNew(); } } if (loc() || noBed()) { tab = 'beds'; switchBed(''); } else { tab = 'beds'; adding = false; prev = null; render(); } toMain(); }
+  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); if (typeof rxPrev !== 'undefined') rxPrev = null; tab = d.tab; setQ = ''; prev = null; const isUnitTab = tab === 'help' || TABS.some(a => a[0] === tab); if (isUnitTab) adding = false; if (opened && !picks.size && isUnitTab) { save(); if (putBack()) { startNew(); } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
   else if (d.next) nextRequired();
   else if (b.id === 'storysave') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Bed demographics are read-only in Educational Demo mode.'); return; }
     if (denyRN('Adding or editing bed demographics')) return;
@@ -18488,7 +18535,7 @@ document.addEventListener('click', ev => {
   else if (d.bnew) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Creating new patients is disabled in Educational Demo mode.'); return; } if (denyRN('Starting a new patient or writing orders')) return; msg = ''; save(); startNew(); allBeds = false; S.bed = d.bnew; S.newIn = bedKey(d.bnew); S.newAt = (bedRec(d.bnew) || {}).upd || 0; renderStory(); query = cat = setQ = ''; tab = 'orders'; render(); $('#wt').focus(); }
   else if (d.bmove) { if (denyRN('Moving beds')) return; startMove(d.bmove); }
   else if (b.id === 'movebed') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Moving or renaming beds is disabled in Educational Demo mode.'); return; } if (denyRN('Moving beds')) return; const r = bedRec(S.bed); if (r && r.ep === S.ep && sameFacts(r, S)) startMove(S.bed, true); else { showStory(true); calc(); $('#bed').focus(); $('#bed').select(); } } // not saved as a bed yet, or details changed since: the bed box takes everything typed along
-  else if (b.id === 'mvok') doMove();
+  else if (b.id === 'mvok') { if (denyRN('Moving beds')) return; doMove(); }
   else if (b.id === 'mvx') { const k = moveTo && moveTo.back && bedKey(moveTo.from); moveTo = null; if (k && beds().some(x => bedKey(x.bed) === k)) switchBed(k); else render(); }
   else if (d.bdel) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Removing demo beds is disabled in Educational Demo mode.'); return; }
     if (denyRN('Removing beds')) return;
@@ -18595,7 +18642,7 @@ document.addEventListener('click', ev => {
   else if (b.id === 'untick') { picks.clear(); renderMain(); renderCart(); }
   else if (b.id === 'txall') { const ids = printable(packets().filter(p => p.stage === 'outbox' && inView(p)).map(p => p.id), 'sent'); if (ids.length) sendScreen(ids); }
   else if (b.id === 'txslow') { tx.ms = Math.min(1500, tx.ms + 250); tx.run(); }
-  else if (b.id === 'rxstop') { incoming = []; rxLibWarn = null; rxExtra = null; render(); scrollTo(0, 0); }
+  else if (b.id === 'rxstop') { incoming = []; rxLibWarn = null; rxExtra = null; if (typeof rxPrev !== 'undefined' && rxPrev) { prev = rxPrev; rxPrev = null; } render(); scrollTo(0, 0); }
   else if (b.id === 'txstop') { const wasExtra = !!(tx && tx.extraOnly), isStn = !!document.querySelector('meta[name="icu-station"]'); incoming = []; rxLibWarn = null; rxExtra = null; if (!wasExtra || !loc()) tab = isStn ? (wasExtra ? 'board' : 'outbox') : (wasExtra ? 'beds' : 'outbox'); render(); scrollTo(0, 0); }
   else if (b.id === 'txdone') { if (confirm('Does the laptop show all of these packets in its outbox?')) {
     const moved = [], nextBatch = tx.rest || [], nextMeta = { allSnaps: tx.allSnaps, batchNo: (tx.batchNo || 1) + 1, totalBatches: tx.totalBatches, skipped: tx.skipped };
@@ -18615,7 +18662,7 @@ document.addEventListener('click', ev => {
     render();
   } }
   else if (b.id === 'txfile') { const payload = [MAGIC, 'AAA', 0, 1, crc32(tx.body), tx.body].join('.'); const txtOut = (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) ? '# EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE\n' + payload : payload; saveFile(txtOut, `clinical-orders-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}${tx.totalBatches > 1 ? `-batch${tx.batchNo}of${tx.totalBatches}` : ''}.txt`, 'text/plain'); }
-  else if (b.id === 'rxgo' || b.id === 'rxagain' || b.id === 'rxlist') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('QR Receive is disabled in Educational Demo mode to prevent importing real patient data.'); return; } receiveScreen(); }
+  else if (b.id === 'rxgo' || b.id === 'rxagain' || b.id === 'rxlist') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('QR Receive is disabled in Educational Demo mode to prevent importing real patient data.'); return; } receiveScreen(b.id === 'rxagain'); }
   else if (b.id === 'rxok') {
     const ex = rxExtra, conflicts = typeof rxBedConflicts === 'function' ? rxBedConflicts(incoming, ex) : [];
     const sameStayDiffs = typeof rxSameStayFactDiffs === 'function' ? rxSameStayFactDiffs(ex) : [];
@@ -18707,6 +18754,7 @@ document.addEventListener('click', ev => {
     }
     rxLibWarn = null;
     incoming = []; rxExtra = null;
+    if (typeof rxPrev !== 'undefined') rxPrev = null;
     const bits = [];
     if (n) bits.push(`${n} packet${n === 1 ? '' : 's'}`);
     if (bRes.added) bits.push(`${bRes.added} new bed${bRes.added === 1 ? '' : 's'}`);
@@ -18804,7 +18852,7 @@ document.addEventListener('click', ev => {
   else if (d.bset) { prev = { t:'set', i:+d.bset }; render(); }
   else if (d.bnote) { prev = { t:'note', i:+d.bnote }; render(); }
   else if (d.meds) { prev = { t:'meds' }; render(); }
-  else if (b.id === 'back') { if (prev.t === 'onlysheet' && prev.parentPrev) { prev = prev.parentPrev; return render(); } if (prev.t === 'packets') tab = tab === 'archive' ? 'archive' : 'outbox'; prev = null; render(); }
+  else if (b.id === 'back') { if (typeof rxPrev !== 'undefined') rxPrev = null; if (prev.t === 'onlysheet' && prev.parentPrev) { prev = prev.parentPrev; return render(); } if (prev.t === 'packets') tab = tab === 'archive' ? 'archive' : 'outbox'; prev = null; render(); }
   else if (b.id === 'doprint') doPrint(b);
   else if (b.id === 'next') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Adding new beds is disabled in Educational Demo mode.'); return; } if (denyRN('Adding beds or writing orders')) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('+')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; const kept = hasContent(S); save(); startNew(); adding = true; tab = 'orders'; msg = kept ? 'The last patient is saved under Outbox, Not finished.' : ''; render(); $('#bed').focus(); }
   else if (b.id === 'bedprev' || b.id === 'bednext') { const bt = $('#bedtabs'); if (bt) { const step = Math.max(180, Math.round(bt.clientWidth * 0.6)); bt.scrollBy({ left: b.id === 'bedprev' ? -step : step, behavior:'smooth' }); setTimeout(syncBedTabNav, 250); } }
@@ -18850,7 +18898,7 @@ document.addEventListener('click', ev => { if (ev.target.closest('button') && !$
 $('#dlg').addEventListener('close', () => { renderCart(); setTimeout(() => { if (!$('#dlg').open) land(opener); }); });
 // The order list always fits between its top and the bottom of the window, so Save and Print stay on screen.
 function fitCart() { const c = $('#cart'); c.style.maxHeight = innerWidth > 1050 && !c.hidden ? Math.max(240, innerHeight - Math.max(132, c.getBoundingClientRect().top) - 10) + 'px' : ''; }
-addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', () => { fitCart(); syncBedTabNav(); });
+addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', () => { fitCart(); syncBedTabNav(); if (prev) fitPrintPreview(); });
 $('#bedbar').addEventListener('wheel', ev => { if (ev.ctrlKey || ev.metaKey) return; const bt = $('#bedtabs'); if (!bt || !ev.target.closest('#bedtabswrap') || bt.scrollWidth <= bt.clientWidth + 2) return; if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ev.preventDefault(); const dy = ev.deltaMode === 1 ? ev.deltaY * 32 : ev.deltaMode === 2 ? ev.deltaY * bt.clientWidth : ev.deltaY; bt.scrollLeft += dy; syncBedTabNav(); } }, { passive:false });
 document.addEventListener('change', async ev => { if (ev.target.id !== 'rxfile' || !ev.target.files[0]) return; const r = { parts:new Map(), key:'' };
   if (ev.target.files[0].size < 100000 && collect(r, (await ev.target.files[0].text()).trim())) received(r.body); else $('#rxn').textContent = 'That is not a valid or supported transfer file.'; });
@@ -18927,7 +18975,7 @@ addEventListener('beforeunload', ev => {
   const unsaved = (!storeOK && hasContent(S)) || picks.size > 0 || (typeof labDraftCount === 'function' && labDraftCount() > 0) || (typeof dnDirty !== 'undefined' && dnDirty);
   if (unsaved) { ev.preventDefault(); ev.returnValue = ''; }
 });
-addEventListener('storage', e => { if (e.key === KEY + S.id) { reconcile(); if (swapped) refresh(); return; } if (!prev && (tab === 'outbox' || tab === 'archive')) render(); });
+addEventListener('storage', e => { if (e.key === KEY + S.id) { reconcile(); if (swapped) refresh(); return; } if (!prev && !(typeof rx !== 'undefined' && rx) && !(typeof incoming !== 'undefined' && incoming.length) && !$('#rxok') && !$('#rxagain') && (tab === 'outbox' || tab === 'archive')) render(); });
 if (!SYNC) purge(); setInterval(() => { if (!syncing && (!SYNC || lastSync)) purge(); }, 36e5); // the team version waits until it knows the server's time
 try { const c = packets().find(p => p.id === sessionStorage.getItem(KEY + 'current') && p.stage === 'draft'); if (c) { adopt(c); allBeds = storyOpen = !!bedProblem(S.bed); if (!allBeds) tab = 'orders'; } } catch {}
 if (typeof initV2 === 'function') initV2();

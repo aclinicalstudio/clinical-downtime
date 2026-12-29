@@ -21,13 +21,13 @@ const allergyPrint = v => (v || '').trim() ? v : 'NOT RECORDED — VERIFY WRISTB
 
 function sheetKindOf(pg) {
   const txt = (pg.querySelector('.strip')?.textContent || pg.querySelector('h1')?.textContent || '').trim();
+  if (/END OF ORDERS|Page \d+ of \d+/i.test(txt)) return 'Physician order sheet';
   if (/DRIP FORM/i.test(txt)) return 'Drip form';
   if (/SLIDING SCALE/i.test(txt)) return 'Sliding scale form';
   if (/NURSE TITRATION/i.test(txt)) return 'Insulin titration table';
   if (/LAB FORM/i.test(txt)) return 'Lab requisition';
   if (/TRANSFUSION FORM/i.test(txt)) return 'Transfusion form';
   if (/IMAGING FORM/i.test(txt)) return 'Imaging requisition';
-  if (/Page \d+ of \d+/i.test(txt)) return 'Physician order sheet';
   return 'Order / note sheet';
 }
 
@@ -1089,7 +1089,7 @@ function hasPositiveCcTime(val) {
   if (/\b0+(?:\.0+)?\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m\b|h\b)/i.test(s) && !/\b(?:critical\s+care|cc)(?:\s+time)?\s*[:=]?\s*(?:0*[1-9]\d*(?:\.\d+)?|0?\.[1-9]\d*)\s*(?:min|hr|hour|m\b|h\b)/i.test(s)) return false;
   const rest = s.replace(/^(?:(?:total|approx\.?|approximately|about|critical\s+care(?:\s+time)?|cc\s+time)\s*:?\s*|~\s*)+/i, '');
   if (/^-/.test(rest)) return false;
-  const m = /^(\d+(?:\.\d+)?|\.\d+)(?:\s*$|\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m|h)\b(?:\s+(?!procedure\b|procedures\b)[\w\s,/().:-]*)?$)/i.exec(rest);
+  const m = /^(\d+(?:\.\d+)?|\.\d+)(?:\s*$|\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m|h)\b(?:(?![\W_]*procedures?\b)[\s,/().:;—–-][\w\s,/().:;—–-]*)?$)/i.exec(rest);
   return !!(m && parseFloat(m[1]) > 0);
 }
 function renderDailyNoteTab(m) {
@@ -1127,7 +1127,7 @@ function renderDailyNoteTab(m) {
     </div>
     <p id="dnerr" class="err" role="alert" style="margin:0 0 8px"></p>
     <div id="dnform" data-dnep="${esc(S.ep)}" data-dnupd="${rec.upd || 0}">
-      <div class="dn-dtrow"><label for="dndate" class="dn-dtlbl">Date<b class="dn-req">*</b>: <input type="date" id="dndate" required class="${isDailyDateOk(rec.date) ? '' : 'dn-req-miss'}" value="${esc(rec.date || '')}" ${isDemo ? 'disabled' : ''}></label><label for="dntime" class="dn-dtlbl">Time<b class="dn-req">*</b>: <input type="time" id="dntime" required class="${isDailyTimeOk(rec.time) ? '' : 'dn-req-miss'}" value="${esc(rec.time || '')}" ${isDemo ? 'disabled' : ''}></label><button type="button" class="ghost dn-nowbtn" id="dnnow" ${isDemo ? 'disabled' : ''}>Now</button></div>
+      <div class="dn-dtrow"><label for="dndate" class="dn-dtlbl">Date<b class="dn-req">*</b>: <input type="date" id="dndate" required class="${isDailyDateOk(rec.date) ? '' : 'dn-req-miss'}" value="${esc(rec.date || '')}" ${isDemo ? 'disabled' : ''}></label><label for="dntime" class="dn-dtlbl">Time<b class="dn-req">*</b>: <input type="time" id="dntime" required class="${isDailyTimeOk(rec.time) ? '' : 'dn-req-miss'}" value="${esc(rec.time || '')}" ${isDemo ? 'disabled' : ''}></label><button type="button" class="dn-nowbtn" id="dnnow" ${isDemo ? 'disabled' : ''}>Now</button></div>
       ${schema.keys.map(k => {
       const def = DAILY_FIELDS[k];
       const ph = k === 'allergies' && S.all ? `Bed allergy header: ${S.all} (add reaction details here if needed)` : def.ph;
@@ -2097,6 +2097,8 @@ function openAboutModal() {
     </div>
     <div class="df"><button type="button" id="aboutclose">Close</button></div>`;
   if (!d.open) d.showModal();
+  d.scrollTop = 0;
+  d.querySelector('#aboutclose')?.focus({ preventScroll: true });
 }
 
 function checkVaultIdle() {
@@ -2355,8 +2357,17 @@ document.addEventListener('click', async ev => {
   if (b.id === 'rolebtn') {
     if (vaultEnabled() && vaultIsV2()) return;
     const next = currentRole() === 'RN' ? 'MD/APP' : 'RN';
+    if (next === 'RN' && !storeOK && hasContent(S) && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
+    if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return;
+    if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return;
+    if (next === 'RN') {
+      if (picks.size && !dropTicks()) return;
+      save(); putBack(); startNew();
+      allBeds = true; adding = false; moveTo = null; tab = 'beds'; prev = null;
+    } else if (!loc() && !noBed()) {
+      tab = 'beds';
+    }
     setRoleLocal(next);
-    if (next === 'RN') { allBeds = true; tab = 'beds'; }
     renderStory(); render(); return;
   }
   if (d.favOrd) { ev.stopPropagation(); toggleFav('orders', d.favOrd); renderMain(); return; }

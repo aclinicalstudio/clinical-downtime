@@ -297,9 +297,11 @@ function missingFramesText(me) {
   return miss.length && miss.length <= 5 ? `Got ${me.parts.size} of ${me.n} codes — waiting for ${miss.join(', ')}.` : `Got ${me.parts.size} of ${me.n} codes. Keep holding still.`;
 }
 let webCamPick = '';
-async function receiveScreen() {
+let rxPrev = null;
+async function receiveScreen(keepPrev) {
   if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return;
   if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return;
+  if (!keepPrev) rxPrev = (typeof prev !== 'undefined' && prev) ? prev : null;
   if (typeof prev !== 'undefined' && prev) { prev = null; render(); }
   stopTransfer(); const me = rx = { on:true, camActive:false, parts:new Map(), key:'', got:0, since:Date.now() };
   $('#main').innerHTML = `<h2>Receive QR</h2><p>On the sending device press <b>Send QR</b>, turn brightness up, and hold the QR inside the yellow frame.</p><div class="camw"><video id="cam" class="cam" playsinline muted></video><i></i></div><p id="rxn" aria-live="polite">Starting camera.</p><p id="rxt" class="warn" hidden></p>

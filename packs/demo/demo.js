@@ -492,7 +492,14 @@ function scrollDemoTargetIntoView(step) {
   const minVisibleTop = stickyTop + 10;
   const reserveBottom = vw <= 680 ? 225 : 24;
   if (raw.top < minVisibleTop || raw.bottom > vh - reserveBottom) {
-    const targetTop = Math.max(0, window.scrollY + raw.top - minVisibleTop - (vw <= 680 ? 4 : 12));
+    let targetTop = Math.max(0, window.scrollY + raw.top - minVisibleTop - (vw <= 680 ? 4 : 12));
+    if (step === 5) {
+      const h2 = $('#txbox h2');
+      if (h2) {
+        const h2DocTop = window.scrollY + h2.getBoundingClientRect().top;
+        targetTop = Math.min(targetTop, Math.max(0, h2DocTop - minVisibleTop));
+      }
+    }
     window.scrollTo({ top: targetTop, behavior: 'auto' });
   }
 }

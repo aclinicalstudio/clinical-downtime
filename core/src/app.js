@@ -44,14 +44,14 @@ const newId = () => clock().toString(36) + Math.random().toString(36).slice(2, 7
 // Text that looks like a patient identifier. Such a packet cannot be printed, sent or shared until it is removed.
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?', BORN = '(?:19\\d\\d|200\\d)';
 const IDS = [[/\b(MRN|DOB|SSN)(?=\b|\d|_)|\bM\.R\.N|\bD\.O\.B|\bMR ?#|\b(date of birth|medical record|social security)\b|\bborn (on |in )?\d/i, 'an MRN, DOB or SSN'], [/\b[a-z]?\d{7,}\b|# ?\d{5,}|\b(?:acct\.?|account) ?#?\d{4,}|(?:^|[^:\w])(?!\d{1,3}0{3,}\b)\d{6}\b(?! ?(units?|mg|mcg|ng|pg|mL|copies|cells|CFU)\b|\/)/i, 'a long number, like an MRN or account number'], [/(?:\(\d{3}\) ?|\b\d{3}[-. ])\d{3}[-. ]\d{4}\b/, 'a phone number'], [/\b\d{3}-\d{2}-\d{4}\b/, 'a Social Security number'], [/[\w.+-]+@[\w-]+\.\w+/, 'an email address'],
-  [new RegExp(`\\b\\d{1,2}[/-]\\d{1,2}[/-](19\\d\\d|200\\d|201\\d|[3-9]\\d)\\b|\\b\\d{1,2}\\.\\d{1,2}\\.${BORN}\\b|\\b${BORN}[-/.]\\d{1,2}[-/.]\\d{1,2}\\b|\\b${MONTH} \\d{1,2}(st|nd|rd|th)?,? ${BORN}\\b|\\b\\d{1,2} ${MONTH},? ${BORN}\\b`, 'i'), 'a birth date'], [/\b(Mr|Mrs|Ms|Miss)\b\.?\s+[A-Z][a-z]+|\b[Mm]rs\b\.?\s+[a-z]{2,}|\bmr\.\s+[a-z]{2,}/, 'a patient name'], [/\b\d{1,5} ([A-Za-z]+ ){1,3}(street|avenue|boulevard|blvd|lane|road)\b/i, 'an address']];
+  [new RegExp(`(?:^|\\D)\\d{1,2}[/-]\\d{1,2}[/-](?:19\\d\\d|200\\d|201\\d)(?!\\d)|(?:^|[^\\d./-]|[^\\d][./-])\\d{1,2}[/-]\\d{1,2}[/-][3-9]\\d(?!\\d|%|[/-]\\d)|\\b\\d{1,2}\\.\\d{1,2}\\.${BORN}\\b|\\b${BORN}[-/.]\\d{1,2}[-/.]\\d{1,2}\\b|\\b${MONTH} \\d{1,2}(st|nd|rd|th)?,? ${BORN}\\b|\\b\\d{1,2} ${MONTH},? ${BORN}\\b`, 'i'), 'a birth date'], [/\b(Mr|Mrs|Ms|Miss)\b\.?\s+[A-Z][a-z]+|\b[Mm]rs\b\.?\s+[a-z]{2,}|\bmr\.\s+[a-z]{2,}/, 'a patient name'], [/\b\d{1,5} ([A-Za-z]+ ){1,3}(street|avenue|boulevard|blvd|lane|road)\b/i, 'an address']];
 function idHits(p) { const t = [p.bed, p.wt, p.ht, p.all, p.renal, ...p.orders.flatMap(o => Object.values(o.v)), ...Object.values(p.notes).flatMap(n => Object.values(n))].filter(x => typeof x === 'string'); return IDS.filter(([r]) => t.some(x => r.test(x))).map(x => x[1]); }
 const fresh = () => ({ by: me(), ep: newId(), id: newId(), code: newCode(), bed:'', stage:'draft', made: clock(), printed:[], wt:'', ht:'', sex:'', all:'', renal:'', orders:[], notes:{} });
 const usedNotes = p => NOTES.filter(n => n[1].some(([l,, st]) => { const t = ((p.notes[n[0]] || {})[l] || '').trim(); return t && t !== (st || '').trim(); }));
 const hasContent = p => p.orders.length > 0 || usedNotes(p).length > 0;
-const bedProblem = b => !b ? 'Enter a bed or room number first' : !/\d/.test(b) || /[a-z]{5,}/i.test(b) ? 'Use only a bed or room number, such as 12 or ICU 4B. No names' : '';
 const WARD = /^(bed|room|rm|icu|cvicu|cvi|ccu|micu|sicu|nicu|ticu|nsicu|cticu|csicu|picu|pcu|pacu|imc|sdu|obs|tele|cath|surg|med|cvu|ccl|neuro|trauma|burn|ortho|onc|stepdown|iso|left|right|pod|bay|unit|east|west|north|south|main|tower|hall|annex)$/i; // words a bed may hold. Anything else longer than two small letters may be a name
-const nameish = b => !bedRec(b) && (b.match(/[a-z]+/gi) || []).some(w => w.length > 2 && !WARD.test(w) && (w !== w.toUpperCase() || w.length > 4)) ? 'That looks like a name. Use only the bed or room number, such as 12 or ICU 4B. Write a unit name in capitals' : '';
+const bedProblem = b => !b ? 'Enter a bed or room number first' : b.length > 10 ? 'Bed number is too long (max 10 characters). Shorten it, such as CVI 1234B' : !/\d/.test(b) || (b.match(/\p{L}+/gu) || []).some(w => w.length >= 5 && !WARD.test(w)) ? 'Use only a bed or room number, such as 12 or ICU 4B. No names' : '';
+const nameish = b => !bedRec(b) && (b.match(/\p{L}+/gu) || []).some(w => w.length > 2 && !WARD.test(w) && (w !== w.toUpperCase() || w.length > 4)) ? 'That looks like a name. Use only the bed or room number, such as 12 or ICU 4B. Write a unit name in capitals' : '';
 const normBed = b => { const raw = String(b || '').trim().replace(/^(bed|room)\b\s*/i, '').replace(/\s+/g, ' '); return nameish(raw) ? raw : raw.toUpperCase(); };
 const bedParts = b => { const m = /^(.*?)[^a-z0-9]*0*(\d+)[^a-z0-9]*([a-z]?)[^a-z0-9]*$/.exec(b.trim().toLowerCase()); return m && [m[1].replace(/[^a-z0-9]/g, '').replace(/^(bed|room|rm)/, ''), m[2] + m[3]]; };
 function twin(b, but) { // a bed already in use that may be this one written another way: 12, 012, ICU 12, Rm 12. ICU-A 12 and ICU-B 12 stay two beds
@@ -372,6 +372,7 @@ function render() {
   showLocalBar();
   if (prev) { layout(); return renderPreview(); }
   syncPageOrient(false);
+  fitPrintPreview();
   $('#print').innerHTML = '';
   renderMain(); renderCart();
 }
@@ -390,7 +391,7 @@ function renderSum() {
 }
 function renderStory() {
   if (typeof vaultBlocked === 'function' && vaultBlocked()) return;
-  $('#story').innerHTML = `<div id="bedask" class="wide"></div><div id="sum"></div><div id="form"><label for="bed" class="wide">Bed or room (change if moved)</label><input id="bed" class="wide" data-s="bed" maxlength="10" value="${esc(S.bed)}" placeholder="12, or ICU 4B" autocomplete="off"><p class="small wide">Packet code <b>${S.code}</b>, printed on every page</p>
+  $('#story').innerHTML = `<div id="bedask" class="wide"></div><div id="sum"></div><div id="form"><label for="bed" class="wide">Bed or room (change if moved)</label><input id="bed" class="wide" data-s="bed" maxlength="20" value="${esc(S.bed)}" placeholder="12, or ICU 4B" autocomplete="off"><p class="small wide">Packet code <b>${S.code}</b>, printed on every page</p>
   <label for="wt">Weight (kg)</label><input id="wt" data-s="wt" maxlength="6" inputmode="decimal" value="${esc(S.wt)}">
   <label for="ht">Height (cm)</label><input id="ht" data-s="ht" maxlength="6" inputmode="decimal" value="${esc(S.ht)}">
   <label for="sex">Sex (for predicted weight)</label><select id="sex" data-s="sex"><option value="">Not set</option><option value="F">Female</option><option value="M">Male</option></select>
@@ -458,7 +459,7 @@ function startSame(r, keep) { allBeds = false; if (!keep) storyOpen = false; // 
 // Moving a patient, or correcting a bed number: the saved bed and every order not yet printed and done change together.
 let factsSaid = null; // the press for which the station has already asked which details are right
 let moveTo = null, canMove = true; // { ep, from, to, err, back }: the row on My beds that is being changed
-const moveRow = b => `<div class="mv"><label for="mvto">Bed ${esc(b.bed)}: new bed number</label><input id="mvto" maxlength="10" value="${esc(moveTo.to)}" placeholder="12, or ICU 4B" autocomplete="off"><button class="go" id="mvok">Move</button><button id="mvx">Cancel</button>${moveTo.err ? `<p class="err" role="alert">${esc(moveTo.err)}</p>` : ''}</div>`;
+const moveRow = b => `<div class="mv"><label for="mvto">Bed ${esc(b.bed)}: new bed number</label><input id="mvto" maxlength="20" value="${esc(moveTo.to)}" placeholder="12, or ICU 4B" autocomplete="off"><button class="go" id="mvok">Move</button><button id="mvx">Cancel</button>${moveTo.err ? `<p class="err" role="alert">${esc(moveTo.err)}</p>` : ''}</div>`;
 function startMove(bed, back) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Moving or renaming beds is disabled in Educational Demo mode.'); return; } // the patient on screen is put away first, so nothing half typed moves with the wrong bed
   const r = bedRec(bed); msg = ''; if (r) { save(); startNew(); moveTo = { ep:r.ep, from:r.bed, to:'', err:'', back }; } tab = 'beds'; prev = null; render(); const i = $('#mvto'); if (i) { i.focus(); i.scrollIntoView({ block:'center' }); }
 }
@@ -649,7 +650,7 @@ function renderBedBar() {
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(syncBedTabNav);
 }
 const dropTicks = () => { if (picks.size && !confirm(`${plural(picks.size, 'ticked order')} for bed ${S.bed} ${picks.size === 1 ? 'is' : 'are'} NOT added yet and will be dropped. Leave anyway?`)) return false; picks.clear(); return true; }; // every way of leaving a bed asks
-function switchBed(key) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo && key === '+') { alert('Educational Demo uses 4 fixed fictional ICU beds only. Download the open-source Generic template to customize for your hospital.'); return renderBedBar(); } if ((key !== loc() || !key) && !dropTicks()) return renderBedBar(); if (key !== loc() && typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs(key)) return renderBedBar(); if (key !== loc() && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return renderBedBar(); clearMsg(false); // the last bed's message must not sit beside this bed's orders
+function switchBed(key) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo && key === '+') { alert('Educational Demo uses 4 fixed fictional ICU beds only. Download the open-source Generic template to customize for your hospital.'); return renderBedBar(); } if ((key !== loc() || !key) && !dropTicks()) return renderBedBar(); if (key !== loc() && typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs(key)) return renderBedBar(); if (key !== loc() && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return renderBedBar(); clearMsg(false); if (typeof rxPrev !== 'undefined') rxPrev = null; // the last bed's message must not sit beside this bed's orders
   if (key === '+' && isRNView() && typeof vaultEnabled === 'function' && vaultEnabled() && typeof vaultIsV2 === 'function' && vaultIsV2()) { alert('Adding beds or writing orders requires a Doctor or APP account.'); return renderBedBar(); }
   if (key === '+' || !key) { save(); startNew(); adding = !!key; if (key || TO_BEDS.includes(tab)) tab = key ? (isRNView() ? 'labs' : 'orders') : 'beds'; prev = null; render(); if (key) $('#bed').focus(); return; }
   if (key === loc()) return; save(); putBack(); const r = beds().find(b => bedKey(b.bed) === key), all = packets().filter(p => hasContent(p) && bedKey(p.bed) === key).sort((a, b) => b.made - a.made);
@@ -1008,9 +1009,37 @@ function syncPageOrient(land) {
   const sz = (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4') ? 'A4 landscape' : 'letter landscape';
   st.textContent = `@media print{@page{size:${sz};margin:0}}`;
 }
+function fitPrintPreview() {
+  const root = $('#print');
+  const on = !!(prev && root && !root.hidden);
+  document.documentElement.classList.toggle('in-preview', on);
+  document.body.classList.toggle('in-preview', on);
+  if (!root) return;
+  root.style.zoom = '';
+  if (!on) {
+    root.style.transform = ''; root.style.transformOrigin = ''; root.style.width = ''; root.style.marginBottom = ''; root.style.marginLeft = '';
+    return;
+  }
+  const wide = !!root.querySelector('.pg.land');
+  const isA4 = typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4';
+  const baseW = wide ? (isA4 ? 1100 : 1044) : 840;
+  const vw = document.documentElement.clientWidth;
+  if (vw >= baseW) {
+    root.style.transform = ''; root.style.transformOrigin = ''; root.style.width = ''; root.style.marginBottom = ''; root.style.marginLeft = '';
+    return;
+  }
+  const s = Math.max(0.25, Math.min(1, vw / baseW));
+  root.style.width = baseW + 'px';
+  root.style.transformOrigin = 'top left';
+  root.style.transform = `scale(${s})`;
+  root.style.marginLeft = Math.max(0, Math.floor((vw - baseW * s) / 2)) + 'px';
+  root.style.marginBottom = '';
+  const h = root.offsetHeight;
+  root.style.marginBottom = Math.round(h * (s - 1)) + 'px';
+}
 function renderPreview() {
   const oldBar = $('#pbar'); if (oldBar) oldBar.remove();
-  const root = $('#print'), mine = S; root.innerHTML = ''; root.style.zoom = 1; const over = [];
+  const root = $('#print'), mine = S; root.innerHTML = ''; root.style.zoom = ''; root.style.transform = ''; root.style.width = ''; root.style.marginBottom = ''; root.style.marginLeft = ''; const over = [];
   const list = prev.t === 'packets' ? prev.ids.map(id => packets().find(p => p.id === id)).filter(Boolean) : [];
   if (prev.t === 'packets') {
     if (!prev.sent) prev.snap = Object.fromEntries(list.map(p => [p.id, { is: snapKey(p), others: p.printed.filter(x => !isMine(x)).length }]));
@@ -1080,7 +1109,7 @@ function renderPreview() {
     : `<div class="bar" style="padding:0 12px"><button id="back">Back</button><button class="go" id="doprint" ${over.length || !n ? 'disabled' : ''}>Print ${n} page${n === 1 ? '' : 's'}</button>${form ? `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tonly" style="width:20px;min-height:20px" ${textOnly ? 'checked' : ''}>Text only, for pre-printed forms</label>` : ''}</div><p style="padding:0 12px">${printHint}</p>${hasRevised ? `<p class="warn" style="margin:8px 12px"><b>REVISED ORDERS:</b> This revises a previously printed packet. Omitted orders are <b>NOT discontinued</b> — write a separate discontinue order to stop a prior order. Reconcile with the signed chart, notify nursing and pharmacy, and keep prior signed pages per hospital policy.</p>` : ''}${over.length ? `<p class="err" style="padding:0 12px">Too long for the form: ${esc(over.join(', '))}. Shorten it before printing.</p>` : ''}`);
   if (jobs.length && unfinished().length) bar.prepend(el(`<b>NOT in this print: unfinished orders for ${esc([...new Set(unfinished().map(p => 'bed ' + (p.bed || '?')))].join(', '))}.</b> They are under My beds.`, 'warn'));
   bar.id = 'pbar'; $('#app').append(bar);
-  root.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / (wide ? 1040 : 780)); scrollTo(0, 0);
+  fitPrintPreview(); scrollTo(0, 0);
 }
 
 /* ---- events ---- */
@@ -1199,12 +1228,12 @@ function act(a, id) {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
   if (b.closest('#bedask')) { const k = $('#bedask').dataset.k; askBed(); if ($('#bedask').dataset.k !== k) { msg = 'That just changed on another device. Read the yellow box again.'; renderCart(); return; } } // act only on what was on screen
-  if (!storeOK && hasContent(S) && (d.loc !== undefined || d.bstart || d.bnew || d.bmove || b.id === 'next' || b.id === 'movebed') && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
+  if (!storeOK && hasContent(S) && (d.loc !== undefined || d.bstart || d.bnew || d.bmove || b.id === 'homebtn' || b.id === 'next' || b.id === 'movebed' || b.id === 'openbed') && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
   if (picks.size && (d.bstart || d.bnew || d.bmove || d.act === 'edit' || d.act === 'same' || b.id === 'next' || b.id === 'movebed' || b.id === 'openbed') && !dropTicks()) return;
   if (d.dismissmsg) { clearMsg(true); return; }
   if (d.loc !== undefined) switchBed(d.loc);
-  else if (b.id === 'homebtn') { if (picks.size && !dropTicks()) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); if (opened && !picks.size) { save(); if (putBack()) { startNew(); } } if (loc() || noBed()) { tab = 'beds'; switchBed(''); } else { tab = 'beds'; adding = false; prev = null; render(); } toMain(); }
-  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); tab = d.tab; setQ = ''; prev = null; const isUnitTab = tab === 'help' || TABS.some(a => a[0] === tab); if (isUnitTab) adding = false; if (opened && !picks.size && isUnitTab) { save(); if (putBack()) { startNew(); } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
+  else if (b.id === 'homebtn') { if (picks.size && !dropTicks()) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); if (typeof rxPrev !== 'undefined') rxPrev = null; if (opened && !picks.size) { save(); if (putBack()) { startNew(); } } if (loc() || noBed()) { tab = 'beds'; switchBed(''); } else { tab = 'beds'; adding = false; prev = null; render(); } toMain(); }
+  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); if (typeof rxPrev !== 'undefined') rxPrev = null; tab = d.tab; setQ = ''; prev = null; const isUnitTab = tab === 'help' || TABS.some(a => a[0] === tab); if (isUnitTab) adding = false; if (opened && !picks.size && isUnitTab) { save(); if (putBack()) { startNew(); } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
   else if (d.next) nextRequired();
   else if (b.id === 'storysave') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Bed demographics are read-only in Educational Demo mode.'); return; }
     if (denyRN('Adding or editing bed demographics')) return;
@@ -1252,7 +1281,7 @@ document.addEventListener('click', ev => {
   else if (d.bnew) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Creating new patients is disabled in Educational Demo mode.'); return; } if (denyRN('Starting a new patient or writing orders')) return; msg = ''; save(); startNew(); allBeds = false; S.bed = d.bnew; S.newIn = bedKey(d.bnew); S.newAt = (bedRec(d.bnew) || {}).upd || 0; renderStory(); query = cat = setQ = ''; tab = 'orders'; render(); $('#wt').focus(); }
   else if (d.bmove) { if (denyRN('Moving beds')) return; startMove(d.bmove); }
   else if (b.id === 'movebed') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Moving or renaming beds is disabled in Educational Demo mode.'); return; } if (denyRN('Moving beds')) return; const r = bedRec(S.bed); if (r && r.ep === S.ep && sameFacts(r, S)) startMove(S.bed, true); else { showStory(true); calc(); $('#bed').focus(); $('#bed').select(); } } // not saved as a bed yet, or details changed since: the bed box takes everything typed along
-  else if (b.id === 'mvok') doMove();
+  else if (b.id === 'mvok') { if (denyRN('Moving beds')) return; doMove(); }
   else if (b.id === 'mvx') { const k = moveTo && moveTo.back && bedKey(moveTo.from); moveTo = null; if (k && beds().some(x => bedKey(x.bed) === k)) switchBed(k); else render(); }
   else if (d.bdel) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Removing demo beds is disabled in Educational Demo mode.'); return; }
     if (denyRN('Removing beds')) return;
@@ -1359,7 +1388,7 @@ document.addEventListener('click', ev => {
   else if (b.id === 'untick') { picks.clear(); renderMain(); renderCart(); }
   else if (b.id === 'txall') { const ids = printable(packets().filter(p => p.stage === 'outbox' && inView(p)).map(p => p.id), 'sent'); if (ids.length) sendScreen(ids); }
   else if (b.id === 'txslow') { tx.ms = Math.min(1500, tx.ms + 250); tx.run(); }
-  else if (b.id === 'rxstop') { incoming = []; rxLibWarn = null; rxExtra = null; render(); scrollTo(0, 0); }
+  else if (b.id === 'rxstop') { incoming = []; rxLibWarn = null; rxExtra = null; if (typeof rxPrev !== 'undefined' && rxPrev) { prev = rxPrev; rxPrev = null; } render(); scrollTo(0, 0); }
   else if (b.id === 'txstop') { const wasExtra = !!(tx && tx.extraOnly), isStn = !!document.querySelector('meta[name="icu-station"]'); incoming = []; rxLibWarn = null; rxExtra = null; if (!wasExtra || !loc()) tab = isStn ? (wasExtra ? 'board' : 'outbox') : (wasExtra ? 'beds' : 'outbox'); render(); scrollTo(0, 0); }
   else if (b.id === 'txdone') { if (confirm('Does the laptop show all of these packets in its outbox?')) {
     const moved = [], nextBatch = tx.rest || [], nextMeta = { allSnaps: tx.allSnaps, batchNo: (tx.batchNo || 1) + 1, totalBatches: tx.totalBatches, skipped: tx.skipped };
@@ -1379,7 +1408,7 @@ document.addEventListener('click', ev => {
     render();
   } }
   else if (b.id === 'txfile') { const payload = [MAGIC, 'AAA', 0, 1, crc32(tx.body), tx.body].join('.'); const txtOut = (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) ? '# EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE\n' + payload : payload; saveFile(txtOut, `clinical-orders-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}${tx.totalBatches > 1 ? `-batch${tx.batchNo}of${tx.totalBatches}` : ''}.txt`, 'text/plain'); }
-  else if (b.id === 'rxgo' || b.id === 'rxagain' || b.id === 'rxlist') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('QR Receive is disabled in Educational Demo mode to prevent importing real patient data.'); return; } receiveScreen(); }
+  else if (b.id === 'rxgo' || b.id === 'rxagain' || b.id === 'rxlist') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('QR Receive is disabled in Educational Demo mode to prevent importing real patient data.'); return; } receiveScreen(b.id === 'rxagain'); }
   else if (b.id === 'rxok') {
     const ex = rxExtra, conflicts = typeof rxBedConflicts === 'function' ? rxBedConflicts(incoming, ex) : [];
     const sameStayDiffs = typeof rxSameStayFactDiffs === 'function' ? rxSameStayFactDiffs(ex) : [];
@@ -1471,6 +1500,7 @@ document.addEventListener('click', ev => {
     }
     rxLibWarn = null;
     incoming = []; rxExtra = null;
+    if (typeof rxPrev !== 'undefined') rxPrev = null;
     const bits = [];
     if (n) bits.push(`${n} packet${n === 1 ? '' : 's'}`);
     if (bRes.added) bits.push(`${bRes.added} new bed${bRes.added === 1 ? '' : 's'}`);
@@ -1568,7 +1598,7 @@ document.addEventListener('click', ev => {
   else if (d.bset) { prev = { t:'set', i:+d.bset }; render(); }
   else if (d.bnote) { prev = { t:'note', i:+d.bnote }; render(); }
   else if (d.meds) { prev = { t:'meds' }; render(); }
-  else if (b.id === 'back') { if (prev.t === 'onlysheet' && prev.parentPrev) { prev = prev.parentPrev; return render(); } if (prev.t === 'packets') tab = tab === 'archive' ? 'archive' : 'outbox'; prev = null; render(); }
+  else if (b.id === 'back') { if (typeof rxPrev !== 'undefined') rxPrev = null; if (prev.t === 'onlysheet' && prev.parentPrev) { prev = prev.parentPrev; return render(); } if (prev.t === 'packets') tab = tab === 'archive' ? 'archive' : 'outbox'; prev = null; render(); }
   else if (b.id === 'doprint') doPrint(b);
   else if (b.id === 'next') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Adding new beds is disabled in Educational Demo mode.'); return; } if (denyRN('Adding beds or writing orders')) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('+')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; const kept = hasContent(S); save(); startNew(); adding = true; tab = 'orders'; msg = kept ? 'The last patient is saved under Outbox, Not finished.' : ''; render(); $('#bed').focus(); }
   else if (b.id === 'bedprev' || b.id === 'bednext') { const bt = $('#bedtabs'); if (bt) { const step = Math.max(180, Math.round(bt.clientWidth * 0.6)); bt.scrollBy({ left: b.id === 'bedprev' ? -step : step, behavior:'smooth' }); setTimeout(syncBedTabNav, 250); } }
@@ -1614,7 +1644,7 @@ document.addEventListener('click', ev => { if (ev.target.closest('button') && !$
 $('#dlg').addEventListener('close', () => { renderCart(); setTimeout(() => { if (!$('#dlg').open) land(opener); }); });
 // The order list always fits between its top and the bottom of the window, so Save and Print stay on screen.
 function fitCart() { const c = $('#cart'); c.style.maxHeight = innerWidth > 1050 && !c.hidden ? Math.max(240, innerHeight - Math.max(132, c.getBoundingClientRect().top) - 10) + 'px' : ''; }
-addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', () => { fitCart(); syncBedTabNav(); });
+addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', () => { fitCart(); syncBedTabNav(); if (prev) fitPrintPreview(); });
 $('#bedbar').addEventListener('wheel', ev => { if (ev.ctrlKey || ev.metaKey) return; const bt = $('#bedtabs'); if (!bt || !ev.target.closest('#bedtabswrap') || bt.scrollWidth <= bt.clientWidth + 2) return; if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ev.preventDefault(); const dy = ev.deltaMode === 1 ? ev.deltaY * 32 : ev.deltaMode === 2 ? ev.deltaY * bt.clientWidth : ev.deltaY; bt.scrollLeft += dy; syncBedTabNav(); } }, { passive:false });
 document.addEventListener('change', async ev => { if (ev.target.id !== 'rxfile' || !ev.target.files[0]) return; const r = { parts:new Map(), key:'' };
   if (ev.target.files[0].size < 100000 && collect(r, (await ev.target.files[0].text()).trim())) received(r.body); else $('#rxn').textContent = 'That is not a valid or supported transfer file.'; });
@@ -1691,7 +1721,7 @@ addEventListener('beforeunload', ev => {
   const unsaved = (!storeOK && hasContent(S)) || picks.size > 0 || (typeof labDraftCount === 'function' && labDraftCount() > 0) || (typeof dnDirty !== 'undefined' && dnDirty);
   if (unsaved) { ev.preventDefault(); ev.returnValue = ''; }
 });
-addEventListener('storage', e => { if (e.key === KEY + S.id) { reconcile(); if (swapped) refresh(); return; } if (!prev && (tab === 'outbox' || tab === 'archive')) render(); });
+addEventListener('storage', e => { if (e.key === KEY + S.id) { reconcile(); if (swapped) refresh(); return; } if (!prev && !(typeof rx !== 'undefined' && rx) && !(typeof incoming !== 'undefined' && incoming.length) && !$('#rxok') && !$('#rxagain') && (tab === 'outbox' || tab === 'archive')) render(); });
 if (!SYNC) purge(); setInterval(() => { if (!syncing && (!SYNC || lastSync)) purge(); }, 36e5); // the team version waits until it knows the server's time
 try { const c = packets().find(p => p.id === sessionStorage.getItem(KEY + 'current') && p.stage === 'draft'); if (c) { adopt(c); allBeds = storyOpen = !!bedProblem(S.bed); if (!allBeds) tab = 'orders'; } } catch {}
 if (typeof initV2 === 'function') initV2();

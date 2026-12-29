@@ -551,6 +551,7 @@ function renderLabsPrint(bed, ep) {
   const colChunks = [];
   for (let i = 0; i < cols.length; i += MAX_COLS) colChunks.push(cols.slice(i, i + MAX_COLS));
   if (!colChunks.length) colChunks.push([]);
+  const allPages = [];
   colChunks.forEach((chunk, ci) => {
     const trs = rows.map(r => {
       const ref = labRefText(r.def);
@@ -560,13 +561,14 @@ function renderLabsPrint(bed, ep) {
         return `<td>${hit.all.map(e => `<div><b>${esc(e.v)}</b>${e.flag ? ` <b>[${e.flag === 'C' ? 'CRIT' : e.flag}]</b>` : ''}${e.note ? `<br><span class="covsub">${esc(e.note)}</span>` : ''}</div>`).join('')}</td>`;
       }).join('')}</tr>`;
     });
-    paginateTable(root, trs, () => el(`<div class="covhd"><b>LAB RESULTS FLOWSHEET — REFERENCE ONLY</b><span class="pgnum"></span></div>
+    allPages.push(...paginateTable(root, trs, () => el(`<div class="covhd"><b>LAB RESULTS FLOWSHEET — REFERENCE ONLY</b><span class="pgnum"></span></div>
       <div class="covmeta"><div><b>BED ${esc(bedLbl)}</b> · Stay <b>${esc(sc)}</b> <span class="covsub">(App code — verify wristband)</span><br>${b ? `<b>Allergies:</b> ${esc(allergyPrint(b.all))} · <b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'}` : ''}${colChunks.length > 1 ? `<br>Time columns ${ci * MAX_COLS + 1}–${ci * MAX_COLS + chunk.length} of ${cols.length} (newest first)` : ''}</div>
       <div class="stk">PATIENT LABEL (verify wristband)<br><b style="font-size:12pt">Bed ${esc(bedLbl)}</b> · Stay ${esc(sc)}</div></div>
       <p class="covwarn"><b>NOT AN OFFICIAL LAB REPORT.</b> Manually entered downtime reference only. Verify critical and clinical values against official hospital lab reports.</p>
-      <table class="rtbl"><thead><tr><th style="width:22%">Lab (Ref)</th>${chunk.map(ct => `<th>${esc(labColHeader(ct).full)}</th>`).join('')}</tr></thead><tbody></tbody></table>
-      <p class="covfoot">Printed ${esc(stamp())} · App v${APP_VERSION}</p>`, 'pg'));
+      <table class="rtbl rlabs"><thead><tr><th style="width:22%">Lab (Ref)</th>${chunk.map(ct => `<th>${esc(labColHeader(ct).full)}</th>`).join('')}</tr></thead><tbody></tbody></table>
+      <p class="covfoot">Printed ${esc(stamp())} · App v${APP_VERSION}</p>`, 'pg')));
   });
+  allPages.forEach((p, i) => { const n = p.querySelector('.pgnum'); if (n) n.textContent = `Page ${i + 1} of ${allPages.length}`; });
 }
 
 const LAB_SHORT = {

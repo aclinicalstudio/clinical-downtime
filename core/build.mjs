@@ -158,7 +158,7 @@ const packConfig = {
 
 const cssParts = [read(path.join(coreDir, 'src/style.css'))];
 if (paper === 'a4') {
-  cssParts.push('.pg.land { width: 10.6in; height: 7.15in; } @media print { @page { size: A4; margin: 0; } @page land { size: A4 landscape; margin: 0; } .form { height: 11.54in !important; overflow: hidden; } .form > img { height: 11.69in !important; } }');
+  cssParts.push('.pg.land { width: 10.6in; height: 7.15in; } @media print { @page { size: A4; margin: 0; } .pg:not(.form) { width: 8.27in; height: 11.55in; } .pg.land:not(.form) { width: 11.69in; height: 8.15in; } .form { height: 11.54in !important; overflow: hidden; } .form > img { height: 11.69in !important; } }');
 }
 if (pack.themeCss) cssParts.push(read(path.resolve(packDir, pack.themeCss)));
 if (pack.extraCss) cssParts.push(read(path.resolve(packDir, pack.extraCss)));

@@ -31,6 +31,7 @@ export default {
           'x-content-type-options': 'nosniff',
           'referrer-policy': 'no-referrer',
           'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+          'strict-transport-security': 'max-age=31536000; includeSubDomains',
           'cache-control': 'no-store'
         }
       });
