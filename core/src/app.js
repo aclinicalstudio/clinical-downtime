@@ -343,7 +343,7 @@ function imagingText(o) { // what goes on the exam lines, the reason lines and t
 }
 
 /* ---- screens ---- */
-const TABS = [['outbox','Outbox'],['archive','Archive'],['blank','Blank sheets'],['help','Read first']], ACTS = [['orders','Orders'],['sets','Order sets'],['labs','Labs'],['course','Course'],['notes','Daily Note']]; // unit utilities on top; Patient List + bed tabs below, as users know it from their EMR
+const TABS = [['outbox','Outbox'],['archive','Archive'],['blank','Blank sheets']], ACTS = [['orders','Orders'],['sets','Order sets'],['labs','Labs'],['course','Course'],['notes','Daily Note']]; // unit utilities + universal Receive QR on top right; Read first lives next to Security in the top banner
 const IC = { ok:'M3 8.5l3.2 3.2L13 4.8', x:'M4 4l8 8M12 4l-8 8', need:'M8 3.5v5.5M8 12v.4', home:'M2.5 8.2L8 3l5.5 5.2M4.3 7.2V13h7.4V7.2' }, ic = k => `<svg class="ic ${k}" viewBox="0 0 16 16" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 function reconcile() { // before saving: never write over a newer stored copy
   if (seen.id !== S.id || !seen.json) return; const json = localStorage.getItem(KEY + S.id); if (json === seen.json) return;
@@ -361,7 +361,8 @@ function render() {
   $('#draft').hidden = !!REVIEWED;
   const isRN = typeof currentRole === 'function' && currentRole() === 'RN' && !document.querySelector('meta[name="icu-station"]');
   const actsList = isRN ? ACTS.filter(([k]) => !['orders', 'sets'].includes(k)) : ACTS;
-  const tabs = a => a.map(([k, l]) => `<button data-tab="${k}" aria-current="${shownTab() === k && !prev}">${l}${k === 'outbox' ? ` (${packets().filter(p => p.stage === 'outbox' && inView(p)).length})` : ''}</button>`).join(''); $('#tabs').innerHTML = tabs(TABS); $('#acts').innerHTML = tabs(actsList);
+  const isDemo = typeof PACK_CONFIG !== 'undefined' && !!PACK_CONFIG.demo;
+  const tabs = a => a.map(([k, l]) => `<button data-tab="${k}" aria-current="${shownTab() === k && !prev}">${l}${k === 'outbox' ? ` (${packets().filter(p => p.stage === 'outbox' && inView(p)).length})` : ''}</button>`).join(''); $('#tabs').innerHTML = `${tabs(TABS)}<button id="rxgo" type="button" class="rxnav" ${isDemo ? 'disabled title="QR Receive is disabled in Educational Demo mode"' : 'title="Scan a QR code from another device (routes beds, orders, labs, course &amp; notes automatically)"'}>Receive QR</button>`; $('#acts').innerHTML = tabs(actsList);
   $('#cols').hidden = !!prev; $('#print').hidden = !prev;
   // Show per-patient sub-tabs ONLY when a bed is open (or when viewing Notes/Course/Labs directly)
   const inBed = !!loc() || noBed();
@@ -370,13 +371,14 @@ function render() {
   renderBedBar();
   showLocalBar();
   if (prev) { layout(); return renderPreview(); }
+  syncPageOrient(false);
   $('#print').innerHTML = '';
   renderMain(); renderCart();
 }
 // The patient strip: a read-only summary once the details are in, the entry boxes while they are being typed.
 let storyOpen = true;
 function layout() { // the patient strip and the order list take no room when no bed is open
-  const none = !loc() && !noBed(), st = none, ct = (none || (['notes','labs'].includes(tab) && !S.orders.length && !document.querySelector('meta[name="icu-station"]'))) && !msg && storeOK;
+  const none = !loc() && !noBed(), st = none, ct = (none || (['notes','labs'].includes(tab) && !S.orders.length && !document.querySelector('meta[name="icu-station"]'))) && storeOK;
   $('#story').hidden = st; $('#cart').hidden = ct; $('#cols').className = (st ? 'nostory ' : '') + (ct ? 'nocart' : ''); $('#cart').classList.toggle('note', none); $('#mbar').hidden = !!prev || !S.orders.length; fitCart();
 }
 const badFacts = () => !!bedProblem(S.bed) || !!nameish(S.bed) || (!!S.wt && !wt()) || (!!S.ht && !(exact(S.ht) >= 140 && exact(S.ht) <= 215)) || !!tooLong(); // a mistake keeps the boxes, and its message, on screen
@@ -438,7 +440,7 @@ function askBed() {
     : nf ? box(`<b>The saved details for this patient are different.</b><br>Saved for this patient: ${esc(facts(nf))}.<br>Yours: ${esc(facts(S))}.`, '<button id="theirs">Use saved</button><button id="keepmine">Keep mine</button>')
     : S.carried ? box(`Filled in from ${esc(when(S.carried))}. Re-check weight, kidney function and allergies.`, '<button id="newin">Different patient now</button>') : '';
   const k = h; if (S.bed) packets().filter(p => p.id !== S.id && bedKey(p.bed) === bedKey(S.bed) && openElsewhere(p)).forEach(p => { h += `<div class="warn"><b>${esc(p.ed || 'Someone')} is writing for this bed now</b> (${esc(contents(p))}, ${ago(p.edAt)}). Check with them first.</div>`; });
-  const now = $('#bedtabs [aria-current=true]'); if (now && now.parentElement.scrollWidth > now.parentElement.clientWidth) now.parentElement.scrollLeft = now.offsetLeft - now.parentElement.offsetLeft - 60;
+  const now = $('#bedtabs [aria-current=true]'); if (now && now.parentElement.scrollWidth > now.parentElement.clientWidth) { now.parentElement.scrollLeft = Math.max(0, now.offsetLeft - now.parentElement.offsetLeft - 60); syncBedTabNav(); }
   if ($('#bedask').dataset.h !== h) { $('#bedask').innerHTML = h; $('#bedask').dataset.h = h; $('#story').scrollTop = 0; }
   $('#bedask').dataset.k = k;
 }
@@ -489,7 +491,7 @@ const unfinished = () => packets().filter(p => p.stage === 'draft' && hasContent
 const unfinishedBox = () => { const u = unfinished(); return u.length ? `<div class="warn compact" id="unfin"><div><b>NOT ready to print: ${plural(u.length, 'unfinished packet')}.</b> Finish and save to outbox.</div><div class="bar">${u.map(p => `<button data-act="edit" data-id="${p.id}">Bed ${esc(p.bed || '?')}: ${esc(contents(p))}${p.by && p.by !== me() ? ', by ' + esc(p.by) : ''}</button>`).join('')}</div></div>` : ''; };
 function renderBeds(m) {
   const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true })), all = packets(), wt8 = all.filter(p => p.stage === 'outbox'), rnOnly = isRNView();
-  m.innerHTML = `${msg ? `<p class="warn topmsg">${esc(msg)}</p>` : ''}${typeof opStatusStrip === 'function' ? opStatusStrip() : ''}${typeof renderNursePanel === 'function' ? renderNursePanel() : ''}${wt8.length ? `<div class="warn compact" id="unitwait"><div><b>${plural(wt8.length, 'packet')} waiting to print</b> <span class="small">(${esc([...new Set(wt8.sort(byBed).map(p => 'bed ' + p.bed))].join(', '))})</span></div><div class="bar"><button class="go" id="printunit">Print everything (${wt8.length})</button><button data-tab="outbox">See outbox</button></div></div>` : ''}${rnOnly ? '' : unfinishedBox()}<div class="top bedsbar"><h2>My beds (${list.length})</h2><div class="bar tools" style="margin:0">${rnOnly ? '' : '<button class="go" data-loc="+">Add a bed</button>'}<button id="roundsheet">Rounding worksheet</button><button id="recovsheet">EMR recovery sheet</button><button id="listqr" ${list.length ? '' : 'disabled'} title="Send patient list &amp; demographics via QR, with live options to add Orders, Labs, Course, and Daily Notes">List QR</button><button id="rxlist">Receive QR</button></div></div>${list.length ? `<p class="small" id="pickbed">${shownTab() !== tab ? '<b>Choose a bed to write orders.</b> ' : ''}Double-click a patient row (or tap on mobile) to open that bed.</p>` : '<p class="emptyhint">Click <b>Add a bed</b> (then <b>Save bed to My beds</b>) or <b>Receive QR</b> to build your rounding list.</p>'}
+  m.innerHTML = `${typeof opStatusStrip === 'function' ? opStatusStrip() : ''}${typeof renderNursePanel === 'function' ? renderNursePanel() : ''}${wt8.length ? `<div class="warn compact" id="unitwait"><div><b>${plural(wt8.length, 'packet')} waiting to print</b> <span class="small">(${esc([...new Set(wt8.sort(byBed).map(p => 'bed ' + p.bed))].join(', '))})</span></div><div class="bar"><button class="go" id="printunit">Print everything (${wt8.length})</button><button data-tab="outbox">See outbox</button></div></div>` : ''}${rnOnly ? '' : unfinishedBox()}<div class="top bedsbar"><h2>My beds (${list.length})</h2><div class="bar tools" style="margin:0">${rnOnly ? '' : '<button class="go" data-loc="+">Add a bed</button>'}<button id="roundsheet">Rounding worksheet</button><button id="recovsheet">EMR recovery sheet</button><button id="listqr" ${list.length ? '' : 'disabled'} title="Send patient list &amp; demographics via QR, with live options to add Orders, Labs, Course, and Daily Notes">List QR</button></div></div>${list.length ? `<p class="small" id="pickbed">${shownTab() !== tab ? '<b>Choose a bed to write orders.</b> ' : ''}Double-click a patient row (or tap on mobile) to open that bed.</p>` : '<p class="emptyhint">Click <b>Add a bed</b> (then <b>Save bed to My beds</b>) or <b>Receive QR</b> (top right) to build your rounding list.</p>'}
     ${list.length ? '<div class="pr ph" aria-hidden="true"><span>Bed</span><span>Allergies</span><span>Weight</span><span>CC / PMH</span><span>Last activity</span><span>Actions</span></div>' : ''}${list.map(b => { const ps = all.filter(p => p.ep === b.ep && hasContent(p)).sort((x, y) => y.made - x.made), l = ps[0], st = l && { draft:'Not finished', outbox:'Waiting in outbox', archived: wasHandedOff(l) ? 'Handed off' : 'Printed' }[l.stage], stCls = l ? (l.stage === 'outbox' ? 'st-wait' : l.stage === 'draft' ? 'st-draft' : 'st-done') : '';
       const br = typeof bedClinicalBrief === 'function' ? bedClinicalBrief(b.ep) : { cc:'', pmh:'', events:'', eventsDay:'', plan:'', planDay:'', courseCount:0 };
       const cn = br.courseCount;
@@ -551,8 +553,8 @@ const denyRN = what => { if (!isRNView()) return false; alert(`${what} requires 
 function renderMain() {
   const m = $('#main'); if (shownTab() !== 'beds') moveTo = null;
   if (isRNView() && ['orders','sets'].includes(tab)) tab = loc() ? 'labs' : 'beds';
-  if (['orders','sets'].includes(tab) && bedProblem(S.bed)) { m.innerHTML = noBed() ? `<h2 id="nobed">${newBedText()}</h2><p>Type the bed number in the ${innerWidth > 680 ? 'left' : 'blue'} panel. Orders open once it has one.</p>` : ''; if (!noBed()) renderBeds(m); return; }
-  if (tab === 'beds') renderBeds(m);
+  if (['orders','sets'].includes(tab) && bedProblem(S.bed)) { m.innerHTML = noBed() ? `<h2 id="nobed">${newBedText()}</h2><p>Type the bed number in the ${innerWidth > 680 ? 'left' : 'blue'} panel. Orders open once it has one.</p>` : ''; if (!noBed()) renderBeds(m); }
+  else if (tab === 'beds') renderBeds(m);
   else if (tab === 'orders') {
     m.innerHTML = `<h2><label for="q">${here()}: add an order</label></h2>${waitBox()}<input id="q" type="search" maxlength="2000" placeholder="Search for new orders: meds, drips, labs, imaging" value="${esc(query)}" autocomplete="off">
     <div class="chips" id="free">${FREE.map(([n, l]) => `<button data-free="${esc(n)}">${l}</button>`).join('')}</div>
@@ -588,6 +590,7 @@ function renderMain() {
     <li>Retention: archived packets and unused beds expire locally after ${KEEP_DAYS} days (other unprinted items after 14 days).${SYNC ? ' On an idle signed-in device, shared copies and local keys are dropped after 36 hours (unshared edits stay). The team server deletes items 14 days after their last change; provider backups may persist longer.' : ''} The signed paper is the record.</li>
     <li>A device keeps readable local copies until you clear them${SYNC ? ' or press Log out' : ''}. Clear data on any device that is shared, lent or left behind.</li></ul>
     <p>Medication list: ${REVIEWED ? 'reviewed ' + esc(REVIEWED) : '<b class="err">not yet reviewed</b>'}.</p>`;
+  if (msg && !m.querySelector('.topmsg')) m.insertAdjacentHTML('afterbegin', topMsgHtml());
 }
 
 const contents = p => [p.orders.length ? `${p.orders.length} order${p.orders.length > 1 ? 's' : ''}` : '', ...usedNotes(p).map(n => n[0])].filter(Boolean).join(', ') || 'empty';
@@ -615,12 +618,32 @@ function bedChoices() {
   [...packets().filter(hasContent), ...(bedProblem(S.bed) ? [] : [S])].forEach(p => { if (bedProblem(p.bed) || (p.stage === 'archived')) return; const k = bedKey(p.bed), x = m.get(k) || { bed:p.bed, d:0, o:0 }; if (hasContent(p) && !(p === S)) x[p.stage === 'outbox' ? 'o' : 'd']++; m.set(k, x); });
   return [...m].sort((a, b) => a[1].bed.localeCompare(b[1].bed, 'en', { numeric:true }));
 }
+function syncBedTabNav() {
+  const el = $('#bedtabs'), pr = $('#bedprev'), nx = $('#bednext');
+  if (!el || !pr || !nx) return;
+  const over = el.scrollWidth > el.clientWidth + 2;
+  pr.hidden = nx.hidden = !over;
+  if (over) { pr.disabled = el.scrollLeft <= 1; nx.disabled = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2; }
+}
 function renderBedBar() {
   const at = loc(), onHome = !at && !noBed() && shownTab() === 'beds' && !prev, isStn = !!document.querySelector('meta[name="icu-station"]'), rnOnly = isRNView();
-  $('#bedbar').innerHTML = `${isStn ? '' : `<button id="homebtn" type="button" data-tab="beds" aria-current="${onHome}" title="Home: Patient List">${ic('home')}Patient List</button>`}<label for="loc">Bed</label><select id="loc">${noBed() ? `<option value="?" selected>${newBedText()}</option>` : ''}<option value="">All beds</option>${bedChoices().map(([k, x]) => `<option value="${esc(k)}" ${k === at ? 'selected' : ''}>${esc(x.bed)}${x.d ? ` (${x.d} unfinished)` : ''}${x.o ? ` (${x.o} to print)` : ''}</option>`).join('')}${rnOnly ? '' : '<option value="+">+ Add a bed</option>'}</select><span id="bedfacts">${at ? `<b>Allergies:</b> ${S.all ? esc(S.all) : '<mark>not entered</mark>'} · <b>${wt() ? num(wt()) + ' kg' : 'No weight'}</b>${S.renal ? ` · Kidneys: ${esc(S.renal)}` : ''}` : noBed() ? 'Type the bed number to write orders' : 'Choose a bed from the Patient List'}</span><div id="bedtabs">${bedChoices().map(([k, x]) => `<button data-loc="${esc(k)}" aria-current="${k === at}">Bed ${esc(x.bed)}</button>`).join('')}${rnOnly ? '' : '<button class="addtab" data-loc="+" title="Add a bed">+ Add bed</button>'}</div>`; layout();
+  const prevX = $('#bedtabs') ? $('#bedtabs').scrollLeft : 0;
+  $('#bedbar').innerHTML = `${isStn ? '' : `<button id="homebtn" type="button" data-tab="beds" aria-current="${onHome}" title="Home: Patient List">${ic('home')}Patient List</button>`}<label for="loc">Bed</label><select id="loc">${noBed() ? `<option value="?" selected>${newBedText()}</option>` : ''}<option value="">All beds</option>${bedChoices().map(([k, x]) => `<option value="${esc(k)}" ${k === at ? 'selected' : ''}>${esc(x.bed)}${x.d ? ` (${x.d} unfinished)` : ''}${x.o ? ` (${x.o} to print)` : ''}</option>`).join('')}${rnOnly ? '' : '<option value="+">+ Add a bed</option>'}</select><span id="bedfacts">${at ? `<b>Allergies:</b> ${S.all ? esc(S.all) : '<mark>not entered</mark>'} · <b>${wt() ? num(wt()) + ' kg' : 'No weight'}</b>${S.renal ? ` · Kidneys: ${esc(S.renal)}` : ''}` : noBed() ? 'Type the bed number to write orders' : 'Choose a bed from the Patient List'}</span><div id="bedtabswrap"><button type="button" class="tabnav" id="bedprev" aria-label="Scroll bed tabs left" hidden>&#8249;</button><div id="bedtabs">${bedChoices().map(([k, x]) => `<button data-loc="${esc(k)}" aria-current="${k === at}">${esc(x.bed)}</button>`).join('')}${rnOnly ? '' : '<button class="addtab" data-loc="+" title="Add a bed">+ Add bed</button>'}</div><button type="button" class="tabnav" id="bednext" aria-label="Scroll bed tabs right" hidden>&#8250;</button></div>`;
+  const bt = $('#bedtabs');
+  if (bt) {
+    bt.scrollLeft = prevX;
+    const cur = $('#bedtabs [aria-current=true]');
+    if (cur && bt.scrollWidth > bt.clientWidth + 2) {
+      const l = cur.offsetLeft - bt.offsetLeft, r = l + cur.offsetWidth;
+      if (l < bt.scrollLeft || r > bt.scrollLeft + bt.clientWidth) bt.scrollLeft = Math.max(0, l - 48);
+    }
+    bt.addEventListener('scroll', syncBedTabNav, { passive:true });
+  }
+  layout(); syncBedTabNav();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(syncBedTabNav);
 }
 const dropTicks = () => { if (picks.size && !confirm(`${plural(picks.size, 'ticked order')} for bed ${S.bed} ${picks.size === 1 ? 'is' : 'are'} NOT added yet and will be dropped. Leave anyway?`)) return false; picks.clear(); return true; }; // every way of leaving a bed asks
-function switchBed(key) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo && key === '+') { alert('Educational Demo uses 4 fixed fictional ICU beds only. Download the open-source Generic template to customize for your hospital.'); return renderBedBar(); } if ((key !== loc() || !key) && !dropTicks()) return renderBedBar(); if (key !== loc() && typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs(key)) return renderBedBar(); if (key !== loc() && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return renderBedBar(); msg = ''; // the last bed's message must not sit beside this bed's orders
+function switchBed(key) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo && key === '+') { alert('Educational Demo uses 4 fixed fictional ICU beds only. Download the open-source Generic template to customize for your hospital.'); return renderBedBar(); } if ((key !== loc() || !key) && !dropTicks()) return renderBedBar(); if (key !== loc() && typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs(key)) return renderBedBar(); if (key !== loc() && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return renderBedBar(); clearMsg(false); // the last bed's message must not sit beside this bed's orders
   if (key === '+' && isRNView() && typeof vaultEnabled === 'function' && vaultEnabled() && typeof vaultIsV2 === 'function' && vaultIsV2()) { alert('Adding beds or writing orders requires a Doctor or APP account.'); return renderBedBar(); }
   if (key === '+' || !key) { save(); startNew(); adding = !!key; if (key || TO_BEDS.includes(tab)) tab = key ? (isRNView() ? 'labs' : 'orders') : 'beds'; prev = null; render(); if (key) $('#bed').focus(); return; }
   if (key === loc()) return; save(); putBack(); const r = beds().find(b => bedKey(b.bed) === key), all = packets().filter(p => hasContent(p) && bedKey(p.bed) === key).sort((a, b) => b.made - a.made);
@@ -666,7 +689,7 @@ function renderOutbox(m) {
   const multiBeds = rnOnly ? [] : [...byEp.entries()].filter(([, g]) => g.length > 1);
   const combineBar = multiBeds.length ? `<div class="warn" id="combinebox"><b>Multiple unprinted packets for the same patient:</b>${multiBeds.map(([ep, g]) => `<div class="bar" style="margin:6px 0 0"><span><b>Bed ${esc(g[0].bed || '?')}</b> (${g.map(p => esc(p.code)).join(' + ')}, ${g.reduce((s, p) => s + p.orders.length, 0)} orders)</span><button class="go" data-combine-ep="${esc(ep)}">Combine ${g.length} packets into 1</button></div>`).join('')}</div>` : '';
   const outBtns = rnOnly ? [['print','Print','go'],['send','Send QR'],['done','Mark done']] : [['print','Print','go'],['send','Send QR'],['edit','Edit'],['done','Mark done'],['del','Delete','ghost']];
-  m.innerHTML = `${typeof opStatusStrip === 'function' ? opStatusStrip() : ''}<h2>${here() || 'All beds'}: outbox, ready to print (${out.length})</h2>${loc() ? `<div class="bar"><button data-loc="">Show all beds</button>${packets().filter(p => p.stage === 'outbox').length > out.length ? `<button id="printunit">Print everything, all beds (${packets().filter(p => p.stage === 'outbox').length})</button>` : ''}</div>` : ''}${me() ? `<div class="chips"><button data-who="me" aria-pressed="${who === 'me'}">Written by me (${esc(me())})</button><button data-who="all" aria-pressed="${who === 'all'}">Everyone</button></div>` : ''}${out.length ? `<div class="bar"><button class="go" id="printall">Preview and print all ${out.length}</button><button id="txall">Send QR</button><button id="rxgo">Receive QR</button></div>` : '<p class="small">Nothing waiting. Press "Save to outbox" after writing orders.</p><div class="bar"><button id="rxgo">Receive QR</button></div>'}${combineBar}${dr.length && out.length ? `<div class="warn"><b>${plural(dr.length, 'unfinished packet')} will NOT print</b>: ${esc([...new Set(dr.map(p => 'bed ' + (p.bed || '?')))].join(', '))}. See the end of this list.</div>` : ''}${out.map(p => card(p, outBtns)).join('')}
+  m.innerHTML = `${typeof opStatusStrip === 'function' ? opStatusStrip() : ''}<h2>${here() || 'All beds'}: outbox, ready to print (${out.length})</h2>${loc() ? `<div class="bar"><button data-loc="">Show all beds</button>${packets().filter(p => p.stage === 'outbox').length > out.length ? `<button id="printunit">Print everything, all beds (${packets().filter(p => p.stage === 'outbox').length})</button>` : ''}</div>` : ''}${me() ? `<div class="chips"><button data-who="me" aria-pressed="${who === 'me'}">Written by me (${esc(me())})</button><button data-who="all" aria-pressed="${who === 'all'}">Everyone</button></div>` : ''}${out.length ? `<div class="bar"><button class="go" id="printall">Preview and print all ${out.length}</button><button id="txall">Send QR</button></div>` : '<p class="small">Nothing waiting. Press "Save to outbox" after writing orders, or use <b>Receive QR</b> (top right) to scan from another device.</p>'}${combineBar}${dr.length && out.length ? `<div class="warn"><b>${plural(dr.length, 'unfinished packet')} will NOT print</b>: ${esc([...new Set(dr.map(p => 'bed ' + (p.bed || '?')))].join(', '))}. See the end of this list.</div>` : ''}${out.map(p => card(p, outBtns)).join('')}
     ${dr.length ? `<h3>Not finished (${dr.length})</h3>${dr.map(p => card(p, rnOnly ? [] : [['edit','Continue','go'],['del','Delete','ghost']])).join('')}` : ''}`;
 }
 function renderArchive(m) {
@@ -753,15 +776,35 @@ function archive(id, sent) {
   put({ ...p, printed, stage:'archived', done: now, sent: !!sent, disposition: sent ? 'transferred' : 'printed' });
 }
 const isOkMsg = m => /^(Bed .+ saved|Accepted |Saved |Combined |Added |Hospital Course entry (appended|updated|addended)|Marked as handed off|Sent\.|\d+ orders? added)/.test(m || '');
+const topMsgHtml = () => msg ? `<div class="warn topmsg${isOkMsg(msg) ? ' okmsg' : ''}" role="status"><span>${esc(msg)}</span><button type="button" class="ghost msgx" data-dismissmsg="1" aria-label="Dismiss message">&times;</button></div>` : '';
+let msgTimer = 0;
+function clearMsg(redraw) {
+  if (msgTimer) { clearTimeout(msgTimer); msgTimer = 0; }
+  msg = ''; shown = { t:'', at:0 };
+  document.querySelectorAll('.topmsg, #cfoot .msgbox').forEach(el => el.remove());
+  if (redraw) layout();
+}
+function armMsgTimer() {
+  if (msgTimer) { clearTimeout(msgTimer); msgTimer = 0; }
+  if (!msg) { shown = { t:'', at:0 }; return; }
+  if (msg !== shown.t) shown = { t:msg, at:Date.now() };
+  if (isOkMsg(msg)) {
+    const snap = msg;
+    msgTimer = setTimeout(() => { if (msg === snap) clearMsg(true); }, 7000);
+  }
+}
 function renderCart() {
   save(); if (swapped) { swapped = false; render(); return; } askBed();
   const bad = S.orders.filter(o => problems(o).length).length, at = $('#clist') ? $('#clist').scrollTop : 0;
   $('#cart').innerHTML = `<div class="chead"><h2>${S.bed ? 'Bed ' + esc(S.bed) : 'This patient'}: ${S.orders.length} order${S.orders.length === 1 ? '' : 's'}</h2>${S.orders.length && !isRNView() ? '<button type="button" class="ghost" id="clearcart" title="Remove all orders from this unsaved list">Clear all</button>' : ''}</div><div id="clist">${S.orders.length ? '<p class="small">Tap an order to change it.</p>' : ''}${S.orders.map((o, i) => { const p = problems(o), w = [...dupes(o), ...unsafe(o)];
     return undoRow(i) + `<div class="item ord${p.length ? ' bad' : ''}"><button class="ot" data-edit="${o.id}">${p.length ? ic('need') : ''}${i + 1}. ${o.v.pri !== 'STAT' ? `<b>${esc(o.v.pri)}</b> ` : ''}${esc(brief(text(o, p.length > 0)))}${tags(byName.get(o.n))}${p.length ? `<br><span class="err">${esc(p.join('. '))}</span>` : ''}</button><button class="ox" data-del="${o.id}" aria-label="Remove ${esc(o.n)}" title="Remove">${ic('x')}</button>${w.length ? `<div class="warn">${esc(w.join('. '))}</div>` : ''}</div>`; }).join('') || '<p class="small">No orders yet.</p>'}${undoRow(S.orders.length)}</div><div id="cfoot">
-    ${storeOK ? '' : '<p class="err">This browser is not saving. Print before you leave this page.</p>'}${S.orders.length ? `<p class="small">${URGENT}</p>` : ''}${idHits(S).length ? `<p class="idbad">REMOVE THE PATIENT IDENTIFIER. This looks like ${esc(idHits(S).join(' and '))}. It will not be saved to the team, sent or printed.</p>` : ''}<div aria-live="polite">${msg ? `<p class="warn${isOkMsg(msg) ? ' okmsg' : ''}">${esc(msg)}</p>` : ''}</div>
+    ${storeOK ? '' : '<p class="err">This browser is not saving. Print before you leave this page.</p>'}${S.orders.length ? `<p class="small">${URGENT}</p>` : ''}${idHits(S).length ? `<p class="idbad">REMOVE THE PATIENT IDENTIFIER. This looks like ${esc(idHits(S).join(' and '))}. It will not be saved to the team, sent or printed.</p>` : ''}<div aria-live="polite">${msg ? `<div class="warn msgbox${isOkMsg(msg) ? ' okmsg' : ''}"><span>${esc(msg)}</span><button type="button" class="ghost msgx" data-dismissmsg="1" aria-label="Dismiss message">&times;</button></div>` : ''}</div>
     ${bad ? `<button class="need" data-next="1">${nextText(bad)}</button>` : ''}${picks.size ? `<p class="warn" id="unadded"><b>${plural(picks.size, 'ticked order')} not added yet.</b>${tab === 'sets' ? '' : ' <button data-tab="sets">Go to the order set</button>'}</p>` : ''}
     <div class="bar"><button class="go" id="outbox" ${!hasContent(S) || bad ? 'disabled' : ''}>Save to outbox</button><button id="porders" ${!hasContent(S) || bad ? 'disabled' : ''}>Print now</button>${document.querySelector('meta[name="icu-station"]') ? '' : `<button id="qrorders" ${!hasContent(S) || bad ? 'disabled' : ''}>Send QR</button>`}</div></div>`; $('#clist').scrollTop = at;
-  if (msg !== shown.t) shown = { t:msg, at:Date.now() }; else if (Date.now() - shown.at > 8000) { msg = ''; shown.t = ''; }
+  const m = $('#main'), curTop = m && m.querySelector('.topmsg');
+  if (msg) { if (curTop) curTop.outerHTML = topMsgHtml(); else if (m) m.insertAdjacentHTML('afterbegin', topMsgHtml()); }
+  else if (curTop) curTop.remove();
+  armMsgTimer();
   $('#cartbtn').textContent = `See ${S.orders.length} order${S.orders.length === 1 ? '' : 's'}`; $('#nextbtn').hidden = !bad; $('#nextbtn').innerHTML = nextText(bad); layout();
 }
 
@@ -946,6 +989,13 @@ function drawNote(n, blank) {
   if (f) return hospitalPages(f, t, []);
   flow(noteBlocks(n, t, blank), () => page(n[0], 'n', 0)); return [];
 }
+function syncPageOrient(land) {
+  let st = $('#dynpage');
+  if (!land) { if (st) st.remove(); return; }
+  if (!st) { st = document.createElement('style'); st.id = 'dynpage'; document.head.append(st); }
+  const sz = (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4') ? 'A4 landscape' : 'letter landscape';
+  st.textContent = `@media print{@page{size:${sz};margin:0}}`;
+}
 function renderPreview() {
   const oldBar = $('#pbar'); if (oldBar) oldBar.remove();
   const root = $('#print'), mine = S; root.innerHTML = ''; root.style.zoom = 1; const over = [];
@@ -1007,14 +1057,18 @@ function renderPreview() {
   const jobs = list.filter(p => p.stage === 'outbox'), form = !!root.querySelector('.form'), n = root.querySelectorAll('.pg').length;
   const hasRevised = list.some(altered) || (prev.t === 'open' && altered(S));
   const isAdminSheet = ['accesslog','clrreport','cal'].includes(prev.t);
+  const wide = !!root.querySelector('.pg.land');
+  syncPageOrient(wide);
   const printHint = isAdminSheet
     ? `Print one-sided at 100% scale ${typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4' ? 'on A4 paper.' : 'on letter paper.'} Administrative / system record — do NOT attach a patient label.`
-    : `Print one-sided at 100% scale ${typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4' ? 'on A4 paper.' : 'on letter paper.'} Match the bed and packet code to the chart, attach the patient label to every page, check every line, then sign, date and time.${root.querySelector('.x') ? ' Single lab collections, sliding scales, blood and imaging print on their own hospital forms; sign, date and time every one of those too.' : ''}`;
+    : prev.t === 'rounding'
+      ? `Print landscape, one-sided at 100% scale. Verify every bed against the current paper chart and wristband; shred after use.`
+      : `Print one-sided at 100% scale ${typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4' ? 'on A4 paper.' : 'on letter paper.'} Match the bed and packet code to the chart, attach the patient label to every page, check every line, then sign, date and time.${root.querySelector('.x') ? ' Single lab collections, sliding scales, blood and imaging print on their own hospital forms; sign, date and time every one of those too.' : ''}`;
   const bar = el(prev.sent && jobs.length ? `<div class="panel"><h2>Did it print?</h2><p>Look at the physical paper, then tick each packet that printed completely. Ticked packets move to the archive; the rest stay in the outbox.</p>${jobs.map(p => `<label class="row"><input type="checkbox" data-ok="${p.id}"><span><b>Bed ${esc(p.bed)}</b> ${esc(p.code)}: ${esc(contents(p))}</span></label>`).join('')}<div class="bar"><button class="go" id="alldone" disabled>Mark ticked as printed</button>${jobs.length > 1 ? `<button id="tickall">All ${jobs.length} packets printed</button>` : ''}<button id="back">Keep all in outbox</button><button id="doprint">Print again</button></div></div>`
     : `<div class="bar" style="padding:0 12px"><button id="back">Back</button><button class="go" id="doprint" ${over.length || !n ? 'disabled' : ''}>Print ${n} page${n === 1 ? '' : 's'}</button>${form ? `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="tonly" style="width:20px;min-height:20px" ${textOnly ? 'checked' : ''}>Text only, for pre-printed forms</label>` : ''}</div><p style="padding:0 12px">${printHint}</p>${hasRevised ? `<p class="warn" style="margin:8px 12px"><b>REVISED ORDERS:</b> This revises a previously printed packet. Omitted orders are <b>NOT discontinued</b> — write a separate discontinue order to stop a prior order. Reconcile with the signed chart, notify nursing and pharmacy, and keep prior signed pages per hospital policy.</p>` : ''}${over.length ? `<p class="err" style="padding:0 12px">Too long for the form: ${esc(over.join(', '))}. Shorten it before printing.</p>` : ''}`);
   if (jobs.length && unfinished().length) bar.prepend(el(`<b>NOT in this print: unfinished orders for ${esc([...new Set(unfinished().map(p => 'bed ' + (p.bed || '?')))].join(', '))}.</b> They are under My beds.`, 'warn'));
   bar.id = 'pbar'; $('#app').append(bar);
-  root.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / 780); scrollTo(0, 0);
+  root.style.zoom = Math.min(1, (document.documentElement.clientWidth - 24) / (wide ? 1040 : 780)); scrollTo(0, 0);
 }
 
 /* ---- events ---- */
@@ -1135,9 +1189,10 @@ document.addEventListener('click', ev => {
   if (b.closest('#bedask')) { const k = $('#bedask').dataset.k; askBed(); if ($('#bedask').dataset.k !== k) { msg = 'That just changed on another device. Read the yellow box again.'; renderCart(); return; } } // act only on what was on screen
   if (!storeOK && hasContent(S) && (d.loc !== undefined || d.bstart || d.bnew || d.bmove || b.id === 'next' || b.id === 'movebed') && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
   if (picks.size && (d.bstart || d.bnew || d.bmove || d.act === 'edit' || d.act === 'same' || b.id === 'next' || b.id === 'movebed' || b.id === 'openbed') && !dropTicks()) return;
+  if (d.dismissmsg) { clearMsg(true); return; }
   if (d.loc !== undefined) switchBed(d.loc);
-  else if (b.id === 'homebtn') { if (picks.size && !dropTicks()) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; if (opened && !picks.size) { save(); if (putBack()) { startNew(); msg = ''; } } if (loc() || noBed()) { tab = 'beds'; switchBed(''); } else { tab = 'beds'; adding = false; prev = null; render(); } toMain(); }
-  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; tab = d.tab; setQ = ''; prev = null; if (TABS.some(a => a[0] === tab)) adding = false; if (opened && !picks.size && TABS.some(a => a[0] === tab)) { save(); if (putBack()) { startNew(); msg = ''; } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
+  else if (b.id === 'homebtn') { if (picks.size && !dropTicks()) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); if (opened && !picks.size) { save(); if (putBack()) { startNew(); } } if (loc() || noBed()) { tab = 'beds'; switchBed(''); } else { tab = 'beds'; adding = false; prev = null; render(); } toMain(); }
+  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); tab = d.tab; setQ = ''; prev = null; if (TABS.some(a => a[0] === tab)) adding = false; if (opened && !picks.size && TABS.some(a => a[0] === tab)) { save(); if (putBack()) { startNew(); } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
   else if (d.next) nextRequired();
   else if (b.id === 'storysave') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Bed demographics are read-only in Educational Demo mode.'); return; }
     if (denyRN('Adding or editing bed demographics')) return;
@@ -1292,7 +1347,8 @@ document.addEventListener('click', ev => {
   else if (b.id === 'untick') { picks.clear(); renderMain(); renderCart(); }
   else if (b.id === 'txall') { const ids = printable(packets().filter(p => p.stage === 'outbox' && inView(p)).map(p => p.id), 'sent'); if (ids.length) sendScreen(ids); }
   else if (b.id === 'txslow') { tx.ms = Math.min(1500, tx.ms + 250); tx.run(); }
-  else if (b.id === 'txstop' || b.id === 'rxstop') { const wasExtra = !!(tx && tx.extraOnly), isStn = !!document.querySelector('meta[name="icu-station"]'); incoming = []; rxLibWarn = null; rxExtra = null; if (!wasExtra || !loc()) tab = isStn ? (wasExtra ? 'board' : 'outbox') : (wasExtra ? 'beds' : 'outbox'); render(); scrollTo(0, 0); }
+  else if (b.id === 'rxstop') { incoming = []; rxLibWarn = null; rxExtra = null; render(); scrollTo(0, 0); }
+  else if (b.id === 'txstop') { const wasExtra = !!(tx && tx.extraOnly), isStn = !!document.querySelector('meta[name="icu-station"]'); incoming = []; rxLibWarn = null; rxExtra = null; if (!wasExtra || !loc()) tab = isStn ? (wasExtra ? 'board' : 'outbox') : (wasExtra ? 'beds' : 'outbox'); render(); scrollTo(0, 0); }
   else if (b.id === 'txdone') { if (confirm('Does the laptop show all of these packets in its outbox?')) {
     const moved = [], nextBatch = tx.rest || [], nextMeta = { allSnaps: tx.allSnaps, batchNo: (tx.batchNo || 1) + 1, totalBatches: tx.totalBatches, skipped: tx.skipped };
     tx.ids.forEach(id => { const p = stored(id); if (!p || p.stage !== 'outbox' || (tx.snap && snapKey(p) !== tx.snap[id])) moved.push(p ? label(p) : id); else if (SYNC) markSent([id]); else archive(id, true); });
@@ -1477,6 +1533,7 @@ document.addEventListener('click', ev => {
   else if (b.id === 'back') { if (prev.t === 'onlysheet' && prev.parentPrev) { prev = prev.parentPrev; return render(); } if (prev.t === 'packets') tab = tab === 'archive' ? 'archive' : 'outbox'; prev = null; render(); }
   else if (b.id === 'doprint') doPrint(b);
   else if (b.id === 'next') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Adding new beds is disabled in Educational Demo mode.'); return; } if (denyRN('Adding beds or writing orders')) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('+')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; const kept = hasContent(S); save(); startNew(); adding = true; tab = 'orders'; msg = kept ? 'The last patient is saved under Outbox, Not finished.' : ''; render(); $('#bed').focus(); }
+  else if (b.id === 'bedprev' || b.id === 'bednext') { const bt = $('#bedtabs'); if (bt) { const step = Math.max(180, Math.round(bt.clientWidth * 0.6)); bt.scrollBy({ left: b.id === 'bedprev' ? -step : step, behavior:'smooth' }); setTimeout(syncBedTabNav, 250); } }
   else if (b.id === 'cartbtn') scrollTo(0, $('#cart').getBoundingClientRect().top + scrollY - $('#wsp').offsetHeight - 32);
 });
 new IntersectionObserver(e => { $('#idstrip').hidden = e.at(-1).isIntersecting; }).observe($('#idwarn')); // the warning stays on screen after scrolling
@@ -1519,14 +1576,15 @@ document.addEventListener('click', ev => { if (ev.target.closest('button') && !$
 $('#dlg').addEventListener('close', () => { renderCart(); setTimeout(() => { if (!$('#dlg').open) land(opener); }); });
 // The order list always fits between its top and the bottom of the window, so Save and Print stay on screen.
 function fitCart() { const c = $('#cart'); c.style.maxHeight = innerWidth > 1050 && !c.hidden ? Math.max(240, innerHeight - Math.max(132, c.getBoundingClientRect().top) - 10) + 'px' : ''; }
-addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', fitCart);
+addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', () => { fitCart(); syncBedTabNav(); });
+$('#bedbar').addEventListener('wheel', ev => { const bt = $('#bedtabs'); if (!bt || !ev.target.closest('#bedtabswrap') || bt.scrollWidth <= bt.clientWidth + 2) return; if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ev.preventDefault(); const dy = ev.deltaMode === 1 ? ev.deltaY * 32 : ev.deltaMode === 2 ? ev.deltaY * bt.clientWidth : ev.deltaY; bt.scrollLeft += dy; syncBedTabNav(); } }, { passive:false });
 document.addEventListener('change', async ev => { if (ev.target.id !== 'rxfile' || !ev.target.files[0]) return; const r = { parts:new Map(), key:'' };
   if (ev.target.files[0].size < 100000 && collect(r, (await ev.target.files[0].text()).trim())) received(r.body); else $('#rxn').textContent = 'That is not a valid or supported transfer file.'; });
 function openBedCard(bed) {
   const r = bedRec(bed); if (!r) return;
   if (!storeOK && hasContent(S) && !confirm('This browser is not saving. The orders on screen will be LOST if you leave this bed. Leave anyway?')) return;
   if (picks.size && !dropTicks()) return;
-  msg = '';
+  clearMsg(false);
   const own = packets().some(p => p.stage === 'draft' && p.ep === r.ep && hasContent(p));
   if (own && loc() !== bedKey(r.bed)) { switchBed(bedKey(r.bed)); return; }
   if (own && S.ep === r.ep) { tab = isRNView() ? 'labs' : 'orders'; render(); scrollTo(0, 0); return; }

@@ -645,19 +645,19 @@ function renderRoundingWorksheet() {
   const root = $('#print'); root.innerHTML = '';
   const list = beds().sort((a, b) => a.bed.localeCompare(b.bed, 'en', { numeric:true }));
   const rows = list.map(b => {
-    const sc = stayCodeOf(b.ep), fa = b.factAt || {}, br = bedClinicalBrief(b.ep);
-    const factsHtml = `<b>Allergies:</b> ${esc(allergyPrint(b.all))} <span class="covsub">(${esc(b.all ? factAgeStr(fa.all || 0) : 'not entered')})</span><br><b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'} <span class="covsub">(${esc(b.wt ? factAgeStr(fa.wt || 0) : 'not entered')})</span>`;
+    const sc = stayCodeOf(b.ep), br = bedClinicalBrief(b.ep);
+    const factsHtml = `<b>Allergies:</b> ${esc(allergyPrint(b.all))}<br><b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'}`;
     const ccPmhHtml = (br.cc || br.pmh)
       ? `${br.cc ? `<div><b>CC:</b> ${esc(br.cc)}</div>` : ''}${br.pmh ? `<div><b>PMH:</b> ${esc(br.pmh)}</div>` : ''}`
       : '<span class="covsub">CC / PMH not entered</span>';
     const courseLine = (br.events || br.plan)
       ? `${br.events ? `<b>${br.eventsDay ? esc(br.eventsDay) : 'Event'}:</b> ${esc(br.events)}` : ''}${br.events && br.plan ? ' &nbsp;·&nbsp; ' : ''}${br.plan ? `<b>Plan/to-do${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}` : ''}`
       : `<span class="covsub"><b>Event:</b> ____________________________ &nbsp;&nbsp; <b>Plan/to-do:</b> ____________________________</span>`;
-    return `<tr class="rmain"><td style="height:0.9in"></td><td><b>Bed ${esc(b.bed)}</b><br>Stay ${esc(sc)}<br><span class="covsub">Verify wristband</span></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
+    return `<tr class="rmain"><td style="height:0.9in"></td><td class="rbedcol"><div class="rbed${b.bed.length > 5 ? ' sm' : ''}">${esc(b.bed)}</div><div class="covsub">Stay ${esc(sc)}<br>Verify wristband</div></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
   });
   paginateTable(root, rows, () => el(`<div class="covhd"><b>ROUNDING WORKSHEET — VERIFY AGAINST CURRENT PAPER CHART</b><span class="pgnum"></span></div>
     <p class="covwarn"><b>NOT A COMPLETE MEDICATION LIST. CONFIDENTIAL — SHRED AFTER USE.</b> Printed ${esc(stamp())} · App v${APP_VERSION}</p>
-    <table class="rtbl rround"><thead><tr><th style="width:18%">Patient Sticker / Handwrite Name</th><th style="width:12%">Bed &amp; Stay</th><th style="width:22%">Allergies &amp; Weight</th><th style="width:26%">CC / PMH</th><th style="width:22%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg'));
+    <table class="rtbl rround"><thead><tr><th style="width:20%">Patient Sticker / Handwrite Name</th><th style="width:11%">Bed &amp; Stay</th><th style="width:20%">Allergies &amp; Weight</th><th style="width:25%">CC / PMH</th><th style="width:24%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg land'));
 }
 
 function renderRecoveryWorksheet() {
@@ -767,7 +767,7 @@ function renderNursePanel() {
     <div class="bar"><button id="rnprint">Print Nurse Handoff &amp; Lab Tracker</button></div>
     ${all.length ? all.map(p => { const st = nurseRec(p.id, p), sc = stayCodeOf(p.ep), f = st.fields || {};
       const btn = (k, lbl) => { const on = !!(f[k] && f[k].v); return `<button type="button" class="rntick" data-rntick="${esc(p.id)}|${k}" aria-pressed="${on}">${on ? '✓ ' : ''}${lbl}</button>`; };
-      return `<div class="item"><b>Bed ${esc(p.bed)}</b> · Stay ${esc(sc)} · Packet ${esc(p.code)} <span class="small">(${esc(contents(p))})</span>${st.staleRev ? '<div class="warn">Orders in this packet changed since the last RN tick — re-verify against the revised paper printout.</div>' : ''}<div class="chips">${btn('signedInHand','Signed in hand')}${btn('onMar','On MAR')}${btn('labSent','Lab sent')}${btn('resultBack','Result back')}${btn('critTold','Critical — MD told')}</div></div>`; }).join('') : '<p class="small">No active packets on this device yet. Tap <b>Receive QR</b> below to scan from a provider phone.</p>'}
+      return `<div class="item"><b>Bed ${esc(p.bed)}</b> · Stay ${esc(sc)} · Packet ${esc(p.code)} <span class="small">(${esc(contents(p))})</span>${st.staleRev ? '<div class="warn">Orders in this packet changed since the last RN tick — re-verify against the revised paper printout.</div>' : ''}<div class="chips">${btn('signedInHand','Signed in hand')}${btn('onMar','On MAR')}${btn('labSent','Lab sent')}${btn('resultBack','Result back')}${btn('critTold','Critical — MD told')}</div></div>`; }).join('') : '<p class="small">No active packets on this device yet. Tap <b>Receive QR</b> (top right) to scan from a provider phone.</p>'}
   </div>`;
 }
 function renderNurseHandoffPrint() {
@@ -1108,7 +1108,7 @@ function renderDailyNoteTab(m) {
   const savedStamp = rec.upd ? `Saved ${ago(rec.upd)}${rec.by ? ` by ${rec.by}` : ''}` : 'Not saved yet';
 
   m.innerHTML = `<div class="dn-head">
-      <div><h2 style="margin:0">Bed ${esc(S.bed)}: Daily Note</h2><div class="small dn-meta"><span>Stay ${esc(stayCode(S.ep))}</span><label for="dndate" class="dn-dtlbl">Date<b class="dn-req">*</b>: <input type="date" id="dndate" required class="${isDailyDateOk(rec.date) ? '' : 'dn-req-miss'}" value="${esc(rec.date || '')}" ${isDemo ? 'disabled' : ''}></label><label for="dntime" class="dn-dtlbl">Time<b class="dn-req">*</b>: <input type="time" id="dntime" required class="${isDailyTimeOk(rec.time) ? '' : 'dn-req-miss'}" value="${esc(rec.time || '')}" ${isDemo ? 'disabled' : ''}></label><button type="button" class="ghost dn-nowbtn" id="dnnow" ${isDemo ? 'disabled' : ''}>Now</button><span id="dnstatus">${esc(savedStamp)}</span></div></div>
+      <div><h2 style="margin:0">Bed ${esc(S.bed)}: Daily Note</h2><div class="small dn-meta"><span>Stay ${esc(stayCode(S.ep))}</span><span>·</span><span id="dnstatus">${esc(savedStamp)}</span></div></div>
       <div class="dn-seg" role="group" aria-label="Note type">
         <button type="button" data-dntype="prog" aria-pressed="${rec.type === 'prog'}">Daily Progress Note (APSO)</button>
         <button type="button" data-dntype="hp" aria-pressed="${rec.type === 'hp'}">Admission H&amp;P</button>
@@ -1120,13 +1120,14 @@ function renderDailyNoteTab(m) {
       <button class="go ok" id="dnprint">Print ${esc(schema.short)}</button>
       <button id="dndocx">Download Word (.docx)</button>
       <button id="dnqr">Send QR</button>
-      <button id="dnrx" ${isDemo ? 'disabled' : ''}>Receive QR</button>
       <button id="dnstarter" ${isDemo ? 'disabled' : ''}>Insert starter prompts</button>
       <button id="dnpullc" ${isDemo ? 'disabled' : ''}>Pull Hospital Course</button>
       <button class="ghost" id="dnclear" ${isDemo ? 'disabled' : ''}>Clear note</button>
     </div>
     <p id="dnerr" class="err" role="alert" style="margin:0 0 8px"></p>
-    <div id="dnform" data-dnep="${esc(S.ep)}" data-dnupd="${rec.upd || 0}">${schema.keys.map(k => {
+    <div id="dnform" data-dnep="${esc(S.ep)}" data-dnupd="${rec.upd || 0}">
+      <div class="dn-dtrow"><label for="dndate" class="dn-dtlbl">Date<b class="dn-req">*</b>: <input type="date" id="dndate" required class="${isDailyDateOk(rec.date) ? '' : 'dn-req-miss'}" value="${esc(rec.date || '')}" ${isDemo ? 'disabled' : ''}></label><label for="dntime" class="dn-dtlbl">Time<b class="dn-req">*</b>: <input type="time" id="dntime" required class="${isDailyTimeOk(rec.time) ? '' : 'dn-req-miss'}" value="${esc(rec.time || '')}" ${isDemo ? 'disabled' : ''}></label><button type="button" class="ghost dn-nowbtn" id="dnnow" ${isDemo ? 'disabled' : ''}>Now</button></div>
+      ${schema.keys.map(k => {
       const def = DAILY_FIELDS[k];
       const ph = k === 'allergies' && S.all ? `Bed allergy header: ${S.all} (add reaction details here if needed)` : def.ph;
       const autoLabs = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(S.ep, false, rec.date) : '';

@@ -298,6 +298,9 @@ function missingFramesText(me) {
 }
 let webCamPick = '';
 async function receiveScreen() {
+  if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return;
+  if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return;
+  if (typeof prev !== 'undefined' && prev) { prev = null; render(); }
   stopTransfer(); const me = rx = { on:true, camActive:false, parts:new Map(), key:'', got:0, since:Date.now() };
   $('#main').innerHTML = `<h2>Receive QR</h2><p>On the sending device press <b>Send QR</b>, turn brightness up, and hold the QR inside the yellow frame.</p><div class="camw"><video id="cam" class="cam" playsinline muted></video><i></i></div><p id="rxn" aria-live="polite">Starting camera.</p><p id="rxt" class="warn" hidden></p>
     <div class="bar"><button id="rxcam" hidden>Use the other camera</button><label class="btn" tabindex="0">Open a file instead<input type="file" id="rxfile" accept=".txt,text/plain" class="sr-only"></label><button id="rxstop">Cancel</button></div>`;
@@ -324,7 +327,7 @@ async function receiveScreen() {
 }
 async function received(body) {
   stopTransfer(); const m = $('#main'); let list;
-  try { list = await decodePackets(body); } catch (e) { rxLibWarn = null; rxExtra = null; m.innerHTML = `<h2>Could not read the transfer</h2><p class="err">${esc(e.message)}</p><div class="bar"><button id="rxagain">Try again</button><button id="rxstop">Back to outbox</button></div>`; return; }
+  try { list = await decodePackets(body); } catch (e) { rxLibWarn = null; rxExtra = null; m.innerHTML = `<h2>Could not read the transfer</h2><p class="err">${esc(e.message)}</p><div class="bar"><button id="rxagain">Try again</button><button id="rxstop">Back</button></div>`; return; }
   incoming = list;
   renderReceivedView(list);
 }

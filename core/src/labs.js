@@ -391,7 +391,7 @@ function renderLabsTab(m) {
   const rows = labRowsFor(entries, filter);
 
   const tableHtml = !cols.length
-    ? `<p class="small">No lab results entered for Bed ${esc(S.bed)} yet. Enter values above or tap <b>Receive QR</b> to import from another device.</p>`
+    ? `<p class="small">No lab results entered for Bed ${esc(S.bed)} yet. Enter values above or tap <b>Receive QR</b> (top right) to import from another device.</p>`
     : `<div tabindex="0" role="region" aria-labelledby="labcap" class="labwrap">
         <table class="labtbl">
           <caption id="labcap" class="visually-hidden">Lab results flowsheet for Bed ${esc(S.bed)}</caption>
@@ -419,7 +419,6 @@ function renderLabsTab(m) {
       <div class="bar tools" style="margin:0">
         <button type="button" class="${openEntry ? '' : 'go'}" id="labtoggle" aria-expanded="${openEntry}" ${bq || isDemo ? 'disabled' : ''}>${openEntry ? 'Hide entry' : '+ Enter labs'}</button>
         <button type="button" id="labqr" ${!bq ? '' : 'disabled'}>QR Sync Bed</button>
-        <button type="button" id="labrx" ${isDemo ? 'disabled' : ''}>Receive QR</button>
         <button type="button" id="labprint" ${entries.length && !bq ? '' : 'disabled'}>Print flowsheet</button>
       </div>
     </div>

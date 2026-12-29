@@ -40,7 +40,8 @@ html { scroll-padding-top: var(--demo-bh, 36px); }
 /* Declutter stacked duplicate banners in demo mode (sticky #demobanner already carries the safety notice) */
 body.demo-mode #draft,
 body.demo-mode #idwarn,
-body.demo-mode #idstrip { display: none !important; }
+body.demo-mode #idstrip,
+body.demo-mode header .sub { display: none !important; }
 
 /* Keep sticky app chrome cleanly offset below sticky #demobanner (zero overlap at all widths) */
 body.demo-mode #wsp { top: var(--demo-bh, 36px); }
@@ -61,15 +62,21 @@ body.demo-mode #txbox .qr { width: min(100%, 280px); }
   position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
 }
 #demospot-shade {
-  fill: rgba(11, 28, 39, .58);
+  fill: rgba(11, 28, 39, .28);
   transition: opacity .18s ease;
 }
-#demospot-ring {
+#demospot-ring,
+#demospot-ring2 {
   position: fixed; border-radius: 10px; pointer-events: none;
-  border: 2.5px solid #fbbf24;
-  box-shadow: 0 0 0 4px rgba(245, 158, 11, .3), 0 0 22px rgba(251, 191, 36, .55);
-  transition: left .18s ease, top .18s ease, width .18s ease, height .18s ease;
+  border: 2.5px solid #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .28), 0 0 18px rgba(245, 158, 11, .45);
+}
+#demospot-ring {
   animation: demoSpotPulse 2.2s ease-in-out infinite;
+}
+#demospot-ring2 {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, .26), 0 0 14px rgba(251, 191, 36, .38);
 }
 @keyframes demoSpotPulse {
   0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, .28), 0 0 18px rgba(251, 191, 36, .48); }
@@ -181,7 +188,7 @@ body.demo-mode #txbox .qr { width: min(100%, 280px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #demospot-ring { animation: none; transition: none; }
+  #demospot-ring, #demospot-ring2 { animation: none; transition: none; }
   #demospot-shade { transition: none; }
 }
 

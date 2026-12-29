@@ -27,8 +27,9 @@ const DEMO_STEPS = [
     label: 'Structured Orders',
     title: 'MD/APP POV · Structured Orders',
     desc: "MD/APP POV: tap Order sets or review ICU-1's structured orders.",
-    action: 'Try it: tap Order sets above or click any order to inspect preset chips.',
-    actionDone: 'Order sets open — tick any example items or click Next to see the printable packet.',
+    action: 'Try it: tap Order sets or any order inside the highlighted rings.',
+    actionMobile: 'Try it: tap Order sets inside the glowing ring.',
+    actionDone: 'Order sets open — tick example items or press Next to see Print Preview.',
     preferDesktop: ['left', 'bottom', 'top', 'right'],
     preferMobile: ['bottom', 'top']
   },
@@ -37,7 +38,7 @@ const DEMO_STEPS = [
     label: 'Print & Cover Sheet',
     title: 'Print Preview · Cover Manifest',
     desc: 'Review, print & sign — Cover Sheet makes a missing page easy to spot.',
-    action: 'Scroll down to inspect SHEET 1/2 & SHEET 2/2 with permanent demo watermarks.',
+    action: 'Inside the ring: Sheet 1/2 & Sheet 2/2 are listed on the manifest so no page gets lost.',
     preferDesktop: ['right', 'left', 'bottom', 'top'],
     preferMobile: ['bottom', 'top']
   },
@@ -46,9 +47,9 @@ const DEMO_STEPS = [
     label: 'RN View & Critical Labs',
     title: 'RN POV · Critical DKA Labs',
     desc: 'RN POV: Nurse View clears order clutter; abnormal DKA labs flag in color.',
-    action: 'Notice the red CRIT DKA cells (Glucose 486, HCO3 11, pH 7.18) and hidden Orders tab.',
-    preferDesktop: ['right', 'bottom', 'left', 'top'],
-    preferMobile: ['bottom', 'top']
+    action: 'Notice the highlighted RN-only tabs above (no Orders tab) and red CRIT DKA labs below.',
+    preferDesktop: ['left', 'right', 'bottom', 'top'],
+    preferMobile: ['top', 'bottom']
   },
   {
     n: 4,
@@ -56,7 +57,7 @@ const DEMO_STEPS = [
     title: 'Daily Note · APSO ↔ Admission H&P',
     desc: "Tap 'Admission H&P' right here to watch shared fields stay put and extras move to the bottom tray.",
     action: 'Try it: tap Admission H&P inside the glowing ring.',
-    actionDone: 'Switched to Admission H&P — shared fields stayed put and Progress-only notes moved to the bottom tray.',
+    actionDone: 'Switched to Admission H&P — tap either button inside the ring to flip back anytime.',
     preferDesktop: ['bottom', 'left', 'right', 'top'],
     preferMobile: ['bottom', 'top']
   },
@@ -65,7 +66,7 @@ const DEMO_STEPS = [
     label: 'Optical QR Sync',
     title: 'Optical QR Sync · Zero Wi-Fi',
     desc: 'Zero Wi-Fi, zero cloud: toggle what to share and beam optically to a hospital-managed print laptop.',
-    action: 'Try it: toggle any chip above the QR code to update the live optical payload.',
+    action: 'Try it: toggle any chip inside the ring to update the live optical QR payload.',
     preferDesktop: ['right', 'left', 'bottom', 'top'],
     preferMobile: ['bottom', 'top']
   }
@@ -351,7 +352,8 @@ function updateDemoCardContent() {
   if (desc) desc.textContent = info.desc;
 
   // Dynamic interactive feedback when user tries the highlighted control
-  let actTxt = info.action;
+  const vw = document.documentElement.clientWidth;
+  let actTxt = (vw <= 1050 && info.actionMobile) ? info.actionMobile : info.action;
   let actDone = false;
   if (demoStep === 1 && tab === 'sets') {
     actTxt = info.actionDone;
@@ -429,9 +431,12 @@ function getDemoTargetNodes(step) {
     return wrap ? [wrap] : [];
   }
   if (step === 4) {
+    // Before tap: ring the exact 'Admission H&P' button; once switched to H&P, ring the full toggle pair so user can flip back & forth
+    const hpActive = document.querySelector('#main [data-dntype="hp"][aria-pressed="true"]');
+    const seg = document.querySelector('#main .dn-seg');
+    if (hpActive && seg) return [seg];
     const hp = document.querySelector('#main [data-dntype="hp"]');
     if (hp) return [hp];
-    const seg = document.querySelector('#main .dn-seg');
     return seg ? [seg] : [];
   }
   if (step === 5) {
@@ -440,6 +445,21 @@ function getDemoTargetNodes(step) {
     if (list.length) return list;
     const box = $('#txbox');
     return box ? [box] : [];
+  }
+  return [];
+}
+
+function getDemoSecondaryNodes(step) {
+  const vw = document.documentElement.clientWidth;
+  if (step === 1 && vw > 1050) {
+    // Highlight the 'Order sets' tab alongside #cart so both prompted targets are bright and interactive
+    const setsBtn = document.querySelector('#acts button[data-tab="sets"]');
+    if (setsBtn && setsBtn.getBoundingClientRect().width > 0) return [setsBtn];
+  }
+  if (step === 3) {
+    // Highlight the RN-only #acts sub-tab bar alongside the red CRIT DKA lab cells
+    const acts = $('#acts');
+    if (acts && !acts.hidden && acts.getBoundingClientRect().width > 0) return [acts];
   }
   return [];
 }
@@ -477,12 +497,22 @@ function scrollDemoTargetIntoView(step) {
   }
 }
 
-function buildCutoutPath(vw, vh, x, y, w, h, rad) {
-  const r = Math.max(0, Math.min(rad, w / 2, h / 2));
-  const outer = `M0,0 H${vw} V${vh} H0 Z`;
-  if (w <= 0 || h <= 0) return outer;
-  const hole = `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} V${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} H${x + r} A${r},${r} 0 0 1 ${x},${y + h - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
-  return `${outer} ${hole}`;
+function buildMultiCutoutPath(vw, vh, boxes, rad) {
+  const parts = [`M0,0 H${vw} V${vh} H0 Z`];
+  for (const b of boxes) {
+    if (!b || b.w <= 0 || b.h <= 0) continue;
+    const r = Math.max(0, Math.min(rad, b.w / 2, b.h / 2));
+    parts.push(`M${b.l + r},${b.t} H${b.l + b.w - r} A${r},${r} 0 0 1 ${b.l + b.w},${b.t + r} V${b.t + b.h - r} A${r},${r} 0 0 1 ${b.l + b.w - r},${b.t + b.h} H${b.l + r} A${r},${r} 0 0 1 ${b.l},${b.t + b.h - r} V${b.t + r} A${r},${r} 0 0 1 ${b.l + r},${b.t} Z`);
+  }
+  return parts.join(' ');
+}
+
+function clampCutout(raw, pad, vw, vh) {
+  const l = Math.max(4, Math.min(vw - 24, raw.left - pad));
+  const t = Math.max(4, Math.min(vh - 24, raw.top - pad));
+  const r = Math.max(l + 20, Math.min(vw - 4, raw.right + pad));
+  const b = Math.max(t + 20, Math.min(vh - 4, raw.bottom + pad));
+  return { l, t, r, b, w: r - l, h: b - t };
 }
 
 function positionDemoSpotlight() {
@@ -519,9 +549,11 @@ function positionDemoSpotlight() {
 
   const nodes = getDemoTargetNodes(demoStep);
   const raw = unionRects(nodes);
+  const secRaw = unionRects(getDemoSecondaryNodes(demoStep));
 
   const shade = $('#demospot-shade');
   const ring = $('#demospot-ring');
+  const ring2 = $('#demospot-ring2');
   const arrow = $('#demospot-arrow');
   const svg = $('#demospot-scrim');
   if (svg) svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
@@ -534,40 +566,48 @@ function positionDemoSpotlight() {
   const ch = card.offsetHeight || 180;
 
   if (!raw) {
-    if (shade) shade.setAttribute('d', buildCutoutPath(vw, vh, 0, 0, 0, 0, 0));
+    if (shade) shade.setAttribute('d', buildMultiCutoutPath(vw, vh, [], 0));
     if (ring) ring.hidden = true;
+    if (ring2) ring2.hidden = true;
     card.dataset.side = 'none';
     card.style.left = Math.round(Math.max(M, (vw - cw) / 2)) + 'px';
     card.style.top = Math.round(Math.max(M, vh - ch - M)) + 'px';
     return;
   }
 
-  // Clamp cutout cleanly inside the viewport so the ring never spills off-screen
-  const cutLeft = Math.max(4, Math.min(vw - 24, raw.left - PAD));
-  const cutTop = Math.max(4, Math.min(vh - 24, raw.top - PAD));
-  const cutRight = Math.max(cutLeft + 20, Math.min(vw - 4, raw.right + PAD));
-  const cutBottom = Math.max(cutTop + 20, Math.min(vh - 4, raw.bottom + PAD));
-  const cutW = cutRight - cutLeft;
-  const cutH = cutBottom - cutTop;
+  const cut = clampCutout(raw, PAD, vw, vh);
+  const secCut = secRaw ? clampCutout(secRaw, 4, vw, vh) : null;
+  const holes = secCut ? [cut, secCut] : [cut];
 
-  if (shade) shade.setAttribute('d', buildCutoutPath(vw, vh, cutLeft, cutTop, cutW, cutH, 10));
+  if (shade) shade.setAttribute('d', buildMultiCutoutPath(vw, vh, holes, 10));
   if (ring) {
     ring.hidden = false;
-    ring.style.left = Math.round(cutLeft) + 'px';
-    ring.style.top = Math.round(cutTop) + 'px';
-    ring.style.width = Math.round(cutW) + 'px';
-    ring.style.height = Math.round(cutH) + 'px';
+    ring.style.left = Math.round(cut.l) + 'px';
+    ring.style.top = Math.round(cut.t) + 'px';
+    ring.style.width = Math.round(cut.w) + 'px';
+    ring.style.height = Math.round(cut.h) + 'px';
+  }
+  if (ring2) {
+    if (secCut) {
+      ring2.hidden = false;
+      ring2.style.left = Math.round(secCut.l) + 'px';
+      ring2.style.top = Math.round(secCut.t) + 'px';
+      ring2.style.width = Math.round(secCut.w) + 'px';
+      ring2.style.height = Math.round(secCut.h) + 'px';
+    } else {
+      ring2.hidden = true;
+    }
   }
 
   const info = DEMO_STEPS.find(s => s.n === demoStep);
   const order = vw <= 680 ? (info?.preferMobile || ['bottom', 'top']) : (info?.preferDesktop || ['right', 'left', 'bottom', 'top']);
-  const minTop = Math.min(bh + 6, Math.max(M, vh - ch - M));
+  const minTop = Math.min((secCut && secCut.b < cut.t ? secCut.b + 8 : bh + 6), Math.max(M, vh - ch - M));
 
   const space = {
-    bottom: vh - (cutBottom + GAP) - M,
-    top: (cutTop - GAP) - minTop,
-    right: vw - (cutRight + GAP) - M,
-    left: (cutLeft - GAP) - M
+    bottom: vh - (cut.b + GAP) - M,
+    top: (cut.t - GAP) - minTop,
+    right: vw - (cut.r + GAP) - M,
+    left: (cut.l - GAP) - M
   };
 
   let chosen = 'none';
@@ -575,7 +615,6 @@ function positionDemoSpotlight() {
     if ((side === 'bottom' || side === 'top') && space[side] >= ch) { chosen = side; break; }
     if ((side === 'left' || side === 'right') && space[side] >= cw && vh - minTop - M >= ch) { chosen = side; break; }
   }
-  // If preferred side slightly tight, check all 4 sides by largest remaining room that fits
   if (chosen === 'none') {
     for (const side of ['bottom', 'top', 'right', 'left']) {
       if ((side === 'bottom' || side === 'top') && space[side] >= ch) { chosen = side; break; }
@@ -583,34 +622,33 @@ function positionDemoSpotlight() {
     }
   }
 
-  const cx = cutLeft + cutW / 2;
-  const cy = cutTop + cutH / 2;
+  const cx = cut.l + cut.w / 2;
+  const cy = cut.t + cut.h / 2;
   let left = (vw - cw) / 2;
   let top = vh - ch - M;
 
   if (chosen === 'bottom') {
     left = cx - cw / 2;
-    top = cutBottom + GAP;
+    top = cut.b + GAP;
   } else if (chosen === 'top') {
     left = cx - cw / 2;
-    top = cutTop - GAP - ch;
+    top = cut.t - GAP - ch;
   } else if (chosen === 'right') {
-    left = cutRight + GAP;
+    left = cut.r + GAP;
     top = cy - ch / 2;
   } else if (chosen === 'left') {
-    left = cutLeft - GAP - cw;
+    left = cut.l - GAP - cw;
     top = cy - ch / 2;
   } else {
-    // Fallback dock: pick whichever vertical edge (bottom or top) overlaps the target less
-    const distToBottom = vh - cutBottom;
-    const distToTop = cutTop - minTop;
+    const distToBottom = vh - cut.b;
+    const distToTop = cut.t - minTop;
     left = (vw - cw) / 2;
     top = distToBottom >= distToTop ? vh - ch - M : minTop;
   }
 
   // Hard viewport clamp: zero off-screen overflow guaranteed on every viewport
   left = Math.round(Math.max(M, Math.min(left, vw - cw - M)));
-  top = Math.round(Math.max(M, Math.min(top, vh - ch - M)));
+  top = Math.round(Math.max(minTop, Math.min(top, vh - ch - M)));
 
   card.dataset.side = chosen;
   card.style.left = left + 'px';
@@ -788,7 +826,7 @@ function initDemoChrome() {
     ov.id = 'demospot-overlay';
     ov.hidden = true;
     ov.setAttribute('aria-hidden', 'true');
-    ov.innerHTML = `<svg id="demospot-scrim" width="100%" height="100%" preserveAspectRatio="none"><path id="demospot-shade" fill-rule="evenodd"></path></svg><div id="demospot-ring"></div>`;
+    ov.innerHTML = `<svg id="demospot-scrim" width="100%" height="100%" preserveAspectRatio="none"><path id="demospot-shade" fill-rule="evenodd"></path></svg><div id="demospot-ring"></div><div id="demospot-ring2" hidden></div>`;
     document.body.append(ov);
   }
 
