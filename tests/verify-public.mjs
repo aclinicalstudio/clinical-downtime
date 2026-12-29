@@ -53,7 +53,7 @@ for (const [label, dir, demo, isA4] of [['Generic Letter', 'dist/generic', false
   }
 }
 
-for (const req of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md', 'README.md', 'docs/HOW-TO-CUSTOMIZE.md', 'docs/SECURITY-LIMITATIONS.md', 'docs/RECOVERY-PLAYBOOK.md', 'tools/form-mapper.html', 'tools/normalize-scan.mjs', 'demo-worker/wrangler.toml', 'demo-worker/src/worker.js']) {
+for (const req of ['.gitignore', '.gitattributes', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md', 'README.md', 'docs/REVIEWER-GUIDE.md', 'docs/HOW-TO-CUSTOMIZE.md', 'docs/SECURITY-LIMITATIONS.md', 'docs/RECOVERY-PLAYBOOK.md', 'tools/form-mapper.html', 'tools/normalize-scan.mjs', 'demo-worker/wrangler.toml', 'demo-worker/src/worker.js']) {
   ok(`required file present: ${req}`, fs.existsSync(path.join(root, req)));
 }
 const licTxt = fs.readFileSync(path.join(root, 'LICENSE'), 'utf8');
