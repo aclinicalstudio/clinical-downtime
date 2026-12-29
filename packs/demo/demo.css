@@ -212,7 +212,7 @@ body.demo-mode #txbox .qr { width: min(100%, 280px); }
 
 /* Synchronous CSS watermarks: impossible to beat with synchronous window.print() and fits cleanly inside printable margins */
 @media screen {
-  body.demo-mode #print { padding-top: 22px; }
+  body.demo-mode #print { padding-top: 34px; }
 }
 body.demo-mode #print .pg { position: relative; }
 body.demo-mode #print .pg:not(.form) { padding-top: 0.34in; }

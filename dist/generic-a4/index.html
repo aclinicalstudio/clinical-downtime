@@ -1,7 +1,7 @@
 <!-- Clinical Downtime | Copyright (C) 2026 AClinical Studio / A Clinical Workspace (https://aclinicaltool.com) | GNU AGPLv3 (see LICENSE & NOTICE) -->
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oj+EQH2tKx02oxv3lLg8hbPXO6HMvorjGNhmietNSlw='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ORAzwasSm2v7Ag4wWYsTSQziBUCMsM1FrOpcpkUDeow='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Clinical Downtime Orders (Generic Example Pack)</title>
@@ -157,7 +157,7 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px;color:va
 .ph{background:var(--top);color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;padding:7px 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;margin-top:4px}
 .item.pr[data-bcard]{cursor:pointer;transition:background-color .1s ease}.item.pr[data-bcard]:focus-visible{outline:2px solid var(--act);outline-offset:-2px;background:#f5f9fc}
 .item.pr:hover{background:#f5f9fc}.none{color:#526473;font-size:13.5px}
-.topmsg{display:none;align-items:flex-start;justify-content:space-between;gap:10px}#cols.nocart .topmsg{display:flex}.msgbox{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.msgx{min-height:24px;min-width:24px;padding:0 6px;font-size:17px;line-height:1;flex:none;color:inherit;opacity:.75}.msgx:hover:not(:disabled){opacity:1;background:rgba(0,0,0,.06);color:inherit;border-color:transparent}.undo{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--warnbg);color:var(--warn);padding:6px 8px;min-height:48px;border-radius:6px}#bedfacts mark{background:var(--warnbg);color:var(--warn);padding:0 5px;border-radius:3px}
+.topmsg{display:none;align-items:flex-start;justify-content:space-between;gap:10px}#cols.nocart .topmsg{display:flex}.topmsg.msg-faded{visibility:hidden;pointer-events:none}.msgbox{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.msgx{min-height:24px;min-width:24px;padding:0 6px;font-size:17px;line-height:1;flex:none;color:inherit;opacity:.75}.msgx:hover:not(:disabled){opacity:1;background:rgba(0,0,0,.06);color:inherit;border-color:transparent}.undo{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--warnbg);color:var(--warn);padding:6px 8px;min-height:48px;border-radius:6px}#bedfacts mark{background:var(--warnbg);color:var(--warn);padding:0 5px;border-radius:3px}
 .foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}.foot button{min-width:240px}#cart.note .chead,#cart.note h2,#cart.note #clist,#cart.note .bar{display:none}#cart button:disabled:not(.go){color:#5d6d78;background:#eceff1}
 .qr{display:block;width:min(100%,520px);height:auto;margin:8px auto;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px}
 .rxconf{background:var(--warnbg);border:1.5px solid var(--warnln);border-radius:var(--r);padding:12px 14px;margin:10px 0}
@@ -271,7 +271,7 @@ dialog::backdrop{background:rgba(11,28,39,.55);overflow:hidden;overscroll-behavi
 .db{padding:8px 16px 16px}.df{position:sticky;bottom:0;background:var(--top);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .pv{background:var(--top);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px;white-space:pre-line}
 #mbar{display:none}
-#print{padding:0 12px 80px}
+#print{padding:34px 12px 80px}
 .pg{width:7.5in;height:9.9in;background:#fff;margin:0 auto 18px;box-shadow:0 1px 8px #0004;outline:.3in solid #fff;display:flex;flex-direction:column;font:10.5pt/1.32 Arial,Helvetica,sans-serif;color:#000;overflow:hidden}
 .pg.land{width:10in;height:7.4in}
 .pg .hd{display:flex;gap:.15in;border-bottom:2px solid #000;padding-bottom:.07in}
@@ -297,7 +297,7 @@ dialog::backdrop{background:rgba(11,28,39,.55);overflow:hidden;overscroll-behavi
 .form .x.sm{font-size:11pt}.form .wr{white-space:nowrap}.form .wr.z{overflow-wrap:normal}.form .more{white-space:pre-line;font-weight:bold}
 .form .z{position:absolute;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:1180px){.pr{grid-template-columns:108px minmax(110px,.6fr) 66px 1.6fr;row-gap:6px}.pr>div,.item.pr>.actcol{grid-column:2/-1}.pr>div{justify-content:flex-start;flex-wrap:wrap}.pr>.rowacts [data-bqr]{margin-left:auto}.ph>:nth-child(n+5){display:none}}
-@media(max-width:1050px){.topmsg{display:flex}#story{position:static;max-height:none}#cols,#cols.nocart{grid-template-columns:220px minmax(0,1fr)}#cols.nostory,#cols.nostory.nocart{grid-template-columns:minmax(0,1fr)}#cart{grid-column:1/-1;position:static;max-height:none}}
+@media(max-width:1050px){.topmsg{display:flex}#cfoot .msgbox{display:none}#story{position:static;max-height:none}#cols,#cols.nocart{grid-template-columns:220px minmax(0,1fr)}#cols.nostory,#cols.nostory.nocart{grid-template-columns:minmax(0,1fr)}#cart{grid-column:1/-1;position:static;max-height:none}}
 body.demo-mode #story,body.demo-mode #cart{top:148px;max-height:calc(100vh - 160px)}
 @media(max-width:680px){#cols,#cols.nostory,#cols.nocart,#cols.nostory.nocart{grid-template-columns:minmax(0,1fr);padding:10px 8px 88px;gap:8px}
 #story{position:static;max-height:none;padding:10px}#form{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:center}#story label:first-of-type{margin-top:8px}#story .wide{grid-column:1/-1}#story input,#story select{margin:3px 0}
@@ -320,7 +320,7 @@ header{padding:4px 8px}header b{font-size:15px}header .sub{display:none}#lbar{ma
 .covsub{font-size:8pt;color:#333}.covwarn{border:2px solid #000;padding:6px 8px;margin:8px 0;font-size:9pt}
 .covlist{list-style:none;padding:0;margin:6px 0}.covlist li{padding:4px 0;border-bottom:1px solid #ccc;font-size:10pt}
 .covfoot{margin-top:auto;padding-top:8px;border-top:1px solid #000;font-size:8pt}
-.rtbl{width:100%;border-collapse:collapse;font-size:8.5pt;margin-top:6px}.rtbl th,.rtbl td{border:1px solid #000;padding:4px;vertical-align:top;text-align:left}.rround .rbedcol{text-align:center;vertical-align:middle}.rround .rbed{font-size:22pt;font-weight:900;line-height:1.05;letter-spacing:-.02em;text-transform:uppercase;margin-bottom:4px;overflow-wrap:anywhere}.rround .rbed.sm{font-size:15pt}.rround tr.rcourse td{background:#f7f7f7;border-top:1px dashed #666;border-bottom:2px solid #000;font-size:8pt;padding:4px 6px}
+.rtbl{width:100%;border-collapse:collapse;font-size:8.5pt;margin-top:6px}.rtbl th,.rtbl td{border:1px solid #000;padding:4px;vertical-align:top;text-align:left}.rround .rbedcol{text-align:center;vertical-align:middle}.rround .rbed{font-size:22pt;font-weight:900;line-height:1.05;letter-spacing:-.02em;text-transform:uppercase;margin-bottom:4px;overflow-wrap:anywhere}.rround .rbed.sm{font-size:16.5pt}.rround .rbed.xs{font-size:13.5pt}.rround tr.rcourse td{background:#f7f7f7;border-top:1px dashed #666;border-bottom:2px solid #000;font-size:8pt;padding:4px 6px}
 .calbox{border:2px solid #000;padding:.2in;height:100%;display:flex;flex-direction:column}.calrow{display:flex;gap:.25in;align-items:center;margin:10px 0}.calin{border:2px solid #000;display:grid;place-items:center;text-align:center;font:bold 8pt/1.2 Arial,Helvetica,sans-serif}
 .calgray{display:flex;gap:4px;margin:8px 0}.calgray span{flex:1;text-align:center;padding:6px 0;font:bold 8pt Arial,Helvetica,sans-serif;border:1px solid #000}
 .opstrip{display:inline-flex;gap:8px;flex-wrap:wrap;font-size:13px;background:var(--top);border:1px solid var(--line-soft);border-radius:999px;padding:3px 12px;margin-bottom:8px;color:var(--mute)}.opstrip b{color:var(--bar)}
@@ -14250,11 +14250,12 @@ function renderRoundingWorksheet() {
     const courseLine = (br.events || br.plan)
       ? `${br.events ? `<b>${br.eventsDay ? esc(br.eventsDay) : 'Event'}:</b> ${esc(br.events)}` : ''}${br.events && br.plan ? ' &nbsp;·&nbsp; ' : ''}${br.plan ? `<b>Plan/to-do${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}` : ''}`
       : `<span class="covsub"><b>Event:</b> ____________________________ &nbsp;&nbsp; <b>Plan/to-do:</b> ____________________________</span>`;
-    return `<tr class="rmain"><td style="height:0.9in"></td><td class="rbedcol"><div class="rbed${b.bed.length > 5 ? ' sm' : ''}">${esc(b.bed)}</div><div class="covsub">Stay ${esc(sc)}<br>Verify wristband</div></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
+    const rbedCls = b.bed.length >= 8 ? 'rbed xs' : b.bed.length >= 5 ? 'rbed sm' : 'rbed';
+    return `<tr class="rmain"><td style="height:0.9in"></td><td class="rbedcol"><div class="${rbedCls}">${esc(b.bed)}</div><div class="covsub">Stay ${esc(sc)}<br>Verify wristband</div></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
   });
   paginateTable(root, rows, () => el(`<div class="covhd"><b>ROUNDING WORKSHEET — VERIFY AGAINST CURRENT PAPER CHART</b><span class="pgnum"></span></div>
     <p class="covwarn"><b>NOT A COMPLETE MEDICATION LIST. CONFIDENTIAL — SHRED AFTER USE.</b> Printed ${esc(stamp())} · App v${APP_VERSION}</p>
-    <table class="rtbl rround"><thead><tr><th style="width:20%">Patient Sticker / Handwrite Name</th><th style="width:11%">Bed &amp; Stay</th><th style="width:20%">Allergies &amp; Weight</th><th style="width:25%">CC / PMH</th><th style="width:24%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg land'));
+    <table class="rtbl rround"><thead><tr><th style="width:19%">Patient Sticker / Handwrite Name</th><th style="width:13%">Bed &amp; Stay</th><th style="width:20%">Allergies &amp; Weight</th><th style="width:25%">CC / PMH</th><th style="width:23%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg land'));
 }
 
 function renderRecoveryWorksheet() {
@@ -17592,7 +17593,7 @@ function reconcile() { // before saving: never write over a newer stored copy
 const save = () => { if (wiped()) return; reconcile(); if (S.bed || hasContent(S)) { const was = packets().find(p => p.id === S.id); if (!was || core(was) !== core(S)) { S.ed = me(); S.edDev = device(); S.edAt = clock(); } if (JSON.stringify(S) !== localStorage.getItem(KEY + S.id)) put(S); try { sessionStorage.setItem(KEY + 'current', S.id); } catch {} } };
 function render() {
   if (typeof vaultBlocked === 'function' && vaultBlocked()) return;
-  stopTransfer();
+  stopTransfer(); incoming = []; rxExtra = null; rxLibWarn = null;
   $('#draft').hidden = !!REVIEWED;
   const isRN = typeof currentRole === 'function' && currentRole() === 'RN' && !document.querySelector('meta[name="icu-station"]');
   const actsList = isRN ? ACTS.filter(([k]) => !['orders', 'sets'].includes(k)) : ACTS;
@@ -17675,7 +17676,12 @@ function askBed() {
     : nf ? box(`<b>The saved details for this patient are different.</b><br>Saved for this patient: ${esc(facts(nf))}.<br>Yours: ${esc(facts(S))}.`, '<button id="theirs">Use saved</button><button id="keepmine">Keep mine</button>')
     : S.carried ? box(`Filled in from ${esc(when(S.carried))}. Re-check weight, kidney function and allergies.`, '<button id="newin">Different patient now</button>') : '';
   const k = h; if (S.bed) packets().filter(p => p.id !== S.id && bedKey(p.bed) === bedKey(S.bed) && openElsewhere(p)).forEach(p => { h += `<div class="warn"><b>${esc(p.ed || 'Someone')} is writing for this bed now</b> (${esc(contents(p))}, ${ago(p.edAt)}). Check with them first.</div>`; });
-  const now = $('#bedtabs [aria-current=true]'); if (now && now.parentElement.scrollWidth > now.parentElement.clientWidth) { now.parentElement.scrollLeft = Math.max(0, now.offsetLeft - now.parentElement.offsetLeft - 60); syncBedTabNav(); }
+  const now = $('#bedtabs [aria-current=true]');
+  if (now && now.parentElement.scrollWidth > now.parentElement.clientWidth + 2) {
+    const bt = now.parentElement, l = now.offsetLeft - bt.offsetLeft, r = l + now.offsetWidth;
+    if (l < bt.scrollLeft || r > bt.scrollLeft + bt.clientWidth) bt.scrollLeft = Math.max(0, l - 48);
+    syncBedTabNav();
+  }
   if ($('#bedask').dataset.h !== h) { $('#bedask').innerHTML = h; $('#bedask').dataset.h = h; $('#story').scrollTop = 0; }
   $('#bedask').dataset.k = k;
 }
@@ -17854,16 +17860,17 @@ function bedChoices() {
   return [...m].sort((a, b) => a[1].bed.localeCompare(b[1].bed, 'en', { numeric:true }));
 }
 function syncBedTabNav() {
-  const el = $('#bedtabs'), pr = $('#bedprev'), nx = $('#bednext');
+  const el = $('#bedtabs'), wrap = $('#bedtabswrap'), pr = $('#bedprev'), nx = $('#bednext');
   if (!el || !pr || !nx) return;
-  const over = el.scrollWidth > el.clientWidth + 2;
+  const avail = wrap ? wrap.clientWidth : el.clientWidth;
+  const over = el.scrollWidth > avail + 2;
   pr.hidden = nx.hidden = !over;
   if (over) { pr.disabled = el.scrollLeft <= 1; nx.disabled = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2; }
 }
 function renderBedBar() {
   const at = loc(), onHome = !at && !noBed() && shownTab() === 'beds' && !prev, isStn = !!document.querySelector('meta[name="icu-station"]'), rnOnly = isRNView();
   const prevX = $('#bedtabs') ? $('#bedtabs').scrollLeft : 0;
-  $('#bedbar').innerHTML = `${isStn ? '' : `<button id="homebtn" type="button" data-tab="beds" aria-current="${onHome}" title="Home: Patient List">${ic('home')}Patient List</button>`}<label for="loc">Bed</label><select id="loc">${noBed() ? `<option value="?" selected>${newBedText()}</option>` : ''}<option value="">All beds</option>${bedChoices().map(([k, x]) => `<option value="${esc(k)}" ${k === at ? 'selected' : ''}>${esc(x.bed)}${x.d ? ` (${x.d} unfinished)` : ''}${x.o ? ` (${x.o} to print)` : ''}</option>`).join('')}${rnOnly ? '' : '<option value="+">+ Add a bed</option>'}</select><span id="bedfacts">${at ? `<b>Allergies:</b> ${S.all ? esc(S.all) : '<mark>not entered</mark>'} · <b>${wt() ? num(wt()) + ' kg' : 'No weight'}</b>${S.renal ? ` · Kidneys: ${esc(S.renal)}` : ''}` : noBed() ? 'Type the bed number to write orders' : 'Choose a bed from the Patient List'}</span><div id="bedtabswrap"><button type="button" class="tabnav" id="bedprev" aria-label="Scroll bed tabs left" hidden>&#8249;</button><div id="bedtabs">${bedChoices().map(([k, x]) => `<button data-loc="${esc(k)}" aria-current="${k === at}">${esc(x.bed)}</button>`).join('')}${rnOnly ? '' : '<button class="addtab" data-loc="+" title="Add a bed">+ Add bed</button>'}</div><button type="button" class="tabnav" id="bednext" aria-label="Scroll bed tabs right" hidden>&#8250;</button></div>`;
+  $('#bedbar').innerHTML = `${isStn ? '' : `<button id="homebtn" type="button" data-tab="beds" aria-current="${onHome}" title="Home: Patient List">${ic('home')}Patient List</button>`}<label for="loc">Bed</label><select id="loc">${noBed() ? `<option value="?" selected>${newBedText()}</option>` : ''}<option value="">All beds</option>${bedChoices().map(([k, x]) => `<option value="${esc(k)}" ${k === at ? 'selected' : ''}>${esc(x.bed)}${x.d ? ` (${x.d} unfinished)` : ''}${x.o ? ` (${x.o} to print)` : ''}</option>`).join('')}${rnOnly ? '' : '<option value="+">+ Add a bed</option>'}</select><span id="bedfacts">${at ? `<b>Allergies:</b> ${S.all ? esc(S.all) : '<mark>not entered</mark>'} · <b>${wt() ? num(wt()) + ' kg' : 'No weight'}</b>${S.renal ? ` · Kidneys: ${esc(S.renal)}` : ''}` : noBed() ? 'Type the bed number to write orders' : 'Choose a bed from the Patient List'}</span><div id="bedtabswrap"><button type="button" class="tabnav" id="bedprev" aria-label="Scroll bed tabs left" hidden>&#8249;</button><div id="bedtabs">${bedChoices().map(([k, x]) => `<button data-loc="${esc(k)}" aria-label="Bed ${esc(x.bed)}" aria-current="${k === at}">${esc(x.bed)}</button>`).join('')}${rnOnly ? '' : '<button class="addtab" data-loc="+" title="Add a bed">+ Add bed</button>'}</div><button type="button" class="tabnav" id="bednext" aria-label="Scroll bed tabs right" hidden>&#8250;</button></div>`;
   const bt = $('#bedtabs');
   if (bt) {
     bt.scrollLeft = prevX;
@@ -18011,21 +18018,27 @@ function archive(id, sent) {
   put({ ...p, printed, stage:'archived', done: now, sent: !!sent, disposition: sent ? 'transferred' : 'printed' });
 }
 const isOkMsg = m => /^(Bed .+ saved|Accepted |Saved |Combined |Added |Hospital Course entry (appended|updated|addended)|Marked as handed off|Sent\.|\d+ orders? added)/.test(m || '');
+const canAutoDismiss = m => isOkMsg(m) && !/Review |Check that the receiving device|not printed here/i.test(m || '');
 const topMsgHtml = () => msg ? `<div class="warn topmsg${isOkMsg(msg) ? ' okmsg' : ''}" role="status"><span>${esc(msg)}</span><button type="button" class="ghost msgx" data-dismissmsg="1" aria-label="Dismiss message">&times;</button></div>` : '';
 let msgTimer = 0;
-function clearMsg(redraw) {
+function clearMsg(redraw, soft) {
   if (msgTimer) { clearTimeout(msgTimer); msgTimer = 0; }
   msg = ''; shown = { t:'', at:0 };
-  document.querySelectorAll('.topmsg, #cfoot .msgbox').forEach(el => el.remove());
+  if (soft) {
+    document.querySelectorAll('.topmsg').forEach(el => { el.classList.add('msg-faded'); el.setAttribute('aria-hidden', 'true'); });
+    document.querySelectorAll('#cfoot .msgbox').forEach(el => el.remove());
+  } else {
+    document.querySelectorAll('.topmsg, #cfoot .msgbox').forEach(el => el.remove());
+  }
   if (redraw) layout();
 }
 function armMsgTimer() {
   if (msgTimer) { clearTimeout(msgTimer); msgTimer = 0; }
   if (!msg) { shown = { t:'', at:0 }; return; }
   if (msg !== shown.t) shown = { t:msg, at:Date.now() };
-  if (isOkMsg(msg)) {
-    const snap = msg;
-    msgTimer = setTimeout(() => { if (msg === snap) clearMsg(true); }, 7000);
+  if (canAutoDismiss(msg)) {
+    const snap = msg, rem = Math.max(0, 10000 - (Date.now() - shown.at));
+    msgTimer = setTimeout(() => { if (msg === snap) clearMsg(false, true); }, rem);
   }
 }
 function renderCart() {
@@ -18427,7 +18440,7 @@ document.addEventListener('click', ev => {
   if (d.dismissmsg) { clearMsg(true); return; }
   if (d.loc !== undefined) switchBed(d.loc);
   else if (b.id === 'homebtn') { if (picks.size && !dropTicks()) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); if (opened && !picks.size) { save(); if (putBack()) { startNew(); } } if (loc() || noBed()) { tab = 'beds'; switchBed(''); } else { tab = 'beds'; adding = false; prev = null; render(); } toMain(); }
-  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); tab = d.tab; setQ = ''; prev = null; if (TABS.some(a => a[0] === tab)) adding = false; if (opened && !picks.size && TABS.some(a => a[0] === tab)) { save(); if (putBack()) { startNew(); } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
+  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); tab = d.tab; setQ = ''; prev = null; const isUnitTab = tab === 'help' || TABS.some(a => a[0] === tab); if (isUnitTab) adding = false; if (opened && !picks.size && isUnitTab) { save(); if (putBack()) { startNew(); } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
   else if (d.next) nextRequired();
   else if (b.id === 'storysave') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Bed demographics are read-only in Educational Demo mode.'); return; }
     if (denyRN('Adding or editing bed demographics')) return;
@@ -18715,11 +18728,37 @@ document.addEventListener('click', ev => {
     const isStn = !!document.querySelector('meta[name="icu-station"]');
     if (isStn && typeof log === 'function' && bits.length) log(`Received QR sync: ${bits.join(', ')}`);
     const hasExtra = !!(cRes.added || lRes.added || lRes.updated || rRes.added || bRes.added || bRes.merged || dRes.added || dRes.merged || prRes.marked);
-    if (!n && (lRes.added || lRes.updated) && !cRes.added && !dRes.added && !dRes.merged && !rRes.added && !bRes.added && loc()) tab = 'labs';
-    else if (!n && (dRes.added || dRes.merged) && !cRes.added && !lRes.added && !lRes.updated && !rRes.added && !bRes.added && loc()) tab = 'notes';
-    else if (!n && hasExtra) tab = isStn ? 'board' : 'beds';
-    else tab = 'outbox';
-    msg = bits.length ? `Accepted ${bits.join(', ')}.` : '0 new items added (already up to date).';
+    const acceptedEps = new Set(), acceptedBeds = new Set();
+    const noteTarget = (ep, bed) => {
+      const mEp = epMap.get(ep) || ep;
+      if (skipEps.has(ep) && !epMap.has(ep)) return;
+      if (mEp) acceptedEps.add(mEp);
+      const bName = bedMap.get(ep) || bed || (beds().find(x => x.ep === mEp) || {}).bed || '';
+      if (bName) acceptedBeds.add(bName);
+    };
+    if (n) remapped.forEach(p => noteTarget(p.ep, p.bed));
+    if (ex && (lRes.added || lRes.updated)) (ex.labs || []).forEach(x => noteTarget(x.ep, x.bed));
+    if (ex && (dRes.added || dRes.merged)) (ex.dnotes || []).forEach(x => noteTarget(x.ep, x.bed));
+    if (ex && cRes.added) (ex.course || []).forEach(x => noteTarget(x.ep, x.bed));
+    if (ex && (bRes.added || bRes.merged)) (ex.beds || []).forEach(x => noteTarget(x.ep, x.bed));
+    const onlyCurrentEp = !!loc() && acceptedEps.size === 1 && acceptedEps.has(S.ep);
+    let filterHint = '';
+    if (!n && (lRes.added || lRes.updated) && !cRes.added && !dRes.added && !dRes.merged && !rRes.added && !bRes.added && onlyCurrentEp) tab = 'labs';
+    else if (!n && (dRes.added || dRes.merged) && !cRes.added && !lRes.added && !lRes.updated && !rRes.added && !bRes.added && onlyCurrentEp) tab = 'notes';
+    else if (!n && hasExtra) {
+      if (loc() && !onlyCurrentEp && !picks.size) { save(); putBack(); startNew(); }
+      tab = isStn ? 'board' : 'beds';
+    } else {
+      const hasOtherBed = n > 0 && !!loc() && remapped.some(p => bedKey(p.bed) !== loc());
+      if (hasOtherBed) {
+        if (!picks.size) { save(); putBack(); startNew(); }
+        else filterHint = ' (filtered to current bed — press "Show all beds" to see imported packets)';
+      }
+      tab = 'outbox';
+    }
+    const bedNames = [...acceptedBeds];
+    const bedTag = !onlyCurrentEp && bedNames.length && bedNames.length <= 3 ? ` (${bedNames.map(b => 'Bed ' + b).join(', ')})` : '';
+    msg = bits.length ? `Accepted ${bits.join(', ')}${bedTag}${filterHint}.` : '0 new items added (already up to date).';
     if (!hasContent(S) && !bedProblem(S.bed)) { const freshCur = bedRec(S.bed); if (freshCur && freshCur.ep === S.ep) { FACTS.forEach(k => S[k] = freshCur[k] || ''); S.factsAt = freshCur.upd; } }
     renderStory(); render();
   }
@@ -18812,7 +18851,7 @@ $('#dlg').addEventListener('close', () => { renderCart(); setTimeout(() => { if 
 // The order list always fits between its top and the bottom of the window, so Save and Print stay on screen.
 function fitCart() { const c = $('#cart'); c.style.maxHeight = innerWidth > 1050 && !c.hidden ? Math.max(240, innerHeight - Math.max(132, c.getBoundingClientRect().top) - 10) + 'px' : ''; }
 addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', () => { fitCart(); syncBedTabNav(); });
-$('#bedbar').addEventListener('wheel', ev => { const bt = $('#bedtabs'); if (!bt || !ev.target.closest('#bedtabswrap') || bt.scrollWidth <= bt.clientWidth + 2) return; if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ev.preventDefault(); const dy = ev.deltaMode === 1 ? ev.deltaY * 32 : ev.deltaMode === 2 ? ev.deltaY * bt.clientWidth : ev.deltaY; bt.scrollLeft += dy; syncBedTabNav(); } }, { passive:false });
+$('#bedbar').addEventListener('wheel', ev => { if (ev.ctrlKey || ev.metaKey) return; const bt = $('#bedtabs'); if (!bt || !ev.target.closest('#bedtabswrap') || bt.scrollWidth <= bt.clientWidth + 2) return; if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ev.preventDefault(); const dy = ev.deltaMode === 1 ? ev.deltaY * 32 : ev.deltaMode === 2 ? ev.deltaY * bt.clientWidth : ev.deltaY; bt.scrollLeft += dy; syncBedTabNav(); } }, { passive:false });
 document.addEventListener('change', async ev => { if (ev.target.id !== 'rxfile' || !ev.target.files[0]) return; const r = { parts:new Map(), key:'' };
   if (ev.target.files[0].size < 100000 && collect(r, (await ev.target.files[0].text()).trim())) received(r.body); else $('#rxn').textContent = 'That is not a valid or supported transfer file.'; });
 function openBedCard(bed) {

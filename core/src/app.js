@@ -357,7 +357,7 @@ function reconcile() { // before saving: never write over a newer stored copy
 const save = () => { if (wiped()) return; reconcile(); if (S.bed || hasContent(S)) { const was = packets().find(p => p.id === S.id); if (!was || core(was) !== core(S)) { S.ed = me(); S.edDev = device(); S.edAt = clock(); } if (JSON.stringify(S) !== localStorage.getItem(KEY + S.id)) put(S); try { sessionStorage.setItem(KEY + 'current', S.id); } catch {} } };
 function render() {
   if (typeof vaultBlocked === 'function' && vaultBlocked()) return;
-  stopTransfer();
+  stopTransfer(); incoming = []; rxExtra = null; rxLibWarn = null;
   $('#draft').hidden = !!REVIEWED;
   const isRN = typeof currentRole === 'function' && currentRole() === 'RN' && !document.querySelector('meta[name="icu-station"]');
   const actsList = isRN ? ACTS.filter(([k]) => !['orders', 'sets'].includes(k)) : ACTS;
@@ -440,7 +440,12 @@ function askBed() {
     : nf ? box(`<b>The saved details for this patient are different.</b><br>Saved for this patient: ${esc(facts(nf))}.<br>Yours: ${esc(facts(S))}.`, '<button id="theirs">Use saved</button><button id="keepmine">Keep mine</button>')
     : S.carried ? box(`Filled in from ${esc(when(S.carried))}. Re-check weight, kidney function and allergies.`, '<button id="newin">Different patient now</button>') : '';
   const k = h; if (S.bed) packets().filter(p => p.id !== S.id && bedKey(p.bed) === bedKey(S.bed) && openElsewhere(p)).forEach(p => { h += `<div class="warn"><b>${esc(p.ed || 'Someone')} is writing for this bed now</b> (${esc(contents(p))}, ${ago(p.edAt)}). Check with them first.</div>`; });
-  const now = $('#bedtabs [aria-current=true]'); if (now && now.parentElement.scrollWidth > now.parentElement.clientWidth) { now.parentElement.scrollLeft = Math.max(0, now.offsetLeft - now.parentElement.offsetLeft - 60); syncBedTabNav(); }
+  const now = $('#bedtabs [aria-current=true]');
+  if (now && now.parentElement.scrollWidth > now.parentElement.clientWidth + 2) {
+    const bt = now.parentElement, l = now.offsetLeft - bt.offsetLeft, r = l + now.offsetWidth;
+    if (l < bt.scrollLeft || r > bt.scrollLeft + bt.clientWidth) bt.scrollLeft = Math.max(0, l - 48);
+    syncBedTabNav();
+  }
   if ($('#bedask').dataset.h !== h) { $('#bedask').innerHTML = h; $('#bedask').dataset.h = h; $('#story').scrollTop = 0; }
   $('#bedask').dataset.k = k;
 }
@@ -619,16 +624,17 @@ function bedChoices() {
   return [...m].sort((a, b) => a[1].bed.localeCompare(b[1].bed, 'en', { numeric:true }));
 }
 function syncBedTabNav() {
-  const el = $('#bedtabs'), pr = $('#bedprev'), nx = $('#bednext');
+  const el = $('#bedtabs'), wrap = $('#bedtabswrap'), pr = $('#bedprev'), nx = $('#bednext');
   if (!el || !pr || !nx) return;
-  const over = el.scrollWidth > el.clientWidth + 2;
+  const avail = wrap ? wrap.clientWidth : el.clientWidth;
+  const over = el.scrollWidth > avail + 2;
   pr.hidden = nx.hidden = !over;
   if (over) { pr.disabled = el.scrollLeft <= 1; nx.disabled = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2; }
 }
 function renderBedBar() {
   const at = loc(), onHome = !at && !noBed() && shownTab() === 'beds' && !prev, isStn = !!document.querySelector('meta[name="icu-station"]'), rnOnly = isRNView();
   const prevX = $('#bedtabs') ? $('#bedtabs').scrollLeft : 0;
-  $('#bedbar').innerHTML = `${isStn ? '' : `<button id="homebtn" type="button" data-tab="beds" aria-current="${onHome}" title="Home: Patient List">${ic('home')}Patient List</button>`}<label for="loc">Bed</label><select id="loc">${noBed() ? `<option value="?" selected>${newBedText()}</option>` : ''}<option value="">All beds</option>${bedChoices().map(([k, x]) => `<option value="${esc(k)}" ${k === at ? 'selected' : ''}>${esc(x.bed)}${x.d ? ` (${x.d} unfinished)` : ''}${x.o ? ` (${x.o} to print)` : ''}</option>`).join('')}${rnOnly ? '' : '<option value="+">+ Add a bed</option>'}</select><span id="bedfacts">${at ? `<b>Allergies:</b> ${S.all ? esc(S.all) : '<mark>not entered</mark>'} · <b>${wt() ? num(wt()) + ' kg' : 'No weight'}</b>${S.renal ? ` · Kidneys: ${esc(S.renal)}` : ''}` : noBed() ? 'Type the bed number to write orders' : 'Choose a bed from the Patient List'}</span><div id="bedtabswrap"><button type="button" class="tabnav" id="bedprev" aria-label="Scroll bed tabs left" hidden>&#8249;</button><div id="bedtabs">${bedChoices().map(([k, x]) => `<button data-loc="${esc(k)}" aria-current="${k === at}">${esc(x.bed)}</button>`).join('')}${rnOnly ? '' : '<button class="addtab" data-loc="+" title="Add a bed">+ Add bed</button>'}</div><button type="button" class="tabnav" id="bednext" aria-label="Scroll bed tabs right" hidden>&#8250;</button></div>`;
+  $('#bedbar').innerHTML = `${isStn ? '' : `<button id="homebtn" type="button" data-tab="beds" aria-current="${onHome}" title="Home: Patient List">${ic('home')}Patient List</button>`}<label for="loc">Bed</label><select id="loc">${noBed() ? `<option value="?" selected>${newBedText()}</option>` : ''}<option value="">All beds</option>${bedChoices().map(([k, x]) => `<option value="${esc(k)}" ${k === at ? 'selected' : ''}>${esc(x.bed)}${x.d ? ` (${x.d} unfinished)` : ''}${x.o ? ` (${x.o} to print)` : ''}</option>`).join('')}${rnOnly ? '' : '<option value="+">+ Add a bed</option>'}</select><span id="bedfacts">${at ? `<b>Allergies:</b> ${S.all ? esc(S.all) : '<mark>not entered</mark>'} · <b>${wt() ? num(wt()) + ' kg' : 'No weight'}</b>${S.renal ? ` · Kidneys: ${esc(S.renal)}` : ''}` : noBed() ? 'Type the bed number to write orders' : 'Choose a bed from the Patient List'}</span><div id="bedtabswrap"><button type="button" class="tabnav" id="bedprev" aria-label="Scroll bed tabs left" hidden>&#8249;</button><div id="bedtabs">${bedChoices().map(([k, x]) => `<button data-loc="${esc(k)}" aria-label="Bed ${esc(x.bed)}" aria-current="${k === at}">${esc(x.bed)}</button>`).join('')}${rnOnly ? '' : '<button class="addtab" data-loc="+" title="Add a bed">+ Add bed</button>'}</div><button type="button" class="tabnav" id="bednext" aria-label="Scroll bed tabs right" hidden>&#8250;</button></div>`;
   const bt = $('#bedtabs');
   if (bt) {
     bt.scrollLeft = prevX;
@@ -776,21 +782,27 @@ function archive(id, sent) {
   put({ ...p, printed, stage:'archived', done: now, sent: !!sent, disposition: sent ? 'transferred' : 'printed' });
 }
 const isOkMsg = m => /^(Bed .+ saved|Accepted |Saved |Combined |Added |Hospital Course entry (appended|updated|addended)|Marked as handed off|Sent\.|\d+ orders? added)/.test(m || '');
+const canAutoDismiss = m => isOkMsg(m) && !/Review |Check that the receiving device|not printed here/i.test(m || '');
 const topMsgHtml = () => msg ? `<div class="warn topmsg${isOkMsg(msg) ? ' okmsg' : ''}" role="status"><span>${esc(msg)}</span><button type="button" class="ghost msgx" data-dismissmsg="1" aria-label="Dismiss message">&times;</button></div>` : '';
 let msgTimer = 0;
-function clearMsg(redraw) {
+function clearMsg(redraw, soft) {
   if (msgTimer) { clearTimeout(msgTimer); msgTimer = 0; }
   msg = ''; shown = { t:'', at:0 };
-  document.querySelectorAll('.topmsg, #cfoot .msgbox').forEach(el => el.remove());
+  if (soft) {
+    document.querySelectorAll('.topmsg').forEach(el => { el.classList.add('msg-faded'); el.setAttribute('aria-hidden', 'true'); });
+    document.querySelectorAll('#cfoot .msgbox').forEach(el => el.remove());
+  } else {
+    document.querySelectorAll('.topmsg, #cfoot .msgbox').forEach(el => el.remove());
+  }
   if (redraw) layout();
 }
 function armMsgTimer() {
   if (msgTimer) { clearTimeout(msgTimer); msgTimer = 0; }
   if (!msg) { shown = { t:'', at:0 }; return; }
   if (msg !== shown.t) shown = { t:msg, at:Date.now() };
-  if (isOkMsg(msg)) {
-    const snap = msg;
-    msgTimer = setTimeout(() => { if (msg === snap) clearMsg(true); }, 7000);
+  if (canAutoDismiss(msg)) {
+    const snap = msg, rem = Math.max(0, 10000 - (Date.now() - shown.at));
+    msgTimer = setTimeout(() => { if (msg === snap) clearMsg(false, true); }, rem);
   }
 }
 function renderCart() {
@@ -1192,7 +1204,7 @@ document.addEventListener('click', ev => {
   if (d.dismissmsg) { clearMsg(true); return; }
   if (d.loc !== undefined) switchBed(d.loc);
   else if (b.id === 'homebtn') { if (picks.size && !dropTicks()) return; if (typeof confirmLeaveLabs === 'function' && !confirmLeaveLabs('')) return; if (typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); if (opened && !picks.size) { save(); if (putBack()) { startNew(); } } if (loc() || noBed()) { tab = 'beds'; switchBed(''); } else { tab = 'beds'; adding = false; prev = null; render(); } toMain(); }
-  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); tab = d.tab; setQ = ''; prev = null; if (TABS.some(a => a[0] === tab)) adding = false; if (opened && !picks.size && TABS.some(a => a[0] === tab)) { save(); if (putBack()) { startNew(); } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
+  else if (d.tab) { if (d.tab !== tab && typeof flushDailyNote === 'function' && !flushDailyNote(true)) return; clearMsg(false); tab = d.tab; setQ = ''; prev = null; const isUnitTab = tab === 'help' || TABS.some(a => a[0] === tab); if (isUnitTab) adding = false; if (opened && !picks.size && isUnitTab) { save(); if (putBack()) { startNew(); } } if (ACTS.some(a => a[0] === tab) && storyOpen) showStory(false); render(); toMain(); toAsk(); }
   else if (d.next) nextRequired();
   else if (b.id === 'storysave') { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Bed demographics are read-only in Educational Demo mode.'); return; }
     if (denyRN('Adding or editing bed demographics')) return;
@@ -1480,11 +1492,37 @@ document.addEventListener('click', ev => {
     const isStn = !!document.querySelector('meta[name="icu-station"]');
     if (isStn && typeof log === 'function' && bits.length) log(`Received QR sync: ${bits.join(', ')}`);
     const hasExtra = !!(cRes.added || lRes.added || lRes.updated || rRes.added || bRes.added || bRes.merged || dRes.added || dRes.merged || prRes.marked);
-    if (!n && (lRes.added || lRes.updated) && !cRes.added && !dRes.added && !dRes.merged && !rRes.added && !bRes.added && loc()) tab = 'labs';
-    else if (!n && (dRes.added || dRes.merged) && !cRes.added && !lRes.added && !lRes.updated && !rRes.added && !bRes.added && loc()) tab = 'notes';
-    else if (!n && hasExtra) tab = isStn ? 'board' : 'beds';
-    else tab = 'outbox';
-    msg = bits.length ? `Accepted ${bits.join(', ')}.` : '0 new items added (already up to date).';
+    const acceptedEps = new Set(), acceptedBeds = new Set();
+    const noteTarget = (ep, bed) => {
+      const mEp = epMap.get(ep) || ep;
+      if (skipEps.has(ep) && !epMap.has(ep)) return;
+      if (mEp) acceptedEps.add(mEp);
+      const bName = bedMap.get(ep) || bed || (beds().find(x => x.ep === mEp) || {}).bed || '';
+      if (bName) acceptedBeds.add(bName);
+    };
+    if (n) remapped.forEach(p => noteTarget(p.ep, p.bed));
+    if (ex && (lRes.added || lRes.updated)) (ex.labs || []).forEach(x => noteTarget(x.ep, x.bed));
+    if (ex && (dRes.added || dRes.merged)) (ex.dnotes || []).forEach(x => noteTarget(x.ep, x.bed));
+    if (ex && cRes.added) (ex.course || []).forEach(x => noteTarget(x.ep, x.bed));
+    if (ex && (bRes.added || bRes.merged)) (ex.beds || []).forEach(x => noteTarget(x.ep, x.bed));
+    const onlyCurrentEp = !!loc() && acceptedEps.size === 1 && acceptedEps.has(S.ep);
+    let filterHint = '';
+    if (!n && (lRes.added || lRes.updated) && !cRes.added && !dRes.added && !dRes.merged && !rRes.added && !bRes.added && onlyCurrentEp) tab = 'labs';
+    else if (!n && (dRes.added || dRes.merged) && !cRes.added && !lRes.added && !lRes.updated && !rRes.added && !bRes.added && onlyCurrentEp) tab = 'notes';
+    else if (!n && hasExtra) {
+      if (loc() && !onlyCurrentEp && !picks.size) { save(); putBack(); startNew(); }
+      tab = isStn ? 'board' : 'beds';
+    } else {
+      const hasOtherBed = n > 0 && !!loc() && remapped.some(p => bedKey(p.bed) !== loc());
+      if (hasOtherBed) {
+        if (!picks.size) { save(); putBack(); startNew(); }
+        else filterHint = ' (filtered to current bed — press "Show all beds" to see imported packets)';
+      }
+      tab = 'outbox';
+    }
+    const bedNames = [...acceptedBeds];
+    const bedTag = !onlyCurrentEp && bedNames.length && bedNames.length <= 3 ? ` (${bedNames.map(b => 'Bed ' + b).join(', ')})` : '';
+    msg = bits.length ? `Accepted ${bits.join(', ')}${bedTag}${filterHint}.` : '0 new items added (already up to date).';
     if (!hasContent(S) && !bedProblem(S.bed)) { const freshCur = bedRec(S.bed); if (freshCur && freshCur.ep === S.ep) { FACTS.forEach(k => S[k] = freshCur[k] || ''); S.factsAt = freshCur.upd; } }
     renderStory(); render();
   }
@@ -1577,7 +1615,7 @@ $('#dlg').addEventListener('close', () => { renderCart(); setTimeout(() => { if 
 // The order list always fits between its top and the bottom of the window, so Save and Print stay on screen.
 function fitCart() { const c = $('#cart'); c.style.maxHeight = innerWidth > 1050 && !c.hidden ? Math.max(240, innerHeight - Math.max(132, c.getBoundingClientRect().top) - 10) + 'px' : ''; }
 addEventListener('scroll', fitCart, { passive:true }); addEventListener('resize', () => { fitCart(); syncBedTabNav(); });
-$('#bedbar').addEventListener('wheel', ev => { const bt = $('#bedtabs'); if (!bt || !ev.target.closest('#bedtabswrap') || bt.scrollWidth <= bt.clientWidth + 2) return; if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ev.preventDefault(); const dy = ev.deltaMode === 1 ? ev.deltaY * 32 : ev.deltaMode === 2 ? ev.deltaY * bt.clientWidth : ev.deltaY; bt.scrollLeft += dy; syncBedTabNav(); } }, { passive:false });
+$('#bedbar').addEventListener('wheel', ev => { if (ev.ctrlKey || ev.metaKey) return; const bt = $('#bedtabs'); if (!bt || !ev.target.closest('#bedtabswrap') || bt.scrollWidth <= bt.clientWidth + 2) return; if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) { ev.preventDefault(); const dy = ev.deltaMode === 1 ? ev.deltaY * 32 : ev.deltaMode === 2 ? ev.deltaY * bt.clientWidth : ev.deltaY; bt.scrollLeft += dy; syncBedTabNav(); } }, { passive:false });
 document.addEventListener('change', async ev => { if (ev.target.id !== 'rxfile' || !ev.target.files[0]) return; const r = { parts:new Map(), key:'' };
   if (ev.target.files[0].size < 100000 && collect(r, (await ev.target.files[0].text()).trim())) received(r.body); else $('#rxn').textContent = 'That is not a valid or supported transfer file.'; });
 function openBedCard(bed) {

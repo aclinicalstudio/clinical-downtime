@@ -653,11 +653,12 @@ function renderRoundingWorksheet() {
     const courseLine = (br.events || br.plan)
       ? `${br.events ? `<b>${br.eventsDay ? esc(br.eventsDay) : 'Event'}:</b> ${esc(br.events)}` : ''}${br.events && br.plan ? ' &nbsp;·&nbsp; ' : ''}${br.plan ? `<b>Plan/to-do${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}` : ''}`
       : `<span class="covsub"><b>Event:</b> ____________________________ &nbsp;&nbsp; <b>Plan/to-do:</b> ____________________________</span>`;
-    return `<tr class="rmain"><td style="height:0.9in"></td><td class="rbedcol"><div class="rbed${b.bed.length > 5 ? ' sm' : ''}">${esc(b.bed)}</div><div class="covsub">Stay ${esc(sc)}<br>Verify wristband</div></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
+    const rbedCls = b.bed.length >= 8 ? 'rbed xs' : b.bed.length >= 5 ? 'rbed sm' : 'rbed';
+    return `<tr class="rmain"><td style="height:0.9in"></td><td class="rbedcol"><div class="${rbedCls}">${esc(b.bed)}</div><div class="covsub">Stay ${esc(sc)}<br>Verify wristband</div></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
   });
   paginateTable(root, rows, () => el(`<div class="covhd"><b>ROUNDING WORKSHEET — VERIFY AGAINST CURRENT PAPER CHART</b><span class="pgnum"></span></div>
     <p class="covwarn"><b>NOT A COMPLETE MEDICATION LIST. CONFIDENTIAL — SHRED AFTER USE.</b> Printed ${esc(stamp())} · App v${APP_VERSION}</p>
-    <table class="rtbl rround"><thead><tr><th style="width:20%">Patient Sticker / Handwrite Name</th><th style="width:11%">Bed &amp; Stay</th><th style="width:20%">Allergies &amp; Weight</th><th style="width:25%">CC / PMH</th><th style="width:24%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg land'));
+    <table class="rtbl rround"><thead><tr><th style="width:19%">Patient Sticker / Handwrite Name</th><th style="width:13%">Bed &amp; Stay</th><th style="width:20%">Allergies &amp; Weight</th><th style="width:25%">CC / PMH</th><th style="width:23%">Rounding Notes (Handwrite)</th></tr></thead><tbody></tbody></table>`, 'pg land'));
 }
 
 function renderRecoveryWorksheet() {
