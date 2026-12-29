@@ -1,7 +1,7 @@
 <!-- Clinical Downtime | Copyright (C) 2026 AClinical Studio / A Clinical Workspace (https://aclinicaltool.com) | GNU AGPLv3 (see LICENSE & NOTICE) -->
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wLSRkgsuKT9l0gWB9R0YXzLUCukKiV6w31jsnskfoIk='; style-src 'unsafe-inline'; img-src data: blob:; media-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BgUKRLOHxYavExQSnuxiZ+PanhHz5kex2wieMrYr4tM='; style-src 'unsafe-inline'; img-src data: blob:; media-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Clinical Downtime — Interactive Educational Demo</title>
@@ -162,13 +162,21 @@ h2{font-size:19px;font-weight:700;letter-spacing:-.015em;margin:0 0 8px;color:va
 .dn-seg{display:inline-flex;background:var(--top);border:1px solid var(--line);border-radius:7px;padding:2px;gap:2px}
 .dn-seg button{border:0;background:transparent;min-height:32px;padding:4px 12px;border-radius:5px;font-size:13.5px;font-weight:600;color:var(--mute)}
 .dn-seg button[aria-pressed=true]{background:var(--act);color:#fff}
-.dn-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.dn-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--mute);margin-bottom:10px}
+.dn-dtlbl{display:inline-flex;align-items:center;gap:4px;margin:0;color:var(--ink);font-weight:600}
+.dn-dtlbl input{width:auto;min-height:28px;padding:2px 6px;font-size:13px}
+.dn-req{color:var(--bad);margin-left:1px}.dn-req-miss{border-color:var(--bad)!important;background:var(--badbg)!important}
+.dn-nowbtn{min-height:28px;padding:2px 9px;font-size:12.5px}
+.dn-prt-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1.5px solid #000;padding-bottom:3px;margin-bottom:4px}
+.dn-prt-top h1{margin:0!important}.dn-prt-dt{font-size:10.5pt;white-space:nowrap}
 .dn-sec{margin:0 0 10px}.dn-sec label{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:700;color:var(--bar);margin:0 0 3px}.dn-sec label span{font-size:11.5px;font-weight:500;color:var(--mute)}
-.dn-sec textarea{min-height:66px;resize:vertical;font-size:14px;line-height:1.4}
-.dn-sec textarea.tall{min-height:110px}
+.dn-sec textarea{min-height:44px;overflow-y:hidden;resize:none;font-size:14px;line-height:1.4}
+.dn-sec textarea.tall{min-height:96px}
 .dn-attest{margin:4px 0 0;font-size:12px;line-height:1.38;color:var(--mute)}
 .dn-attest-prt{font-size:8pt;line-height:1.25;font-style:italic;color:#222}
-.citem-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.item.cediting{background:var(--sel);border-radius:6px;padding:8px 10px;border:1px solid var(--act)}
+.dn-unsaved{color:var(--bad);font-weight:700}.dn-inline-err{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--bad)}
+.citem-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}.citem-ev{flex:1 1 240px;min-width:0}.citem-m{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto}.citem-m button{min-height:28px;padding:2px 9px;font-size:12.5px}.citem-plan{margin-top:4px;padding-left:10px;border-left:2px solid var(--line);color:var(--ink)}.item.cediting{background:var(--sel);border-radius:6px;padding:8px 10px;border:1px solid var(--act)}.item.citem-cf{border-left:3px solid var(--bad);padding-left:8px}
+.cdate-row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:6px}.cdate-fld{flex:1 1 160px;min-width:130px}.campm-fld{flex:none}.campm-lbl{display:block;font-size:14px;font-weight:600;color:var(--bar);margin:0 0 4px}#cform textarea{overflow-y:hidden;resize:none;line-height:1.4}.cprt-ev{margin-top:6px}.cprt-plan{margin:2px 0 4px 12px}
 .dn-tray{margin-top:16px;background:var(--top);border:1px dashed var(--line);border-radius:var(--r);padding:12px 14px}
 .dn-tray h3{margin:0 0 4px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
 .dn-ref{background:#fff;border:1px solid var(--line-soft);border-radius:6px;padding:8px 10px;margin-top:8px}
@@ -272,7 +280,7 @@ dialog::backdrop{background:rgba(11,28,39,.55);overflow:hidden;overscroll-behavi
 .form img{position:absolute;inset:0;width:100%;height:100%}.form.txt img{visibility:hidden}
 .tr{display:grid;max-width:4.9in;grid-template-columns:1.7fr repeat(6,1fr);text-align:center}.tr b{font-weight:normal}.tr b:first-child{text-align:left}.ln2{display:block}.tr.t2,.tr.t3{text-align:left;max-width:none;column-gap:.1in}.tr.t2{grid-template-columns:1fr 4fr}.tr.t3{grid-template-columns:1.1fr 1.7fr 2.8fr}
 .form .st{font-weight:bold;text-align:center}
-.form .z{white-space:pre-line}.form .nt{font-size:11pt;line-height:.2in;white-space:pre;overflow:visible}.form .nt.b{font-weight:bold}.form .nt.c{text-align:center;font-size:11pt}.form .ccfine{font-size:7pt;line-height:1.22;font-style:italic;color:#222;white-space:normal}.form .ln1 .fill{display:inline-block;border-bottom:1px solid #000}.form .cert h1{font-size:13pt;margin:0}.form .cert{white-space:normal}.form .nf{text-align:right;font-weight:normal}
+.form .z{white-space:pre-line}.form .nt{font-size:11pt;line-height:.2in;white-space:pre;overflow:visible}.form .nt.b{font-weight:bold}.form .nt.c{text-align:center;font-size:11pt}.form .ccfine{font-size:6.5pt;line-height:1.18;font-style:italic;color:#222;white-space:normal}.form .ln1 .fill{display:inline-block;border-bottom:1px solid #000}.form .cert h1{font-size:13pt;margin:0}.form .cert{white-space:normal}.form .nf{text-align:right;font-weight:normal}
 .form .strip{position:absolute;left:.4in;right:.4in;bottom:.25in;font:bold 6pt/1.15 Arial,Helvetica,sans-serif;background:#fff;display:flex;justify-content:space-between;align-items:center}.form .strip b{font-size:13pt;line-height:1;white-space:nowrap}.form .strip span{text-align:right}
 .form .x{position:absolute;transform:translate(-50%,-50%);font:bold 12pt/1 Arial,Helvetica,sans-serif}
 .form .x.sm{font-size:11pt}.form .wr{white-space:nowrap}.form .wr.z{overflow-wrap:normal}.form .more{white-space:pre-line;font-weight:bold}
@@ -369,108 +377,214 @@ header nav button[aria-current="page"] { background: #f0fdfa; color: #134e4a; bo
 #homebtn:hover, #bedtabs button:hover { background: #227872; }
 #draft { background: #fef3c7; color: #78350f; border-bottom: 2px solid #d97706; font-weight: 700; }
 
-/* Educational Demo Pack — synchronous CSS screen & print watermarks + 6-step Hands-on Walkthrough */
-html { scroll-padding-top: var(--demo-bh, 30px); }
+/* Educational Demo Pack — decluttered top chrome, synchronous CSS print watermarks & 5-beat spotlight tour */
+html { scroll-padding-top: var(--demo-bh, 36px); }
 
+/* Single compact sticky demo bar (replaces old multi-banner stack) */
 #demobanner {
   position: sticky; top: 0; z-index: 900;
-  background: #991b1b; color: #fff; text-align: center;
-  padding: 5px 10px; font-weight: 800; font-size: 13px; line-height: 1.3; letter-spacing: .04em;
+  background: #991b1b; color: #fff;
+  padding: 5px 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 6px 12px;
   border-bottom: 2px solid #fca5a5;
+  box-shadow: 0 1px 4px rgba(127, 29, 29, .24);
 }
-#demostudio {
-  background: #0f3d39; color: #ecfdf5; border-bottom: 1px solid #14b8a6;
-  padding: 5px 12px; display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: space-between; gap: 6px 14px; font-size: 12.5px;
+#demobanner .db-msg {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-weight: 800; font-size: 12.5px; line-height: 1.25; letter-spacing: .035em;
 }
-#demostudio .dsbrand { display: inline-flex; align-items: center; gap: 7px; }
-#demostudio .dsmark { flex: none; border-radius: 3px; }
-#demostudio .dslinks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-#demostudio a { color: #99f6e4; font-weight: 600; text-decoration: none; }
-#demostudio a:hover { color: #fff; text-decoration: underline; }
-#demostudio button {
-  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35);
-  color: #f0fdfa; border-radius: 999px; padding: 2px 10px; min-height: 26px;
-  font-size: 12px; font-weight: 600; cursor: pointer;
+#demobanner .db-dot {
+  width: 8px; height: 8px; border-radius: 999px; flex: none;
+  background: #fde047; box-shadow: 0 0 0 2px rgba(253, 224, 71, .35);
 }
-#demostudio button:hover { background: rgba(255,255,255,.26); color: #fff; border-color: #99f6e4; }
+#demobanner .db-acts {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+}
+#demobanner button {
+  border-radius: 999px; padding: 3px 11px; min-height: 26px;
+  font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap;
+}
+#demotourbtn {
+  background: #fef3c7; border: 1px solid #f59e0b; color: #78350f;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+}
+#demotourbtn:hover:not(:disabled) { background: #fde68a; border-color: #fbbf24; color: #451a03; }
+#demotourbtn.is-active { background: #f59e0b; border-color: #fde68a; color: #1c1917; }
+#demoreset {
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .4); color: #fff;
+}
+#demoreset:hover:not(:disabled) { background: rgba(255, 255, 255, .26); border-color: #fff; color: #fff; }
 
-/* 6-Step Interactive Hands-on Walkthrough bar */
-#demotour {
-  background: #fffbeb; border-bottom: 1px solid #f59e0b; padding: 6px 12px;
-  font-size: 13px; color: #78350f; display: flex; flex-direction: column; gap: 6px;
-}
-#demotour.is-collapsed { padding: 4px 12px; }
-#demotour.is-collapsed .dt-hide-col { display: none; }
-#demotour .dt-head {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
-}
-#demotour .dt-title b { color: #92400e; }
-#demotour .dt-sub { color: #92400e; font-size: 12px; opacity: .88; }
-#demotour .dt-ind {
-  display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
-  border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
-}
-#demotour .dt-nav {
-  margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px;
-}
-#demotour.is-collapsed .dt-nav { margin-left: 0; }
-#demotour .dt-body { display: flex; flex-direction: column; gap: 5px; }
-#demotour .dt-body[hidden],
-#demotour .dt-endacts[hidden] { display: none !important; }
-#demotour .dt-endacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 2px; }
-#demotour .dt-endacts a { color: #0f3d39; font-weight: 700; text-decoration: underline; font-size: 12.5px; }
-#demotour .dt-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-#demotour button {
-  background: #fff; border: 1px solid #d97706; color: #92400e; border-radius: 6px;
-  padding: 4px 9px; min-height: 28px; font-size: 12px; line-height: 1.2; cursor: pointer; font-weight: 600;
-}
-#demotour button:hover:not(:disabled) { background: #fef3c7; border-color: #b45309; }
-#demotour button:disabled { opacity: .45; cursor: default; }
-#demotour button[data-tour].active {
-  background: #b45309; border-color: #92400e; color: #fff;
-  box-shadow: 0 1px 2px rgba(120, 53, 15, .25);
-}
-#demotour button[data-tour].active:hover { background: #92400e; color: #fff; }
-#demotour button#demotoggle {
-  background: #fef3c7; border-color: #d97706; color: #78350f;
-}
-#demotour button.reset {
-  background: #fef2f2; border-color: #dc2626; color: #991b1b;
-}
-#demotour button.reset:hover:not(:disabled) { background: #fee2e2; border-color: #991b1b; }
-#demotour .dt-prompt {
-  margin: 0; font-size: 12.5px; line-height: 1.35; color: #78350f;
-  background: rgba(255, 255, 255, .75); border-left: 3px solid #d97706;
-  padding: 4px 9px; border-radius: 0 4px 4px 0;
-}
+/* Declutter stacked duplicate banners in demo mode (sticky #demobanner already carries the safety notice) */
+body.demo-mode #draft,
+body.demo-mode #idwarn,
+body.demo-mode #idstrip { display: none !important; }
 
 /* Keep sticky app chrome cleanly offset below sticky #demobanner (zero overlap at all widths) */
-body.demo-mode #draft { display: none !important; }
-body.demo-mode #wsp { top: var(--demo-bh, 30px); }
+body.demo-mode #wsp { top: var(--demo-bh, 36px); }
 body.demo-mode #story,
 body.demo-mode #cart {
-  top: calc(var(--demo-bh, 30px) + 96px);
-  max-height: calc(100vh - var(--demo-bh, 30px) - 108px);
+  top: calc(var(--demo-bh, 36px) + 92px);
+  max-height: calc(100vh - var(--demo-bh, 36px) - 104px);
+}
+/* Keep Optical QR canvas + toggle chips cleanly framed with room for spotlight card on desktop & mobile */
+body.demo-mode #txbox { max-width: 640px; }
+body.demo-mode #txbox .qr { width: min(100%, 280px); }
+
+/* Anchored Interactive Spotlight / Coach-Mark Overlay */
+#demospot-overlay {
+  position: fixed; inset: 0; z-index: 920; pointer-events: none;
+}
+#demospot-scrim {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+}
+#demospot-shade {
+  fill: rgba(11, 28, 39, .58);
+  transition: opacity .18s ease;
+}
+#demospot-ring {
+  position: fixed; border-radius: 10px; pointer-events: none;
+  border: 2.5px solid #fbbf24;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, .3), 0 0 22px rgba(251, 191, 36, .55);
+  transition: left .18s ease, top .18s ease, width .18s ease, height .18s ease;
+  animation: demoSpotPulse 2.2s ease-in-out infinite;
+}
+@keyframes demoSpotPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, .28), 0 0 18px rgba(251, 191, 36, .48); }
+  50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, .38), 0 0 26px rgba(251, 191, 36, .68); }
+}
+
+/* Floating Coach-Mark Card (top-layer popover="manual" with fixed fallback) */
+#demospot {
+  position: fixed; inset: auto; margin: 0; z-index: 950;
+  width: min(338px, calc(100vw - 20px));
+  max-width: calc(100vw - 20px);
+  padding: 12px 14px;
+  border: 1.5px solid #0f766e;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #112422;
+  box-shadow: 0 14px 36px rgba(11, 28, 39, .34), 0 0 0 1px rgba(15, 118, 110, .12);
+  display: flex; flex-direction: column; gap: 7px;
+  overflow: visible;
+  font-size: 13.5px; line-height: 1.38;
+}
+#demospot:popover-open { display: flex; }
+#demospot .ds-arrow {
+  position: absolute; width: 12px; height: 12px;
+  background: #ffffff; border: 1.5px solid #0f766e;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+#demospot[data-side="bottom"] .ds-arrow {
+  top: -7px; margin-left: -6px; border-right: 0; border-bottom: 0;
+}
+#demospot[data-side="top"] .ds-arrow {
+  bottom: -7px; margin-left: -6px; border-left: 0; border-top: 0;
+}
+#demospot[data-side="right"] .ds-arrow {
+  left: -7px; margin-top: -6px; border-top: 0; border-right: 0;
+}
+#demospot[data-side="left"] .ds-arrow {
+  right: -7px; margin-top: -6px; border-bottom: 0; border-left: 0;
+}
+#demospot[data-side="none"] .ds-arrow { display: none; }
+
+#demospot .ds-top {
+  display: flex; align-items: center; gap: 8px;
+}
+#demospot .ds-step {
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  background: #e6f6f3; color: #0f766e; border: 1px solid #99f6e4;
+  border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+}
+#demospot .ds-dots {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: auto;
+}
+#demospot .ds-dot {
+  width: 22px; height: 22px; min-height: 22px; padding: 0;
+  border-radius: 999px; border: 1px solid #cbd5e1;
+  background: #f8fafc; color: #475569;
+  font-size: 11px; font-weight: 700; line-height: 1;
+  display: inline-grid; place-items: center;
+}
+#demospot .ds-dot:hover { border-color: #0f766e; background: #f0fdfa; color: #0f766e; }
+#demospot .ds-dot.active {
+  background: #0f766e; border-color: #0f766e; color: #fff;
+}
+#demospot .ds-x {
+  width: 26px; height: 26px; min-height: 26px; padding: 0;
+  border: 0; border-radius: 6px; background: transparent; color: #64748b;
+  font-size: 18px; line-height: 1; display: inline-grid; place-items: center;
+}
+#demospot .ds-x:hover { background: #f1f5f9; color: #0f172a; }
+
+#demospot .ds-title {
+  margin: 0; font-size: 15px; font-weight: 800; color: #134e4a; letter-spacing: -.01em;
+}
+#demospot .ds-desc {
+  margin: 0; font-size: 13.5px; color: #1e293b;
+}
+#demospot .ds-act {
+  margin: 0; font-size: 12.5px; font-weight: 600; color: #78350f;
+  background: #fffbeb; border: 1px solid #fcd34d; border-left: 3px solid #f59e0b;
+  border-radius: 6px; padding: 5px 9px;
+}
+#demospot .ds-act.is-done {
+  color: #14532d; background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a;
+}
+
+#demospot .ds-foot {
+  display: flex; align-items: center; gap: 6px; margin-top: 2px;
+}
+#demospot .ds-foot button {
+  min-height: 32px; padding: 4px 11px; font-size: 12.5px; font-weight: 700; border-radius: 7px;
+}
+#demospot #demospot-prev {
+  background: #f8fafc; border-color: #cbd5e1; color: #334155;
+}
+#demospot #demospot-prev:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+#demospot .ds-next,
+#demospot .ds-done.ds-primary {
+  background: #0f766e; border-color: #0f766e; color: #fff; margin-left: auto;
+}
+#demospot .ds-next:hover,
+#demospot .ds-done.ds-primary:hover { background: #0d625b; border-color: #0d625b; color: #fff; }
+#demospot .ds-done:not(.ds-primary) {
+  background: transparent; border-color: transparent; color: #64748b; padding: 4px 7px;
+}
+#demospot .ds-done:not(.ds-primary):hover { background: #f1f5f9; color: #0f172a; }
+#demospot #demospot-gh {
+  font-size: 12px; font-weight: 700; color: #0f766e; text-decoration: underline; margin-left: 4px; white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #demospot-ring { animation: none; transition: none; }
+  #demospot-shade { transition: none; }
 }
 
 @media (max-width: 680px) {
-  #demobanner { font-size: 11.5px; padding: 4px 8px; letter-spacing: .02em; }
-  #demostudio { padding: 4px 8px; gap: 4px 8px; font-size: 11.5px; }
-  #demostudio button { min-height: 24px; padding: 2px 8px; font-size: 11px; }
-  #demotour { padding: 5px 8px; gap: 5px; font-size: 12px; }
-  #demotour .dt-head { gap: 4px 6px; }
-  #demotour .dt-nav { margin-left: 0; width: 100%; }
-  #demotour.is-collapsed .dt-nav { width: auto; }
-  #demotour button { padding: 4px 8px; min-height: 30px; font-size: 11.5px; }
-  #demotour .dt-steps { flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
-  #demotour .dt-steps button { flex: none; white-space: nowrap; }
-  #demotour .dt-prompt { font-size: 12px; padding: 4px 8px; }
+  #demobanner { padding: 4px 8px; gap: 4px 8px; justify-content: center; }
+  #demobanner .db-msg { font-size: 10.8px; letter-spacing: .015em; text-align: center; }
+  #demobanner .db-acts { margin-left: 0; }
+  #demobanner button { min-height: 26px; padding: 3px 10px; font-size: 11.5px; }
+  body.demo-mode #txbox { max-width: none; }
+  body.demo-mode #txbox .pqrbar { padding: 5px 8px; margin: 4px 0; }
+  body.demo-mode #txbox .pqrbar .chips { gap: 4px; }
+  body.demo-mode #txbox .qrchip { min-height: 28px; padding: 2px 8px; font-size: 12px; }
+  body.demo-mode #txbox .warn { padding: 5px 8px; margin: 4px 0; font-size: 12px; line-height: 1.3; }
+  body.demo-mode #txbox p { margin: 4px 0; font-size: 12.5px; line-height: 1.3; }
+  body.demo-mode #txbox .qr { width: min(100%, 190px); margin: 4px auto; }
+  #demospot { padding: 10px 12px; gap: 6px; font-size: 13px; }
+  #demospot .ds-title { font-size: 14px; }
+  #demospot .ds-desc { font-size: 13px; }
+  #demospot .ds-act { font-size: 12px; padding: 4px 8px; }
 }
 
 /* Synchronous CSS watermarks: impossible to beat with synchronous window.print() and fits cleanly inside printable margins */
 @media screen {
-  body.demo-mode #print { padding-top: 26px; }
+  body.demo-mode #print { padding-top: 22px; }
 }
 body.demo-mode #print .pg { position: relative; }
 body.demo-mode #print .pg:not(.form) { padding-top: 0.34in; }
@@ -490,7 +604,7 @@ body.demo-mode #print .pg::after {
   border: 2.5px solid rgba(185, 28, 28, .24); padding: 6px 14px; max-width: 7.2in;
 }
 @media print {
-  #demobanner, #demostudio, #demotour { display: none !important; }
+  #demobanner, #demospot-overlay, #demospot { display: none !important; }
   body.demo-mode #print .pg::before,
   body.demo-mode #print .pg::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
@@ -13309,7 +13423,7 @@ async function encodePackets(list, extra = null) { // first character says wheth
     if (sortedL.length) payload.labs = sortedL.slice(-300);
   }
   if (extra && Array.isArray(extra.printed) && extra.printed.length) {
-    const cleanP = extra.printed.map(cleanPrintedReceipt).filter(Boolean).slice(-80);
+    const cleanP = extra.printed.map(cleanPrintedReceipt).filter(Boolean).sort((a, b) => (b.done || 0) - (a.done || 0)).slice(0, 80);
     if (cleanP.length) payload.printed = cleanP;
   }
   const raw = new TextEncoder().encode(JSON.stringify(payload));
@@ -13326,7 +13440,9 @@ function cleanCourseEntry(e) {
   const t = Number.isFinite(e.t) && e.t > 0 && e.t <= clock() + 864e5 ? e.t : clock();
   const upd = Number.isFinite(e.upd) && e.upd > 0 && e.upd <= clock() + 864e5 ? e.upd : 0;
   const edBy = /^[A-Z]{2,4}$/.test(e.edBy) ? e.edBy : '';
-  const out = { entryId:e.entryId, ep:e.ep, bed:s(e.bed, 10), day:s(e.day, 20), t, ...(upd ? { upd } : {}), ...(edBy ? { edBy } : {}), by: /^[A-Z]{2,4}$/.test(e.by) ? e.by : '', role: e.role === 'RN' ? 'RN' : 'MD/APP', events:s(e.events, 600), progress:s(e.progress, 1200), plan:s(e.plan, 800) };
+  const ampm = e.ampm === 'AM' || e.ampm === 'PM' ? e.ampm : '';
+  const slotT = Number.isFinite(e.slotT) && e.slotT > 0 && e.slotT <= clock() + 366 * 864e5 ? e.slotT : 0;
+  const out = { entryId:e.entryId, ep:e.ep, bed:s(e.bed, 10), day:s(e.day, 20), ...(ampm ? { ampm } : {}), ...(slotT ? { slotT } : {}), ...(e.conflict ? { conflict: 1 } : {}), t, ...(upd ? { upd } : {}), ...(edBy ? { edBy } : {}), by: /^[A-Z]{2,4}$/.test(e.by) ? e.by : '', role: e.role === 'RN' ? 'RN' : 'MD/APP', events:s(e.events, 1500), ...(e.progress ? { progress:s(e.progress, 1200) } : {}), plan:s(e.plan, 1000) };
   if (!out.events && !out.progress && !out.plan) return null;
   const probe = { bed:out.bed, wt:'', ht:'', all:'', renal:'', orders:[{ n:'', v:{ a:out.events, b:out.progress, c:out.plan, d:out.day } }], notes:{} };
   if (typeof idHits === 'function' && idHits(probe).length) return null; // drop identifier-flagged course entries (including day)
@@ -13370,15 +13486,17 @@ function cleanDailyNote(d) {
   if (!Object.keys(f).length) return null;
   const rawDate = s(d.date, 16);
   const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : '';
+  const rawTime = s(d.time, 8);
+  const timeOk = /^([01]\d|2[0-3]):[0-5]\d$/.test(rawTime) ? rawTime : '';
   const byClean = s(d.by, 10).replace(/[^A-Za-z0-9/_ -]/g, '');
-  const noteObj = { ep:d.ep, bed:s(d.bed, 10), type: d.type === 'hp' ? 'hp' : 'prog', date:dateOk, upd:Number.isFinite(d.upd) && d.upd > 0 && d.upd <= clock() + 864e5 ? d.upd : clock(), by:byClean, f };
+  const noteObj = { ep:d.ep, bed:s(d.bed, 10), type: d.type === 'hp' ? 'hp' : 'prog', date:dateOk, ...(timeOk ? { time:timeOk } : {}), upd:Number.isFinite(d.upd) && d.upd > 0 && d.upd <= clock() + 864e5 ? d.upd : clock(), by:byClean, f };
   if (typeof idHits === 'function' && idHits({ bed:noteObj.bed, wt:'', ht:'', all:'', renal:'', orders:[], notes:{ dnote: { ...f, _by: byClean } } }).length) return null;
   return noteObj;
 }
 function cleanPrintedReceipt(r) {
-  if (!r || typeof r !== 'object' || !/^[a-z0-9]{8,24}$/.test(r.id) || !/^[a-z0-9]{8,24}$/.test(r.ep) || !/^[0-9a-f]{8}$/.test(r.sig)) return null;
-  const done = Number.isFinite(r.done) && r.done > 0 && r.done <= clock() + 864e5 ? r.done : clock();
-  return { id:r.id, ep:r.ep, sig:r.sig, done };
+  if (!r || typeof r !== 'object' || !/^[a-z0-9]{8,24}$/.test(r.id) || !/^[a-z0-9]{8,24}$/.test(r.ep) || !/^[0-9a-f]{8}$/.test(r.sig) || !/^[0-9a-f]{8}$/.test(r.f)) return null;
+  if (!Number.isFinite(r.done) || r.done <= 0 || r.done > clock() + 864e5) return null;
+  return { id:r.id, ep:r.ep, sig:r.sig, f:r.f, done:r.done };
 }
 async function decodePackets(body) {
   if (typeof body !== 'string' || body.length < 2 || body.length > MAX_BODY || !'zu'.includes(body[0])) throw new Error('Transfer is too large or not readable');
@@ -13452,8 +13570,8 @@ function dupRevision(old, p) { // detect an already-imported or already-printed 
 }
 function plan(p) { // what accepting this packet would do
   const old = packets().find(x => x.id === p.id), sameClin = old && old.ep === p.ep && ordersSig(old) === ordersSig(p) && sameFacts(old, p);
-  // Already printed on this device with exact same orders (not a newer edit): never resurrect as active even if bed facts updated or stay merged
-  if (old && old.stage === 'archived' && wasPrinted(old) && ordersSig(old) === ordersSig(p) && (sameClin || p.made <= old.made + 1000)) return 'done';
+  // Already printed on this device with exact same orders AND patient facts (weight/allergies/kidneys): never resurrect as active even if stay merged
+  if (old && old.stage === 'archived' && wasPrinted(old) && ordersSig(old) === ordersSig(p) && sameFacts(old, p) && (old.ep === p.ep || p.made <= old.made + 1000)) return 'done';
   if (old && old.ep !== p.ep) { const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
   if (old && old.stage !== 'archived' && p.made <= old.made) { if (sameClin) return 'same'; const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
   const cur = bedRec(p.bed);
@@ -13824,9 +13942,46 @@ function renderReconPreview(p) {
 }
 
 /* ---- B.3: Daily Hospital Course ("Clinical Diary") + .docx Export + Rounding & Recovery Worksheets ---- */
+const COURSE_EV_MAX = 1500, COURSE_PL_MAX = 1000;
+function parseCourseSlotT(day, ampm, fallbackT) {
+  const raw = String(day || '').trim().replace(/\b(am|pm)$/i, '').trim();
+  const ap = normAmPm(ampm) || (/\bpm$/i.test(String(day || '').trim()) ? 'PM' : (/\bam$/i.test(String(day || '').trim()) ? 'AM' : ''));
+  const hr = ap === 'PM' ? 20 : ap === 'AM' ? 8 : 12;
+  const ref = new Date(fallbackT || clock());
+  let y = ref.getFullYear(), mo = -1, dd = 0;
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
+  if (m) { y = +m[1]; mo = +m[2] - 1; dd = +m[3]; }
+  else if ((m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(raw))) {
+    mo = +m[1] - 1; dd = +m[2];
+    if (m[3]) y = m[3].length === 2 ? 2000 + (+m[3]) : +m[3];
+  } else if ((m = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?$/i.exec(raw))) {
+    mo = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[1].slice(0, 3).toLowerCase());
+    dd = +m[2];
+    if (m[3]) y = +m[3];
+  }
+  if (mo < 0 || mo > 11 || dd < 1 || dd > 31) return fallbackT || clock();
+  const buildValid = yr => {
+    const dt = new Date(yr, mo, dd, hr, 0, 0, 0);
+    return (dt.getFullYear() === yr && dt.getMonth() === mo && dt.getDate() === dd) ? dt.getTime() : NaN;
+  };
+  let cand = buildValid(y);
+  if (!Number.isFinite(cand)) return fallbackT || clock();
+  if (!m[3]) {
+    const nowT = fallbackT || clock();
+    if (cand - nowT > 180 * 864e5) cand = buildValid(y - 1);
+    else if (nowT - cand > 180 * 864e5) cand = buildValid(y + 1);
+  }
+  return Number.isFinite(cand) ? cand : (fallbackT || clock());
+}
+const courseSortKey = e => (Number.isFinite(e && e.slotT) && e.slotT > 0 ? e.slotT : parseCourseSlotT(e && e.day, e && e.ampm, (e && e.t) || 0));
 function courseOf(ep) {
   if (!ep) return [];
-  try { const x = JSON.parse(localStorage.getItem(COURSE + ep) || 'null'); return x && Array.isArray(x.entries) ? x.entries.slice().sort((a, b) => a.t - b.t) : []; } catch { return []; }
+  try {
+    const x = JSON.parse(localStorage.getItem(COURSE + ep) || 'null');
+    return x && Array.isArray(x.entries)
+      ? x.entries.slice().sort((a, b) => (courseSortKey(a) - courseSortKey(b)) || ((a.t || 0) - (b.t || 0)))
+      : [];
+  } catch { return []; }
 }
 function saveCourse(ep, entries) {
   if (!ep || wiped() || vaultBlocked()) { storeOK = false; return false; }
@@ -13840,28 +13995,49 @@ function saveCourse(ep, entries) {
   } catch { storeOK = false; return false; }
 }
 function courseDraftOf(ep) {
-  if (!ep) return { day:'', events:'', progress:'', plan:'' };
-  try { return JSON.parse(localStorage.getItem(COURSE_DRAFT + ep) || 'null') || { day:'', events:'', progress:'', plan:'' }; } catch { return { day:'', events:'', progress:'', plan:'' }; }
+  if (!ep) return { day:'', ampm:'', events:'', plan:'', editId:'', isNew:0 };
+  try {
+    const d = JSON.parse(localStorage.getItem(COURSE_DRAFT + ep) || 'null');
+    if (!d || typeof d !== 'object') return { day:'', ampm:'', events:'', plan:'', editId:'', isNew:0 };
+    return { day:d.day || '', ampm:normAmPm(d.ampm), events:courseEventText(d), plan:d.plan || '', editId:String(d.editId || ''), isNew:d.isNew ? 1 : 0 };
+  } catch { return { day:'', ampm:'', events:'', plan:'', editId:'', isNew:0 }; }
 }
 function saveCourseDraft(ep, d) {
   if (!ep || wiped() || vaultBlocked()) return false;
   if (document.querySelector('meta[name="icu-station"]') && typeof sget === 'function' && !sget('ok')) return false;
   try {
-    if (!d.events && !d.progress && !d.plan) localStorage.removeItem(COURSE_DRAFT + ep);
-    else localStorage.setItem(COURSE_DRAFT + ep, JSON.stringify({ day:d.day || '', events:d.events || '', progress:d.progress || '', plan:d.plan || '', t: clock() }));
+    const evTxt = courseEventText(d);
+    if (!evTxt && !d.plan) localStorage.removeItem(COURSE_DRAFT + ep);
+    else localStorage.setItem(COURSE_DRAFT + ep, JSON.stringify({ day:d.day || '', ampm:normAmPm(d.ampm), events:evTxt, plan:d.plan || '', editId:String(d.editId || ''), isNew:d.isNew ? 1 : 0, t: clock() }));
     markVaultDirty();
     return true;
   } catch { storeOK = false; return false; }
 }
 let courseEditId = '', courseEditEp = '', courseNewMode = false;
 const courseTodayStr = () => new Date(clock()).toLocaleDateString('en-US', { month:'short', day:'numeric' });
-const courseDayKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const courseTodayAmPm = () => {
+  const hr = Number(new Intl.DateTimeFormat('en-US', { hour:'numeric', hour12:false }).format(new Date(clock())));
+  return hr >= 12 && hr < 24 ? 'PM' : 'AM';
+};
+const normAmPm = v => { const s = String(v || '').trim().toUpperCase(); return s === 'AM' || s === 'PM' ? s : ''; };
+function courseStamp(e) {
+  const d = String((e && e.day) || '').trim();
+  const ap = normAmPm(e && e.ampm);
+  if (!d) return ap;
+  if (!ap || new RegExp(`\\b${ap}$`, 'i').test(d)) return d;
+  return `${d} ${ap}`;
+}
+const courseSlotKey = (day, ampm) => courseStamp({ day, ampm }).toLowerCase().replace(/\s+/g, ' ');
+const courseEventText = e => [e && e.events, e && e.progress].map(v => String(v || '').trim()).filter(Boolean).join(' — ');
 function addCourseEntry(ep, bed, fieldsObj, editId = '') {
   if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) return { err: 'Educational Demo uses fixed fictional Hospital Course entries only.' };
   if (bedQuestion()) return { err: bedQuestion() };
-  const events = stripXmlCtrl(fieldsObj.events || '').trim(), progress = stripXmlCtrl(fieldsObj.progress || '').trim(), planTxt = stripXmlCtrl(fieldsObj.plan || '').trim(), day = stripXmlCtrl(fieldsObj.day || '').trim().slice(0, 20);
-  if (!events && !progress && !planTxt) return { err:'Enter major events, clinical progress, or plan before saving.' };
-  const probe = { bed:bed || '', wt:'', ht:'', all:'', renal:'', orders:[{ n:'', v:{ a:events, b:progress, c:planTxt, d:day } }], notes:{} };
+  const events = stripXmlCtrl(courseEventText(fieldsObj)).trim(), planTxt = stripXmlCtrl(fieldsObj.plan || '').trim(), day = stripXmlCtrl(fieldsObj.day || '').trim().slice(0, 20);
+  const ampm = normAmPm(fieldsObj.ampm);
+  if (!events && !planTxt) return { err:'Enter an event or plan / to-do before saving.' };
+  if (events.length > COURSE_EV_MAX) return { err:`Event text is ${events.length} characters (max ${COURSE_EV_MAX}). Shorten it or start a "+ New entry" so nothing is cut off.` };
+  if (planTxt.length > COURSE_PL_MAX) return { err:`Plan / to-do text is ${planTxt.length} characters (max ${COURSE_PL_MAX}). Shorten it or start a "+ New entry" so nothing is cut off.` };
+  const probe = { bed:bed || '', wt:'', ht:'', all:'', renal:'', orders:[{ n:'', v:{ a:events, b:planTxt, c:day, d:ampm } }], notes:{} };
   const hits = idHits(probe);
   if (hits.length) return { err:`REMOVE THE PATIENT IDENTIFIER first: this looks like ${hits.join(' and ')}.` };
   // Ensure the stay has a durable bed record so leaving and returning never hides its Hospital Course
@@ -13871,40 +14047,52 @@ function addCourseEntry(ep, bed, fieldsObj, editId = '') {
   }
   const cur = courseOf(ep);
   const targetDay = day || courseTodayStr();
-  const nowT = clock(), whoNow = me() || 'USER';
-  const mergeTxt = (a, b, max) => {
+  const targetAmPm = ampm || (/\b(am|pm)$/i.test(targetDay) ? '' : courseTodayAmPm());
+  const nowT = clock(), whoNow = me() || 'USER', roleNow = currentRole();
+  const mergeTxt = (a, b, max, labelName) => {
     const x = String(a || '').trim(), y = String(b || '').trim();
-    if (!y) return x.slice(0, max);
-    if (!x || y === x || y.includes(x)) return y.slice(0, max);
-    if (x.includes(y)) return x.slice(0, max);
-    return `${x}\n${y}`.slice(0, max);
+    if (!y) return { text: x };
+    if (!x) return y.length > max ? { err:`${labelName} exceeds ${max} characters (${y.length}). Shorten it or start a "+ New entry".` } : { text: y };
+    if (y === x || y.startsWith(x + '\n')) return y.length > max ? { err:`${labelName} exceeds ${max} characters (${y.length}). Shorten it or start a "+ New entry".` } : { text: y };
+    const lines = x.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.includes(y)) return { text: x };
+    const joined = `${x}\n${y}`;
+    if (joined.length > max) return { err:`Combined ${labelName} for ${courseStamp({ day: targetDay, ampm: targetAmPm })} would be ${joined.length} characters (max ${max}). Edit the entry directly or start a "+ New entry" so nothing is lost.` };
+    return { text: joined };
   };
   let entry = null, mode = 'added';
   const editIdx = editId ? cur.findIndex(x => x.entryId === editId) : -1;
   if (editIdx >= 0) {
-    const prevE = cur[editIdx];
-    entry = { ...prevE, bed: bed || prevE.bed || '', day: targetDay, upd: nowT, edBy: whoNow, events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
+    const { progress: _dropP, conflict: _dropC, ...prevE } = cur[editIdx];
+    const nextSlotT = parseCourseSlotT(targetDay, targetAmPm, prevE.t || nowT);
+    entry = { ...prevE, bed: bed || prevE.bed || '', day: targetDay, ...(targetAmPm ? { ampm: targetAmPm } : { ampm: '' }), slotT: nextSlotT, upd: nowT, edBy: whoNow, events, plan: planTxt };
+    if (!entry.ampm) delete entry.ampm;
     cur[editIdx] = entry;
     mode = 'updated';
   } else {
-    const sameIdx = cur.findIndex(x => courseDayKey(x.day) === courseDayKey(targetDay));
+    // Only auto-addend into an existing same-slot entry from the SAME role so RN and MD/APP notes never collapse or lose attribution
+    const sameIdx = cur.findIndex(x => !x.conflict && courseSlotKey(x.day, x.ampm) === courseSlotKey(targetDay, targetAmPm) && (x.role || 'MD/APP') === roleNow);
     if (sameIdx >= 0) {
-      const prevE = cur[sameIdx];
+      const { progress: _dropP, ...prevE } = cur[sameIdx];
+      const mEv = mergeTxt(courseEventText(cur[sameIdx]), events, COURSE_EV_MAX, 'Event');
+      if (mEv.err) return { err: mEv.err };
+      const mPl = mergeTxt(prevE.plan, planTxt, COURSE_PL_MAX, 'Plan / to-do');
+      if (mPl.err) return { err: mPl.err };
+      const effAp = prevE.ampm || targetAmPm;
       entry = {
-        ...prevE, bed: bed || prevE.bed || '', day: prevE.day, upd: nowT, edBy: whoNow,
-        events: mergeTxt(prevE.events, events, 600),
-        progress: mergeTxt(prevE.progress, progress, 1200),
-        plan: mergeTxt(prevE.plan, planTxt, 800)
+        ...prevE, bed: bed || prevE.bed || '', day: prevE.day, ...(effAp ? { ampm: effAp } : {}), slotT: parseCourseSlotT(prevE.day, effAp, prevE.t || nowT), upd: nowT, edBy: whoNow,
+        events: mEv.text, plan: mPl.text
       };
       cur[sameIdx] = entry;
       mode = 'addended';
     } else {
-      entry = { entryId: newId(), ep, bed: bed || '', day: targetDay, t: nowT, by: whoNow, role: currentRole(), events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
+      const slotT = parseCourseSlotT(targetDay, targetAmPm, nowT);
+      entry = { entryId: newId(), ep, bed: bed || '', day: targetDay, ...(targetAmPm ? { ampm: targetAmPm } : {}), slotT, t: nowT, by: whoNow, role: roleNow, events, plan: planTxt };
       cur.push(entry);
     }
   }
   if (!saveCourse(ep, cur)) return { err:'This browser could not save the entry (storage full). Print or clear archived packets first.' };
-  saveCourseDraft(ep, { day:'', events:'', progress:'', plan:'' });
+  saveCourseDraft(ep, { day:'', ampm:'', events:'', plan:'' });
   courseEditId = ''; courseNewMode = false;
   return { ok:true, entry, mode };
 }
@@ -13968,6 +14156,14 @@ function mergeCourseEntries(incomingEntries, opts) {
   let added = 0, failed = 0, held = 0;
   const epMap = (opts && opts.epMap) || null, skipEps = (opts && opts.skipEps) || null, bedMap = (opts && opts.bedMap) || null;
   const byEp = new Map();
+  const sameCourseBody = (a, b) => courseStamp(a) === courseStamp(b) && courseEventText(a) === courseEventText(b) && String(a.plan || '').trim() === String(b.plan || '').trim();
+  const isCleanAddendum = (older, newer) => {
+    if (courseStamp(older) !== courseStamp(newer)) return false;
+    const oEv = courseEventText(older), nEv = courseEventText(newer), oPl = String(older.plan || '').trim(), nPl = String(newer.plan || '').trim();
+    const okEv = !oEv || nEv === oEv || nEv.startsWith(oEv + '\n');
+    const okPl = !oPl || nPl === oPl || nPl.startsWith(oPl + '\n');
+    return okEv && okPl;
+  };
   for (const raw of (incomingEntries || [])) {
     if (!raw || !raw.ep || !raw.entryId) continue;
     if (skipEps && skipEps.has(raw.ep)) { held++; continue; }
@@ -13978,11 +14174,34 @@ function mergeCourseEntries(incomingEntries, opts) {
     const rec = byEp.get(e.ep);
     const idx = rec.list.findIndex(x => x.entryId === e.entryId);
     if (idx < 0) { rec.list.push(e); rec.delta++; }
-    else if ((e.upd || e.t || 0) > (rec.list[idx].upd || rec.list[idx].t || 0)) { rec.list[idx] = e; rec.delta++; }
+    else {
+      const loc = rec.list[idx];
+      const locTs = loc.upd || loc.t || 0, incTs = e.upd || e.t || 0;
+      if (sameCourseBody(loc, e)) {
+        if (incTs > locTs) { rec.list[idx] = e; rec.delta++; }
+      } else {
+        const locEdited = !!(loc.upd && loc.upd > (loc.t || 0));
+        const incEdited = !!(e.upd && e.upd > (e.t || 0));
+        if (incTs > locTs && (!locEdited || isCleanAddendum(loc, e))) {
+          rec.list[idx] = e; rec.delta++;
+        } else if (locTs >= incTs && (!incEdited || isCleanAddendum(e, loc))) {
+          // Local already supersedes incoming cleanly
+        } else {
+          // Concurrent divergent edits on both devices: NEVER silently overwrite — keep newer on entryId and preserve other as a separate idempotent conflict copy
+          const keep = incTs >= locTs ? e : loc, other = incTs >= locTs ? loc : e;
+          const cfId = 'cf' + crc32([other.entryId, courseStamp(other), courseEventText(other), other.plan || '', other.edBy || other.by || ''].join('|'));
+          if (incTs >= locTs) { rec.list[idx] = keep; rec.delta++; }
+          if (!rec.list.some(x => x.entryId === cfId)) {
+            rec.list.push({ ...other, entryId: cfId, conflict: 1 });
+            rec.delta++;
+          }
+        }
+      }
+    }
   }
   byEp.forEach((rec, ep) => {
     if (!rec.delta) return;
-    if (saveCourse(ep, rec.list.sort((a, b) => a.t - b.t))) added += rec.delta;
+    if (saveCourse(ep, rec.list.sort((a, b) => (courseSortKey(a) - courseSortKey(b)) || ((a.t || 0) - (b.t || 0))))) added += rec.delta;
     else failed += rec.delta;
   });
   return { added, failed, held };
@@ -14101,12 +14320,12 @@ function buildCourseDocx(kind, bed, ep, entries) {
   };
   const para = (txt, bold, sz = 22) => `<w:p>${runsWithBreaks(txt, bold, sz)}</w:p>`;
   const sec = (h, lines) => para(h, true, 24) + lines.map(l => para(l, false, 21)).join('');
-  const courseParas = entries.length ? entries.flatMap(e => [
-    para(`${e.day} (${when(e.t)} · ${e.by || 'Clinician'} ${e.role || ''}${e.upd && e.upd > e.t ? ` · updated ${when(e.upd)}${e.edBy ? ' by ' + e.edBy : ''}` : ''})`, true, 21),
-    ...(e.events ? [para(`Major events: ${e.events}`, false, 21)] : []),
-    ...(e.progress ? [para(`Clinical progress: ${e.progress}`, false, 21)] : []),
-    ...(e.plan ? [para(`Overall plan: ${e.plan}`, false, 21)] : [])
-  ]).join('') : para('No Hospital Course entries recorded in app. Complete from paper chart.', false, 21);
+  const courseParas = entries.length ? entries.flatMap(e => {
+    const evTxt = courseEventText(e), hdr = courseStamp(e);
+    const meta = ` (${e.by || 'Clinician'} ${e.role || ''}${e.upd && e.upd > e.t ? ` · edited ${when(e.upd)}${e.edBy ? ' by ' + e.edBy : ''}` : ''}${e.conflict ? ' · CONCURRENT EDIT' : ''})`;
+    const line1 = `<w:p>${runsWithBreaks(hdr, true, 21)}${evTxt ? runsWithBreaks(' ' + evTxt, false, 21) : ''}${runsWithBreaks(meta, false, 18)}</w:p>`;
+    return [line1, ...(e.plan ? [para(`Plan/to-do: ${e.plan}`, false, 21)] : [])];
+  }).join('') : para('No Hospital Course entries recorded in app. Complete from paper chart.', false, 21);
   const isDemoDoc = typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo;
   const isA4Doc = typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4';
   const demoBanner = isDemoDoc ? `<w:p><w:r><w:rPr><w:b/><w:color w:val="B91C1C"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE</w:t></w:r></w:p>` : '';
@@ -14139,37 +14358,55 @@ function buildCourseDocx(kind, bed, ep, entries) {
   return zipBytes(files);
 }
 
+function courseFormDirty() {
+  const frm = $('#cform'); if (!frm || !S || !S.ep) return false;
+  const curEv = String($('#cevents')?.value || '').trim(), curPl = String($('#cplan')?.value || '').trim();
+  const editId = frm.dataset.ceditId || '';
+  if (!editId) return !!(curEv || curPl);
+  const orig = courseOf(S.ep).find(x => x.entryId === editId);
+  if (!orig) return !!(curEv || curPl);
+  return curEv !== courseEventText(orig) || curPl !== String(orig.plan || '').trim() || String($('#cday')?.value || '').trim() !== String(orig.day || '').trim() || normAmPm($('#campm')?.value) !== normAmPm(orig.ampm);
+}
 function renderCourseTab(m) {
   if (bedProblem(S.bed)) { m.innerHTML = `<h2 id="nobed">${newBedText()}</h2><p>Choose or enter a bed first to view or update its Daily Hospital Course.</p>`; return; }
   if (courseEditEp !== S.ep) { courseEditId = ''; courseNewMode = false; courseEditEp = S.ep; }
   const entries = courseOf(S.ep), sc = stayCodeOf(S.ep), bq = bedQuestion(), dr = courseDraftOf(S.ep);
-  const todayStr = courseTodayStr(), isDemo = isDemoPack();
-  const todayEntry = entries.find(e => courseDayKey(e.day) === courseDayKey(todayStr)) || null;
+  const todayStr = courseTodayStr(), todayAp = courseTodayAmPm(), isDemo = isDemoPack(), roleNow = currentRole();
+  const hasDraft = !!(dr.events || dr.plan);
+  if (hasDraft && !courseEditId && !courseNewMode) {
+    if (dr.isNew) courseNewMode = true;
+    else if (dr.editId && entries.some(e => e.entryId === dr.editId)) courseEditId = dr.editId;
+  }
+  const todayEntry = entries.find(e => !e.conflict && courseSlotKey(e.day, e.ampm) === courseSlotKey(todayStr, todayAp) && (e.role || 'MD/APP') === roleNow) || null;
   let editing = courseEditId ? (entries.find(e => e.entryId === courseEditId) || null) : null;
   if (!editing && !courseNewMode && todayEntry) editing = todayEntry;
-  const hasDraft = !!(dr.events || dr.progress || dr.plan);
-  const useDraft = hasDraft && (!editing || !dr.day || courseDayKey(dr.day) === courseDayKey(editing.day));
+  const useDraft = hasDraft && (editing ? (dr.editId === editing.entryId || (!dr.isNew && !dr.editId && (!dr.day || courseSlotKey(dr.day, dr.ampm || todayAp) === courseSlotKey(editing.day, editing.ampm)))) : !dr.editId);
   const fDay = useDraft && dr.day ? dr.day : (editing ? editing.day : (dr.day || todayStr));
-  const fEvents = useDraft ? dr.events : (editing ? (editing.events || '') : '');
-  const fProg = useDraft ? dr.progress : (editing ? (editing.progress || '') : '');
+  const fAmPm = useDraft && dr.ampm ? dr.ampm : (editing ? (normAmPm(editing.ampm) || todayAp) : (dr.ampm || todayAp));
+  const fEvents = useDraft ? dr.events : (editing ? courseEventText(editing) : '');
   const fPlan = useDraft ? dr.plan : (editing ? (editing.plan || '') : '');
   const activeEditId = editing ? editing.entryId : '';
-  const formTitle = editing ? `Edit / Addend entry: ${esc(editing.day)}` : `Add today's entry`;
+  const formTitle = editing ? `Edit / Addend: ${esc(courseStamp(editing))}` : `New course entry`;
   const saveLbl = editing ? 'Update entry' : 'Save entry';
   m.innerHTML = `<h2>Bed ${esc(S.bed)}: Daily Hospital Course <span class="small">Stay ${esc(sc)} (App code — verify wristband)</span></h2>
-    <p class="small">Daily clinical diary (1 entry per day — auto-loads today's entry to edit or addend). Never enter patient name, MRN, or DOB.</p>
+    <p class="small">Consolidated hospital course (date AM/PM, event, plan/to-do). Never enter patient name, MRN, or DOB.</p>
     ${bq ? `<p class="warn"><b>Resolve the yellow box first:</b> ${esc(bq)}. Hospital Course entries, printing, and sharing wait until the patient in this bed is confirmed.</p>` : ''}
     <div class="bar"><button id="cprint" ${entries.length && !bq ? '' : 'disabled'}>Print Hospital Course</button><button id="cdocx-dc" ${entries.length && !bq ? '' : 'disabled'}>Export Discharge Summary (.docx)</button><button id="cdocx-tx" ${entries.length && !bq ? '' : 'disabled'}>Export Transfer Summary (.docx)</button><button id="cqr" ${entries.length && !bq ? '' : 'disabled'}>Send QR</button></div>
-    <div class="panel" id="cform" data-cedit-id="${esc(activeEditId)}" style="margin:10px 0"><div class="citem-h"><h3 style="margin:0">${formTitle}</h3>${editing ? `<div class="bar" style="margin:0">${courseEditId && editing !== todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Cancel edit</button>' : ''}<button type="button" class="ghost" id="cnewday" ${isDemo ? 'disabled' : ''}>+ New day entry</button></div>` : (todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Back to today\'s entry</button>' : '')}</div>
-      <label for="cday">Date / Hospital Day</label><input id="cday" data-cd="day" maxlength="20" value="${esc(fDay)}" autocomplete="off">
-      <label for="cevents">Major events (procedures, codes, pressors, consults)</label><textarea id="cevents" data-cd="events" rows="2" maxlength="600" placeholder="e.g. Intubated for hypoxic respiratory failure; central line placed">${esc(fEvents)}</textarea>
-      <label for="cprog">Problem-based progress</label><textarea id="cprog" data-cd="progress" rows="3" maxlength="1200" placeholder="e.g. #Shock: norepi weaning; #AKI: UOP improving">${esc(fProg)}</textarea>
-      <label for="cplan">Overall plan / disposition</label><textarea id="cplan" data-cd="plan" rows="2" maxlength="800" placeholder="e.g. Daily SBT trial, trend lactate, cardiology f/u">${esc(fPlan)}</textarea>
+    <div class="panel" id="cform" data-cedit-id="${esc(activeEditId)}" style="margin:10px 0"><div class="citem-h"><h3 style="margin:0">${formTitle}</h3>${editing ? `<div class="bar" style="margin:0">${courseEditId && editing !== todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Cancel edit</button>' : ''}<button type="button" class="ghost" id="cnewday" ${isDemo ? 'disabled' : ''}>+ New entry</button></div>` : (todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Back to current entry</button>' : '')}</div>
+      <div class="cdate-row"><div class="cdate-fld"><label for="cday">Date</label><input id="cday" data-cd="day" maxlength="20" value="${esc(fDay)}" autocomplete="off"></div><div class="campm-fld"><span class="campm-lbl">AM / PM</span><div class="dn-seg" id="campmseg" role="group" aria-label="AM or PM"><button type="button" data-campm="AM" aria-pressed="${fAmPm === 'AM'}" ${isDemo ? 'disabled' : ''}>AM</button><button type="button" data-campm="PM" aria-pressed="${fAmPm === 'PM'}" ${isDemo ? 'disabled' : ''}>PM</button></div><input type="hidden" id="campm" value="${esc(fAmPm)}"></div></div>
+      <label for="cevents">Event</label><textarea id="cevents" data-cd="events" rows="2" maxlength="2800" placeholder="e.g. Intubated for hypoxic respiratory failure; central line placed; norepi weaning">${esc(fEvents)}</textarea>
+      <label for="cplan">Plan / to-do</label><textarea id="cplan" data-cd="plan" rows="2" maxlength="1200" placeholder="e.g. Daily SBT trial, trend lactate, cardiology f/u">${esc(fPlan)}</textarea>
       <p id="cerr" class="err" role="alert"></p>
       <div class="bar"><button class="go" id="cadd" ${bq ? 'disabled' : ''}>${saveLbl}</button></div>
     </div>
     <h3>Chronological Diary (${entries.length})</h3>
-    ${entries.length ? entries.slice().reverse().map(e => `<div class="item${activeEditId === e.entryId ? ' cediting' : ''}"><div class="citem-h"><div><b>${esc(e.day)}</b> <span class="small">${esc(when(e.t))} · ${esc(e.by || '')} (${esc(e.role || 'MD/APP')})${e.upd && e.upd > e.t ? ` · updated ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''}</span></div><button type="button" class="ghost" data-cedit="${esc(e.entryId)}" ${isDemo || bq ? 'disabled' : ''}>${activeEditId === e.entryId ? 'Editing' : 'Edit / Addend'}</button></div>${e.events ? `<div class="diarytxt"><b>Events:</b> ${esc(e.events)}</div>` : ''}${e.progress ? `<div class="diarytxt"><b>Progress:</b> ${esc(e.progress)}</div>` : ''}${e.plan ? `<div class="diarytxt"><b>Plan:</b> ${esc(e.plan)}</div>` : ''}</div>`).join('') : '<p class="small">No entries yet for this stay. Add one above so the next team and discharge summary have it ready.</p>'}`;
+    ${entries.length ? entries.slice().reverse().map(e => {
+      const evTxt = courseEventText(e), hdr = courseStamp(e);
+      const auth = `${e.by || ''}${e.role === 'RN' ? ' (RN)' : ''}${e.upd && e.upd > e.t ? ` · edited ${when(e.upd)}${e.edBy ? ' by ' + e.edBy : ''}` : ''}`;
+      return `<div class="item citem${activeEditId === e.entryId ? ' cediting' : ''}${e.conflict ? ' citem-cf' : ''}"><div class="citem-h"><div class="diarytxt citem-ev"><b>${esc(hdr)}</b>${e.conflict ? ' <span class="missbadge">Concurrent edit — review</span>' : ''}${evTxt ? ` ${esc(evTxt)}` : ''}</div><div class="citem-m"><span class="small">${esc(auth)}</span><button type="button" class="ghost" data-cedit="${esc(e.entryId)}" ${isDemo || bq ? 'disabled' : ''}>${activeEditId === e.entryId ? 'Editing' : 'Edit / Addend'}</button></div></div>${e.plan ? `<div class="diarytxt citem-plan"><b>Plan/to-do:</b> ${esc(e.plan)}</div>` : ''}</div>`;
+    }).join('') : '<p class="small">No entries yet for this stay. Add one above so the next team and discharge summary have it ready.</p>'}`;
+  fitDailyBoxes();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitDailyBoxes);
 }
 
 function renderCoursePrint(bed, ep) {
@@ -14177,12 +14414,13 @@ function renderCoursePrint(bed, ep) {
   const entries = courseOf(ep), sc = stayCodeOf(ep);
   const bRec = beds().find(x => x.ep === ep) || (S.ep === ep ? S : null);
   const bedLbl = (bRec && bRec.bed) || bed || '____';
-  const blocks = entries.length ? entries.flatMap(e => [
-    el(`<h4>${esc(e.day)} — ${esc(when(e.t))} (${esc(e.by || 'Clinician')} ${esc(e.role || '')}${e.upd && e.upd > e.t ? ` · updated ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''})</h4>`, 'hh'),
-    ...(e.events ? [el(`<b>Major events:</b> ${esc(e.events)}`, 't diarytxt')] : []),
-    ...(e.progress ? [el(`<b>Progress:</b> ${esc(e.progress)}`, 't diarytxt')] : []),
-    ...(e.plan ? [el(`<b>Plan:</b> ${esc(e.plan)}`, 't diarytxt')] : [])
-  ]) : [el('No Hospital Course entries recorded.', 't')];
+  const blocks = entries.length ? entries.flatMap(e => {
+    const evTxt = courseEventText(e), hdr = courseStamp(e);
+    return [
+      el(`<b>${esc(hdr)}</b>${e.conflict ? ' <b>[CONCURRENT EDIT]</b>' : ''}${evTxt ? ` ${esc(evTxt)}` : ''} <span class="covsub">(${esc(when(e.t))} · ${esc(e.by || 'Clinician')} ${esc(e.role || '')}${e.upd && e.upd > e.t ? ` · edited ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''})</span>`, 't diarytxt cprt-ev'),
+      ...(e.plan ? [el(`<b>Plan/to-do:</b> ${esc(e.plan)}`, 't diarytxt cprt-plan')] : [])
+    ];
+  }) : [el('No Hospital Course entries recorded.', 't')];
   const makeCoursePage = () => {
     const p = el(`<div class="hd"><div><h1>Daily Hospital Course — Bed ${esc(bedLbl)} (Stay ${esc(sc)})</h1><p>EMR DOWNTIME CLINICAL DIARY. Not valid until signed, dated and timed.</p>${bRec ? `<p><b>Allergies:</b> ${esc(allergyPrint(bRec.all))} &nbsp;·&nbsp; <b>Weight:</b> ${bRec.wt ? esc(bRec.wt) + ' kg' : 'Not recorded'}</p>` : ''}</div><div class="stk">PATIENT LABEL (verify wristband)<br><b style="font-size:12pt">Bed ${esc(bedLbl)} · Stay ${esc(sc)}</b></div></div><div class="bd"></div>
     <div class="sg"><p>Clinician signature ______________________________ &nbsp; Printed name / ID ____________________________</p><p>Date ______________ &nbsp; Time ____________</p><div class="ft"><span>Downtime Clinical Diary (App v${APP_VERSION})</span><span>Bed ${esc(bedLbl)} · Stay ${esc(sc)} · Printed ${esc(stamp())}</span><span class="no"></span></div></div>`, 'pg');
@@ -14191,17 +14429,21 @@ function renderCoursePrint(bed, ep) {
   flow(blocks, makeCoursePage);
 }
 
+function clipBrief(s, max, moreLbl = 'see Daily Note') {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}… (${moreLbl})` : t;
+}
 function bedClinicalBrief(ep) {
   const dn = typeof dailyNoteOf === 'function' ? dailyNoteOf(ep) : null;
   const f = (dn && dn.f) || {};
-  const cc = String(f.cc || '').trim();
-  const pmh = String(f.pmh || '').trim();
+  const cc = clipBrief(f.cc, 160, 'see Daily Note');
+  const pmh = clipBrief(f.pmh, 240, 'see Daily Note');
   const entries = typeof courseOf === 'function' ? courseOf(ep) : [];
   let events = '', eventsDay = '', plan = '', planDay = '';
   for (let i = entries.length - 1; i >= 0; i--) {
-    const e = entries[i];
-    if (!events && e.events && String(e.events).trim()) { events = String(e.events).trim(); eventsDay = e.day || ''; }
-    if (!plan && e.plan && String(e.plan).trim()) { plan = String(e.plan).trim(); planDay = e.day || ''; }
+    const e = entries[i], evTxt = courseEventText(e), stmp = courseStamp(e);
+    if (!events && evTxt) { events = clipBrief(evTxt, 260, 'see Course'); eventsDay = stmp; }
+    if (!plan && e.plan && String(e.plan).trim()) { plan = clipBrief(e.plan, 240, 'see Course'); planDay = stmp; }
     if (events && plan) break;
   }
   return { cc, pmh, events, eventsDay, plan, planDay, courseCount: entries.length };
@@ -14217,8 +14459,8 @@ function renderRoundingWorksheet() {
       ? `${br.cc ? `<div><b>CC:</b> ${esc(br.cc)}</div>` : ''}${br.pmh ? `<div><b>PMH:</b> ${esc(br.pmh)}</div>` : ''}`
       : '<span class="covsub">CC / PMH not entered</span>';
     const courseLine = (br.events || br.plan)
-      ? `${br.events ? `<b>Major events${br.eventsDay ? ` (${esc(br.eventsDay)})` : ''}:</b> ${esc(br.events)}` : ''}${br.events && br.plan ? ' &nbsp;·&nbsp; ' : ''}${br.plan ? `<b>Overall plan / dispo${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}` : ''}`
-      : `<span class="covsub"><b>Major events:</b> ____________________________ &nbsp;&nbsp; <b>Overall plan / dispo:</b> ____________________________</span>`;
+      ? `${br.events ? `<b>${br.eventsDay ? esc(br.eventsDay) : 'Event'}:</b> ${esc(br.events)}` : ''}${br.events && br.plan ? ' &nbsp;·&nbsp; ' : ''}${br.plan ? `<b>Plan/to-do${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}` : ''}`
+      : `<span class="covsub"><b>Event:</b> ____________________________ &nbsp;&nbsp; <b>Plan/to-do:</b> ____________________________</span>`;
     return `<tr class="rmain"><td style="height:0.9in"></td><td><b>Bed ${esc(b.bed)}</b><br>Stay ${esc(sc)}<br><span class="covsub">Verify wristband</span></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
   });
   paginateTable(root, rows, () => el(`<div class="covhd"><b>ROUNDING WORKSHEET — VERIFY AGAINST CURRENT PAPER CHART</b><span class="pgnum"></span></div>
@@ -14347,9 +14589,10 @@ function renderNurseHandoffPrint() {
       return `${p.code} (${p.orders.length} ord${st.staleRev ? ': REVISED—re-verify' : tags ? ': ' + tags : ''})`;
     }).join('; ') || 'None on this device';
     const rnNotes = courseOf(b.ep).filter(e => e.role === 'RN').slice(-2).map(e => {
-      const parts = [e.events && `Events: ${e.events}`, e.progress && `Progress: ${e.progress}`, e.plan && `Plan: ${e.plan}`].filter(Boolean).join(' | ');
+      const evTxt = courseEventText(e);
+      const parts = [evTxt, e.plan && `Plan/to-do: ${e.plan}`].filter(Boolean).join(' | ');
       const clipped = parts.length > 240 ? parts.slice(0, 237) + '... (see full Hospital Course)' : parts;
-      return `${e.day}: ${clipped}`;
+      return `${courseStamp(e)}: ${clipped}`;
     }).join('\n');
     return `<tr><td style="height:.85in"></td><td><b>Bed ${esc(b.bed)}</b><br>Stay ${esc(sc)}</td><td><b>Allergies:</b> ${esc(allergyPrint(b.all))}<br><b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'}</td><td>${esc(pkTxt)}${rnNotes ? `<div class="diarytxt"><b>Shift notes:</b> ${esc(rnNotes)}</div>` : ''}</td><td></td></tr>`;
   });
@@ -14361,17 +14604,19 @@ function renderNurseHandoffPrint() {
 function collectPrintedReceipts(epsSet) {
   return packets()
     .filter(p => wasPrinted(p) && hasContent(p) && (!epsSet || epsSet.has(p.ep)))
-    .map(p => ({ id: p.id, ep: p.ep, sig: ordersSig(p), done: p.done || p.made }));
+    .sort((a, b) => (b.done || b.made || 0) - (a.done || a.made || 0))
+    .map(p => ({ id: p.id, ep: p.ep, sig: ordersSig(p), f: crc32(facts(p)), done: p.done || p.made }));
 }
 function mergePrintedReceipts(list, opts) {
   let marked = 0, failed = 0;
   const isStn = !!document.querySelector('meta[name="icu-station"]');
   const skipEps = (opts && opts.skipEps) || null;
   for (const r of (list || [])) {
-    if (!r || !r.id || !r.sig) continue;
+    if (!r || !r.id || !r.sig || !r.f || !Number.isFinite(r.done) || r.done <= 0) continue;
     if (skipEps && skipEps.has(r.ep)) continue;
     const local = stored(r.id);
-    if (!local || wasPrinted(local) || ordersSig(local) !== r.sig) continue;
+    if (!local || wasPrinted(local) || ordersSig(local) !== r.sig || crc32(facts(local)) !== r.f) continue;
+    if ((local.made || 0) > r.done) continue; // never let an older or invalid receipt archive a newer edit
     // On Offline Station, never bypass the local print ledger for unprinted outbox orders
     if (isStn && local.stage !== 'archived') continue;
     const next = { ...local, stage: 'archived', disposition: 'printed', sent: false, done: Math.max(local.done || 0, r.done || clock()) };
@@ -14396,8 +14641,7 @@ function allDailyNotes(activeOnly = false) {
   } catch {}
   return out.sort((a, b) => (a.bed || '').localeCompare(b.bed || '', 'en', { numeric: true }));
 }
-async function sendExtraQR(title, extra, pkList = []) {
-  stopTransfer();
+async function sendExtraQR(title, extra, pkList = [], opts = null) {
   const omit = [];
   let bedsOut = extra && Array.isArray(extra.beds) ? extra.beds : [];
   let courseOut = extra && Array.isArray(extra.course) ? extra.course : [];
@@ -14407,29 +14651,36 @@ async function sendExtraQR(title, extra, pkList = []) {
   let printedOut = extra && Array.isArray(extra.printed) ? extra.printed : [];
   const pksOut = (pkList || []).filter(Boolean);
   if (bedsOut.some(b => idHits({ ...b, orders:[], notes:{} }).length)) {
-    return alert('REMOVE THE PATIENT IDENTIFIER from bed details (e.g. allergies/kidneys) before sharing via QR.');
+    alert('REMOVE THE PATIENT IDENTIFIER from bed details (e.g. allergies/kidneys) before sharing via QR.');
+    return false;
   }
   if (pksOut.some(p => idHits(p).length)) {
-    return alert('REMOVE THE PATIENT IDENTIFIER from unprinted packets before sharing via QR.');
+    alert('REMOVE THE PATIENT IDENTIFIER from unprinted packets before sharing via QR.');
+    return false;
   }
   if (dnotesOut.length && typeof cleanDailyNote === 'function') {
     const cleanedDn = dnotesOut.map(cleanDailyNote).filter(Boolean);
     if (cleanedDn.length < dnotesOut.length) {
-      return alert('REMOVE THE PATIENT IDENTIFIER from the Daily Note before sharing via QR.');
+      alert('REMOVE THE PATIENT IDENTIFIER from the Daily Note before sharing via QR.');
+      return false;
     }
     dnotesOut = cleanedDn;
   }
   if (pksOut.length) {
     const again = pksOut.filter(p => p.printed && p.printed.length);
-    if (again.length && !confirm(`Already sent to a printer: ${again.map(p => `${label(p)} (${ago(p.printed.at(-1).t)})`).join('; ')}.\n\nSending these orders via QR can put the same orders on paper twice. Include them anyway?`)) return;
+    if (again.length && !confirm(`Already sent to a printer: ${again.map(p => `${label(p)} (${ago(p.printed.at(-1).t)})`).join('; ')}.\n\nSending these orders via QR can put the same orders on paper twice. Include them anyway?`)) return false;
     const sentBefore = pksOut.filter(p => typeof sentAt === 'function' && sentAt(p));
-    if (sentBefore.length && !confirm(`Already sent via QR earlier: ${sentBefore.map(p => `${label(p)} (${ago(sentAt(p))})`).join('; ')}.\n\nSend them again?`)) return;
+    if (sentBefore.length && !confirm(`Already sent via QR earlier: ${sentBefore.map(p => `${label(p)} (${ago(sentAt(p))})`).join('; ')}.\n\nSend them again?`)) return false;
   }
   if (courseOut.length > 60) omit.push(`${courseOut.length - 60} oldest Hospital Course entries`);
   if (labsOut.length > 300) omit.push(`${labsOut.length - 300} oldest lab entries`);
   if (nurseOut.length > 80) omit.push(`${nurseOut.length - 80} older RN status records`);
   if (bedsOut.length > 40) omit.push(`${bedsOut.length - 40} bed summaries`);
-  if (dnotesOut.length > 12) omit.push(`${dnotesOut.length - 12} Daily Notes`);
+  if (dnotesOut.length > 12) {
+    const droppedBeds = dnotesOut.slice(12).map(x => x.bed).filter(Boolean);
+    omit.push(`${dnotesOut.length - 12} Daily Notes${droppedBeds.length ? ` (beds ${droppedBeds.join(', ')})` : ''}`);
+    dnotesOut = dnotesOut.slice(0, 12);
+  }
   let body;
   const payloadExtra = () => ({
     ...(bedsOut.length ? { beds: bedsOut } : {}),
@@ -14459,11 +14710,13 @@ async function sendExtraQR(title, extra, pkList = []) {
       }
       try { body = await encodePackets(pksOut, payloadExtra()); break; } catch {}
     }
-    if (!body) return alert(`${e.message}. Try unchecking extra tabs or use each patient's individual QR Sync button.`);
+    if (!body) { alert(`${e.message}. Try unchecking extra tabs or use each patient's individual QR Sync button.`); return false; }
     if (trimmedC) omit.push('older Hospital Course entries (trimmed to fit QR size limit)');
     if (trimmedL) omit.push('older lab entries (trimmed to fit QR size limit)');
     if (trimmedD) omit.push(`${trimmedD} Daily Note${trimmedD === 1 ? '' : 's'} (trimmed to fit QR size limit — use single-patient QR Sync)`);
   }
+  if (opts && opts.seq && typeof qrDrawSeq === 'number' && opts.seq !== qrDrawSeq) return 'stale';
+  stopTransfer();
   const fr = frames(body), canLow = Math.ceil(body.length / LOW_CHUNK) <= MAX_FRAMES;
   const pkIds = pksOut.map(p => p.id);
   const pkSnaps = Object.fromEntries(pksOut.map(p => [p.id, snapKey(p)]));
@@ -14473,11 +14726,11 @@ async function sendExtraQR(title, extra, pkList = []) {
   const dupOrderWarn = pksOut.length ? `<p class="warn"><b>Includes ${plural(pksOut.length, 'unprinted outbox packet')}:</b> once the receiving device accepts them, press <b>Receiver has orders: mark handed off</b> so the same orders are not printed on both devices.</p>` : '';
   const liveLabsOut = labsOut.filter(x => !x.del).length;
   const summaryBits = [
-    bedsOut.length && `${bedsOut.length} bed${bedsOut.length === 1 ? '' : 's'}`,
-    liveLabsOut ? `${liveLabsOut} lab result${liveLabsOut === 1 ? '' : 's'}` : (labsOut.length ? `${labsOut.length} lab removal${labsOut.length === 1 ? '' : 's'}` : ''),
-    courseOut.length && `${courseOut.length} course entr${courseOut.length === 1 ? 'y' : 'ies'}`,
+    bedsOut.length && `${Math.min(bedsOut.length, 40)} bed${Math.min(bedsOut.length, 40) === 1 ? '' : 's'}`,
+    liveLabsOut ? `${Math.min(liveLabsOut, 300)} lab result${Math.min(liveLabsOut, 300) === 1 ? '' : 's'}` : (labsOut.length ? `${Math.min(labsOut.length, 300)} lab removal${Math.min(labsOut.length, 300) === 1 ? '' : 's'}` : ''),
+    courseOut.length && `${Math.min(courseOut.length, 60)} course entr${Math.min(courseOut.length, 60) === 1 ? 'y' : 'ies'}`,
     dnotesOut.length && `${dnotesOut.length} Daily Note${dnotesOut.length === 1 ? '' : 's'}`,
-    nurseOut.length && `${nurseOut.length} RN status`,
+    nurseOut.length && `${Math.min(nurseOut.length, 80)} RN status`,
     pksOut.length && `${pksOut.length} outbox packet${pksOut.length === 1 ? '' : 's'}`
   ].filter(Boolean).join(' · ');
   $('#main').innerHTML = `<div id="txbox"><h2>${esc(title)}</h2>${summaryBits ? `<p class="small"><b>Included:</b> ${esc(summaryBits)}</p>` : ''}${largeWarn}${dupOrderWarn}${omitWarn}<p>On the receiving device press <b>Receive QR</b> and scan this code.</p>
@@ -14491,6 +14744,7 @@ async function sendExtraQR(title, extra, pkList = []) {
   me.rebuild = () => { me.fr = frames(me.body, me.low ? LOW_CHUNK : CHUNK); me.i = 0; me.pass = 0; me.draw(); me.run(); };
   tick(); me.run(); $('#main').scrollIntoView();
   if (typeof auditLog === 'function') auditLog(`Opened Send QR: ${title}${summaryBits ? ` (${summaryBits})` : ''}`, bedsOut.length === 1 ? bedsOut[0].bed : '');
+  return true;
 }
 
 function renderCalibrationPage() {
@@ -14538,13 +14792,22 @@ const DAILY_SCHEMAS = {
   hp:   { title:'ICU Admission H&P', short:'Admission H&P', keys:['cc','hpi','pmh','meds','allergies','sh','ros','vitals','exam','data','assess','plan','code','cctime'] }
 };
 const dailyTodayStr = () => new Date(clock()).toLocaleDateString('en-CA');
+const dailyNowTimeStr = () => new Date(clock()).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+const isDailyDateOk = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '').trim());
+const isDailyTimeOk = s => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s || '').trim());
+function fmtDailyDateTime(dateStr, timeStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+  const d = m ? `${m[2]}/${m[3]}/${m[1]}` : String(dateStr || '').trim();
+  const t = String(timeStr || '').trim();
+  return [d, t].filter(Boolean).join(' ');
+}
 function dailyNoteOf(ep) {
-  if (!ep) return { ep:'', bed:'', type:'prog', date:dailyTodayStr(), upd:0, by:'', f:{} };
+  if (!ep) return { ep:'', bed:'', type:'prog', date:dailyTodayStr(), time:'', upd:0, by:'', f:{} };
   try {
     const x = JSON.parse(localStorage.getItem(DNOTE + ep) || 'null');
-    if (x && typeof x === 'object') return { ep, bed:x.bed || '', type:x.type === 'hp' ? 'hp' : 'prog', date:x.date || dailyTodayStr(), upd:x.upd || 0, by:x.by || '', f:(x.f && typeof x.f === 'object') ? { ...x.f } : {} };
+    if (x && typeof x === 'object') return { ep, bed:x.bed || '', type:x.type === 'hp' ? 'hp' : 'prog', date:typeof x.date === 'string' ? x.date : dailyTodayStr(), time:isDailyTimeOk(x.time) ? x.time : '', upd:x.upd || 0, by:x.by || '', f:(x.f && typeof x.f === 'object') ? { ...x.f } : {} };
   } catch {}
-  return { ep, bed:'', type:'prog', date:dailyTodayStr(), upd:0, by:'', f:{} };
+  return { ep, bed:'', type:'prog', date:dailyTodayStr(), time:'', upd:0, by:'', f:{} };
 }
 function dailyFilledCount(rec) {
   return Object.values((rec && rec.f) || {}).filter(v => String(v || '').trim()).length;
@@ -14559,9 +14822,10 @@ function saveDailyNote(ep, rec) {
       const v = stripXmlCtrl(rec.f && rec.f[k] || '');
       if (v.trim()) cleanF[k] = v.slice(0, DAILY_MAX_FIELD);
     }
-    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rec.date || '') ? rec.date : dailyTodayStr();
+    const validDate = isDailyDateOk(rec.date) ? rec.date : '';
+    const validTime = isDailyTimeOk(rec.time) ? rec.time : '';
     const updNow = clock();
-    const row = { ep, bed:rec.bed || '', type:rec.type === 'hp' ? 'hp' : 'prog', date:validDate, upd:updNow, by:me() || rec.by || 'USER', f:cleanF, ...(!SYNC && !document.querySelector('meta[name="icu-station"]') ? { localOnly:true } : {}) };
+    const row = { ep, bed:rec.bed || '', type:rec.type === 'hp' ? 'hp' : 'prog', date:validDate, ...(validTime ? { time:validTime } : {}), upd:updNow, by:me() || rec.by || 'USER', f:cleanF, ...(!SYNC && !document.querySelector('meta[name="icu-station"]') ? { localOnly:true } : {}) };
     localStorage.setItem(DNOTE + ep, JSON.stringify(row));
     markVaultDirty();
     const frm = $('#dnform');
@@ -14606,14 +14870,35 @@ function mergeDailyNotes(dnotesIn, opts) {
         if (String(v || '').trim()) nextF[k] = v;
       }
     }
-    const nextDate = mode === 'fill' ? (local.date || dailyTodayStr()) : (d.date || local.date || dailyTodayStr());
-    const nextRec = { ep:targetEp, bed:targetBed, type: mode === 'replace' ? d.type : local.type, date: nextDate, upd:clock(), by:d.by || local.by || '', f:nextF };
+    const nextDate = mode === 'fill' ? (local.date || d.date || dailyTodayStr()) : (d.date || local.date || dailyTodayStr());
+    const nextTime = mode === 'fill' ? (local.time || d.time || '') : (d.time || local.time || '');
+    const nextRec = { ep:targetEp, bed:targetBed, type: mode === 'replace' ? d.type : local.type, date: nextDate, time: nextTime, upd:clock(), by:d.by || local.by || '', f:nextF };
     if (saveDailyNote(targetEp, nextRec)) { if (hasLocal) merged++; else added++; }
     else failed++;
   }
   return { added, merged, kept, failed, held };
 }
 
+function fitDailyBox(t) {
+  if (!t) return;
+  const sy = window.scrollY;
+  t.style.height = 'auto';
+  if (t.scrollHeight > 0) t.style.height = Math.max(t.scrollHeight + 4, 42) + 'px';
+  if (window.scrollY !== sy) window.scrollTo(window.scrollX, sy);
+}
+function fitDailyBoxes() {
+  document.querySelectorAll('#dnform textarea[data-dnk], #cform textarea[data-cd]').forEach(fitDailyBox);
+}
+function hasPositiveCcTime(val) {
+  const s = String(val || '').trim();
+  if (!s) return false;
+  if (/\bprocedure(?:s)?\s+only\b/i.test(s)) return false;
+  if (/\b0+(?:\.0+)?\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m\b|h\b)/i.test(s) && !/\b(?:critical\s+care|cc)(?:\s+time)?\s*[:=]?\s*(?:0*[1-9]\d*(?:\.\d+)?|0?\.[1-9]\d*)\s*(?:min|hr|hour|m\b|h\b)/i.test(s)) return false;
+  const rest = s.replace(/^(?:(?:total|approx\.?|approximately|about|critical\s+care(?:\s+time)?|cc\s+time)\s*:?\s*|~\s*)+/i, '');
+  if (/^-/.test(rest)) return false;
+  const m = /^(\d+(?:\.\d+)?|\.\d+)(?:\s*$|\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m|h)\b(?:\s+(?!procedure\b|procedures\b)[\w\s,/().:-]*)?$)/i.exec(rest);
+  return !!(m && parseFloat(m[1]) > 0);
+}
 function renderDailyNoteTab(m) {
   dnDirty = false;
   if (!loc() && !S.bed) {
@@ -14631,7 +14916,7 @@ function renderDailyNoteTab(m) {
   const savedStamp = rec.upd ? `Saved ${ago(rec.upd)}${rec.by ? ` by ${rec.by}` : ''}` : 'Not saved yet';
 
   m.innerHTML = `<div class="dn-head">
-      <div><h2 style="margin:0">Bed ${esc(S.bed)}: Daily Note</h2><div class="small dn-meta"><span>Stay ${esc(stayCode(S.ep))}</span><label for="dndate" style="display:inline-flex;align-items:center;gap:4px;margin:0">Date: <input type="date" id="dndate" value="${esc(rec.date || dailyTodayStr())}" style="width:auto;min-height:28px;padding:2px 6px;font-size:13px" ${isDemo ? 'disabled' : ''}></label><span id="dnstatus">${esc(savedStamp)}</span></div></div>
+      <div><h2 style="margin:0">Bed ${esc(S.bed)}: Daily Note</h2><div class="small dn-meta"><span>Stay ${esc(stayCode(S.ep))}</span><label for="dndate" class="dn-dtlbl">Date<b class="dn-req">*</b>: <input type="date" id="dndate" required class="${isDailyDateOk(rec.date) ? '' : 'dn-req-miss'}" value="${esc(rec.date || '')}" ${isDemo ? 'disabled' : ''}></label><label for="dntime" class="dn-dtlbl">Time<b class="dn-req">*</b>: <input type="time" id="dntime" required class="${isDailyTimeOk(rec.time) ? '' : 'dn-req-miss'}" value="${esc(rec.time || '')}" ${isDemo ? 'disabled' : ''}></label><button type="button" class="ghost dn-nowbtn" id="dnnow" ${isDemo ? 'disabled' : ''}>Now</button><span id="dnstatus">${esc(savedStamp)}</span></div></div>
       <div class="dn-seg" role="group" aria-label="Note type">
         <button type="button" data-dntype="prog" aria-pressed="${rec.type === 'prog'}">Daily Progress Note (APSO)</button>
         <button type="button" data-dntype="hp" aria-pressed="${rec.type === 'hp'}">Admission H&amp;P</button>
@@ -14652,7 +14937,7 @@ function renderDailyNoteTab(m) {
     <div id="dnform" data-dnep="${esc(S.ep)}" data-dnupd="${rec.upd || 0}">${schema.keys.map(k => {
       const def = DAILY_FIELDS[k];
       const ph = k === 'allergies' && S.all ? `Bed allergy header: ${S.all} (add reaction details here if needed)` : def.ph;
-      const autoLabs = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(S.ep, false) : '';
+      const autoLabs = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(S.ep, false, rec.date) : '';
       const ccFine = k === 'cctime' ? `<p class="dn-attest"><b>Auto-included on print/.docx when time is entered:</b> ${esc(CC_TIME_ATTEST)}</p>` : '';
       return `<div class="dn-sec"><label for="dnf_${k}">${esc(def.l)}${sharedKeys.has(k) ? '<span>Shared between H&amp;P &amp; Progress Note</span>' : ''}</label>${autoLabs}<textarea id="dnf_${k}" data-dnk="${k}" maxlength="${DAILY_MAX_FIELD}" class="${def.tall ? 'tall' : ''}" rows="${def.rows}" placeholder="${esc(ph)}" ${isDemo ? 'disabled' : ''}>${esc(rec.f[k] || '')}</textarea>${ccFine}</div>`;
     }).join('')}</div>
@@ -14661,6 +14946,8 @@ function renderDailyNoteTab(m) {
       <p class="small" style="margin:0 0 6px">Still saved with this bed so nothing is lost when switching note type. Use <b>Copy</b> to pull any text into today's note.</p>
       ${extraFilled.map(k => `<div class="dn-ref"><div class="dn-ref-h"><span>${esc(DAILY_FIELDS[k].l)}</span><button type="button" data-dncopy="${k}">Copy</button></div><pre>${esc(rec.f[k])}</pre></div>`).join('')}
     </div>` : ''}`;
+  fitDailyBoxes();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitDailyBoxes);
 }
 
 function collectDailyForm(ep) {
@@ -14673,8 +14960,20 @@ function collectDailyForm(ep) {
     if (v.trim()) f[k] = v.slice(0, DAILY_MAX_FIELD); else delete f[k];
   });
   const dtVal = $('#dndate') ? $('#dndate').value : '';
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(dtVal) ? dtVal : (cur.date || dailyTodayStr());
-  return { ...cur, ep, bed: S.bed || cur.bed || '', date, f };
+  const tmVal = $('#dntime') ? $('#dntime').value : '';
+  const date = isDailyDateOk(dtVal) ? dtVal : '';
+  const time = isDailyTimeOk(tmVal) ? tmVal : '';
+  return { ...cur, ep, bed: S.bed || cur.bed || '', date, time, f };
+}
+function requireDailyDateTime(rec, actionWord) {
+  const okD = isDailyDateOk(rec && rec.date), okT = isDailyTimeOk(rec && rec.time);
+  if ($('#dndate')) $('#dndate').classList.toggle('dn-req-miss', !okD);
+  if ($('#dntime')) $('#dntime').classList.toggle('dn-req-miss', !okT);
+  if (okD && okT) return '';
+  if (!okD && !okT) { $('#dndate')?.focus(); return `Enter Note Date and Time (or tap Now) before ${actionWord}.`; }
+  if (!okD) { $('#dndate')?.focus(); return `Enter Note Date before ${actionWord}.`; }
+  $('#dntime')?.focus();
+  return `Enter Note Time (or tap Now) before ${actionWord}.`;
 }
 function renderDailyNotePrint(bed, ep, noteType) {
   const rec = dailyNoteOf(ep);
@@ -14683,37 +14982,38 @@ function renderDailyNotePrint(bed, ep, noteType) {
   // Look up bed facts strictly by stay ep so a reassigned bed never mixes two patients
   const r = beds().find(x => x.ep === ep) || (S.ep === ep ? S : { bed, wt:'', all:'', renal:'' });
   const bedLbl = r.bed || bed || '?';
+  const dtDisp = fmtDailyDateTime(rec.date, rec.time);
+  const f = formFor('note');
   const blocks = [
-    el(`<h1>${esc(schema.title)}</h1><p><b>Bed ${esc(bedLbl)}</b> · Stay ${esc(stayCode(ep))} · Date: ${esc(rec.date || dailyTodayStr())} · Printed ${esc(stamp())}</p><p><b>Weight:</b> ${esc(r.wt ? r.wt + ' kg' : 'Not entered')} · <b>Allergies:</b> ${esc(allergyPrint(r.all))} · <b>Kidneys:</b> ${esc(r.renal || 'Not entered')}</p>`, 'cp')
+    el(`${f && f.frame ? `<div class="dn-prt-top"><h1>${esc(schema.title)}</h1><span class="dn-prt-dt"><b>Date/Time:</b> ${esc(dtDisp)}</span></div>` : ''}<p><b>Bed ${esc(bedLbl)}</b> · Stay ${esc(stayCode(ep))} · <b>Weight:</b> ${esc(r.wt ? r.wt + ' kg' : 'Not entered')} · <b>Allergies:</b> ${esc(allergyPrint(r.all))} · <b>Kidneys:</b> ${esc(r.renal || 'Not entered')}</p>`, 'cp')
   ];
   let count = 0;
   for (const k of schema.keys) {
     const val = String((rec.f && rec.f[k]) || '').trim();
-    const autoLabsHtml = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(ep, true) : '';
+    const autoLabsHtml = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(ep, true, rec.date) : '';
     if (!val && !autoLabsHtml) continue;
     count++;
     blocks.push(el(`<h4>${esc(DAILY_FIELDS[k].l)}</h4>`, 'hh'));
     if (autoLabsHtml) blocks.push(el(autoLabsHtml, 'cp'));
     if (val) val.split(/\r?\n/).forEach(line => { const p = el('', 't cp'); p.textContent = line || ' '; blocks.push(p); });
-    if (k === 'cctime' && val) { const att = el('', 't cp dn-attest-prt'); att.textContent = CC_TIME_ATTEST; blocks.push(att); }
+    if (k === 'cctime' && hasPositiveCcTime(val)) { const att = el('', 't cp dn-attest-prt'); att.textContent = CC_TIME_ATTEST; blocks.push(att); }
   }
   if (!count) blocks.push(el('<i>No sections filled in for this note type.</i>', 'cp'));
   blocks.push(el('<p style="margin-top:10px"><b>Provider Name / Signature / Date &amp; Time:</b> ____________________________________________</p>', 'cp'));
-  const f = formFor('note');
   if (f && f.frame) {
     const pg = [], [x0, y0, x1, y1] = f.frame;
     flow(blocks, () => {
       const p = noteSheet(f, true), d = el('', 'z cert');
       Object.assign(d.style, { left:x0 + 'in', top:y0 + 'in', width:(x1 - x0) + 'in', height:(y1 - y0) + 'in' });
-      p.append(d, el(`Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))} · ${esc(schema.short)} · Printed ${esc(stamp())}<span class="no" hidden></span>`, 'strip nf'));
+      p.append(d, el(`Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))} · ${esc(schema.short)}<span class="no" hidden></span>`, 'strip nf'));
       pg.push(p);
       return { p, b:d };
     });
     numberSheets(f, pg);
   } else {
     const makeDnPage = () => {
-      const p = el(`<div class="hd"><div><h1>${esc(schema.title)}</h1><p>EMR DOWNTIME NOTE. Not valid until signed, dated and timed.</p></div><div class="stk">PATIENT LABEL (verify wristband)<br><b style="font-size:12pt">Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))}</b></div></div><div class="bd"></div>
-      <div class="sg"><p>Provider signature ______________________________ &nbsp; Printed name / ID ____________________________</p><p>Date ______________ &nbsp; Time ____________</p><div class="ft"><span>Downtime Daily Note (App v${APP_VERSION})</span><span>Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))} · Printed ${esc(stamp())}</span><span class="no"></span></div></div>`, 'pg');
+      const p = el(`<div class="hd"><div><div class="dn-prt-top"><h1>${esc(schema.title)}</h1><span class="dn-prt-dt"><b>Date/Time:</b> ${esc(dtDisp)}</span></div><p>EMR DOWNTIME NOTE. Not valid until signed, dated and timed.</p></div><div class="stk">PATIENT LABEL (verify wristband)<br><b style="font-size:12pt">Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))}</b></div></div><div class="bd"></div>
+      <div class="sg"><p>Provider signature ______________________________ &nbsp; Printed name / ID ____________________________</p><p>Date ______________ &nbsp; Time ____________</p><div class="ft"><span>Downtime Daily Note (App v${APP_VERSION})</span><span>Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))}</span><span class="no"></span></div></div>`, 'pg');
       return { p, b: p.querySelector('.bd') };
     };
     flow(blocks, makeDnPage);
@@ -14733,13 +15033,14 @@ function buildDailyNoteDocx(bed, ep, rec) {
   const demoBar = isDemo ? para('EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE', true, 24) : '';
   const secs = schema.keys.map(k => {
     const v = String((rec.f && rec.f[k]) || '').trim();
-    const autoTxt = k === 'data' && typeof format24hLabsText === 'function' ? format24hLabsText(ep) : '';
-    const attestTxt = k === 'cctime' && v ? CC_TIME_ATTEST : '';
+    const autoTxt = k === 'data' && typeof format24hLabsText === 'function' ? format24hLabsText(ep, rec.date) : '';
+    const attestTxt = k === 'cctime' && hasPositiveCcTime(v) ? CC_TIME_ATTEST : '';
     const combined = [autoTxt && `Last 24h Labs:\n${autoTxt}`, v, attestTxt].filter(Boolean).join('\n');
     return combined ? para(DAILY_FIELDS[k].l, true, 24) + para(combined, false, 20) : '';
   }).join('') || para('No sections filled in for this note type.', false, 21);
-  const body = demoBar + para(schema.title, true, 28)
-    + para(`Bed ${bed || '____'} · Stay ${stayCodeOf(ep)} · Date ${rec.date || dailyTodayStr()} · Exported ${stamp()}`, false, 18)
+  const dtDisp = fmtDailyDateTime(rec.date, rec.time);
+  const body = demoBar + para(`${schema.title}   —   Date/Time: ${dtDisp}`, true, 28)
+    + para(`Bed ${bed || '____'} · Stay ${stayCodeOf(ep)}`, false, 18)
     + secs
     + para('Clinician Signature: ______________________________   Date / Time: __________________', false, 21);
   const isA4 = typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4';
@@ -14781,7 +15082,8 @@ function saveDailyFromUI(quiet, forceOverwrite = false) {
   }
   if (!saveDailyNote(S.ep, rec)) return { err:'Browser storage is full or locked. Could not save note.' };
   if ($('#dnerr')) $('#dnerr').textContent = '';
-  if ($('#dnstatus')) $('#dnstatus').textContent = `Saved just now${me() ? ` by ${me()}` : ''}`;
+  document.querySelectorAll('.dn-inline-err').forEach(x => x.remove());
+  if ($('#dnstatus')) { $('#dnstatus').classList.remove('dn-unsaved'); $('#dnstatus').textContent = `Saved just now${me() ? ` by ${me()}` : ''}`; }
   return { ok:true, rec };
 }
 function flushDailyNote(interactive = false) {
@@ -15341,7 +15643,7 @@ async function lockScreen(opts = {}) {
       if (res && res.err) {
         if (!auto && !confirm(`Your unsaved Daily Note edit could NOT be saved yet (${res.err}).\n\nOK: Lock screen and keep your typed text in memory until you unlock.\nCancel: Stay here and fix it now.`)) return;
         const curRec = collectDailyForm(S.ep);
-        inMemDailyDraft = curRec ? { ep: S.ep, date: curRec.date, f: curRec.f, err: res.err } : null;
+        inMemDailyDraft = curRec ? { ep: S.ep, date: curRec.date, time: curRec.time, f: curRec.f, err: res.err } : null;
       } else { inMemDailyDraft = null; dnDirty = false; }
     } else if (!flushDailyNote(!auto)) { return; }
     // Stash open order editor draft for same-user unlock
@@ -15383,8 +15685,10 @@ function hideVeil() {
   // Restore stashed same-user Daily Note draft or open order editor
   if (inMemDailyDraft && S && S.ep === inMemDailyDraft.ep && tab === 'notes' && $('#dnform')) {
     const st = inMemDailyDraft; inMemDailyDraft = null;
-    if ($('#dndate') && st.date) $('#dndate').value = st.date;
+    if ($('#dndate') && typeof st.date === 'string') $('#dndate').value = st.date;
+    if ($('#dntime') && typeof st.time === 'string') $('#dntime').value = st.time;
     Object.entries(st.f || {}).forEach(([k, v]) => { const ta = $(`#dnform textarea[data-dnk="${CSS.escape(k)}"]`); if (ta) ta.value = v; });
+    fitDailyBoxes();
     dnDirty = true;
     if ($('#dnerr') && st.err) $('#dnerr').textContent = st.err;
   }
@@ -15668,11 +15972,16 @@ document.addEventListener('input', ev => {
     return;
   }
   if (t.dataset && t.dataset.cd && S && S.ep && !bedProblem(S.bed)) {
-    const ok = saveCourseDraft(S.ep, { day:$('#cday')?.value || '', events:$('#cevents')?.value || '', progress:$('#cprog')?.value || '', plan:$('#cplan')?.value || '' });
+    if (t.tagName === 'TEXTAREA') fitDailyBox(t);
+    const curEditId = $('#cform')?.dataset?.ceditId || '';
+    const ok = saveCourseDraft(S.ep, { day:$('#cday')?.value || '', ampm:$('#campm')?.value || '', events:$('#cevents')?.value || '', plan:$('#cplan')?.value || '', editId:curEditId, isNew:curEditId ? 0 : 1 });
     if ($('#cerr')) $('#cerr').textContent = ok ? '' : 'Browser storage is full — this draft could not be saved locally.';
     return;
   }
-  if (t.matches && (t.matches('#dnform textarea[data-dnk]') || t.id === 'dndate')) {
+  if (t.matches && (t.matches('#dnform textarea[data-dnk]') || t.id === 'dndate' || t.id === 'dntime')) {
+    if (t.tagName === 'TEXTAREA') fitDailyBox(t);
+    if (t.id === 'dndate') t.classList.toggle('dn-req-miss', !isDailyDateOk(t.value));
+    if (t.id === 'dntime') t.classList.toggle('dn-req-miss', !isDailyTimeOk(t.value));
     if (isDemoPack()) return;
     dnDirty = true;
     clearTimeout(window._dnSaveT);
@@ -15680,6 +15989,9 @@ document.addEventListener('input', ev => {
     const res = saveDailyFromUI(true);
     if (res && res.err) {
       if ($('#dnerr')) $('#dnerr').textContent = res.err;
+      if ($('#dnstatus')) { $('#dnstatus').classList.add('dn-unsaved'); $('#dnstatus').textContent = 'NOT SAVED — see error'; }
+      document.querySelectorAll('.dn-inline-err').forEach(x => x.remove());
+      if (t.tagName === 'TEXTAREA') t.insertAdjacentHTML('afterend', `<div class="dn-inline-err" role="alert">Not saved: ${esc(res.err)}</div>`);
     } else if (t.value && t.value.length >= DAILY_MAX_FIELD && $('#dnerr')) {
       $('#dnerr').textContent = `Section reached the ${DAILY_MAX_FIELD.toLocaleString()}-character limit.`;
     }
@@ -15687,12 +15999,20 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   const t = ev.target;
-  if (t && t.id === 'dndate' && !isDemoPack()) {
+  if (t && (t.id === 'dndate' || t.id === 'dntime') && !isDemoPack()) {
+    if (t.id === 'dndate') t.classList.toggle('dn-req-miss', !isDailyDateOk(t.value));
+    if (t.id === 'dntime') t.classList.toggle('dn-req-miss', !isDailyTimeOk(t.value));
     dnDirty = true;
     const res = saveDailyFromUI(true);
-    if (res && res.err && $('#dnerr')) $('#dnerr').textContent = res.err;
+    if (res && res.err) {
+      if ($('#dnerr')) $('#dnerr').textContent = res.err;
+      if ($('#dnstatus')) { $('#dnstatus').classList.add('dn-unsaved'); $('#dnstatus').textContent = 'NOT SAVED — see error'; }
+    } else if (t.id === 'dndate' && tab === 'notes') {
+      renderMain();
+    }
   }
 });
+addEventListener('resize', () => { if ($('#dnform') || $('#cform')) fitDailyBoxes(); }, { passive: true });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target && ENTER_BTN_MAP[ev.target.id]) { ev.preventDefault(); $(ENTER_BTN_MAP[ev.target.id])?.click(); }
 });
@@ -15847,28 +16167,41 @@ document.addEventListener('click', async ev => {
   }
   if (d.favOrd) { ev.stopPropagation(); toggleFav('orders', d.favOrd); renderMain(); return; }
   if (d.favSet) { ev.stopPropagation(); toggleFav('sets', d.favSet); renderMain(); return; }
+  if (d.campm) {
+    if (isDemoPack()) return;
+    const ap = normAmPm(d.campm); if (!ap) return;
+    if ($('#campm')) $('#campm').value = ap;
+    document.querySelectorAll('#campmseg [data-campm]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.campm === ap)));
+    const curEditId = $('#cform')?.dataset?.ceditId || '';
+    if (S && S.ep && !bedProblem(S.bed)) saveCourseDraft(S.ep, { day:$('#cday')?.value || '', ampm:ap, events:$('#cevents')?.value || '', plan:$('#cplan')?.value || '', editId:curEditId, isNew:curEditId ? 0 : 1 });
+    return;
+  }
   if (b.id === 'cadd') {
     const activeEditId = $('#cform')?.dataset?.ceditId || '';
-    const res = addCourseEntry(S.ep, S.bed, { day:$('#cday')?.value, events:$('#cevents')?.value, progress:$('#cprog')?.value, plan:$('#cplan')?.value }, activeEditId);
+    const res = addCourseEntry(S.ep, S.bed, { day:$('#cday')?.value, ampm:$('#campm')?.value, events:$('#cevents')?.value, plan:$('#cplan')?.value }, activeEditId);
     if (res.err) { if ($('#cerr')) $('#cerr').textContent = res.err; return; }
-    msg = res.mode === 'updated' ? 'Hospital Course entry updated.' : res.mode === 'addended' ? `Hospital Course entry addended (${res.entry.day}).` : 'Hospital Course entry appended.';
+    msg = res.mode === 'updated' ? 'Hospital Course entry updated.' : res.mode === 'addended' ? `Hospital Course entry addended (${courseStamp(res.entry)}).` : 'Hospital Course entry saved.';
     renderBedBar(); renderMain(); return;
   }
   if (d.cedit) {
     if (isDemoPack()) return;
+    if (d.cedit === ($('#cform')?.dataset?.ceditId || '')) return;
+    if (courseFormDirty() && !confirm('Discard unsaved Course edits and open that entry?')) return;
     courseEditEp = S.ep; courseEditId = d.cedit; courseNewMode = false;
-    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    saveCourseDraft(S.ep, { day:'', ampm:'', events:'', plan:'' });
     renderMain(); $('#cevents')?.focus(); return;
   }
   if (b.id === 'cnewday') {
     if (isDemoPack()) return;
+    if (courseFormDirty() && !confirm('Discard unsaved Course edits and start a new entry?')) return;
     courseEditEp = S.ep; courseEditId = ''; courseNewMode = true;
-    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    saveCourseDraft(S.ep, { day:'', ampm:'', events:'', plan:'' });
     renderMain(); $('#cday')?.focus(); $('#cday')?.select(); return;
   }
   if (b.id === 'ccanceledit') {
+    if (courseFormDirty() && !confirm('Discard unsaved Course edits?')) return;
     courseEditEp = S.ep; courseEditId = ''; courseNewMode = false;
-    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    saveCourseDraft(S.ep, { day:'', ampm:'', events:'', plan:'' });
     renderMain(); return;
   }
   if (b.id === 'cprint') { if (bedQuestion()) return alert(bedQuestion()); prev = { t:'course', bed:S.bed, ep:S.ep }; render(); return; }
@@ -15930,6 +16263,16 @@ document.addEventListener('click', async ev => {
     if (!saveDailyNote(S.ep, rec)) { if ($('#dnerr')) $('#dnerr').textContent = 'Browser storage is full or locked. Could not switch note type.'; return; }
     renderMain(); return;
   }
+  if (b.id === 'dnnow') {
+    if (isDemoPack()) return;
+    if ($('#dndate')) { $('#dndate').value = dailyTodayStr(); $('#dndate').classList.remove('dn-req-miss'); }
+    if ($('#dntime')) { $('#dntime').value = dailyNowTimeStr(); $('#dntime').classList.remove('dn-req-miss'); }
+    dnDirty = true;
+    const res = saveDailyFromUI(true);
+    if (res && res.err && $('#dnerr')) $('#dnerr').textContent = res.err;
+    else if (tab === 'notes') renderMain();
+    return;
+  }
   if (b.id === 'dnsave') {
     const res = saveDailyFromUI(false);
     if ($('#dnerr')) $('#dnerr').textContent = res.err || '';
@@ -15939,8 +16282,11 @@ document.addEventListener('click', async ev => {
     const isDemo = typeof PACK_CONFIG !== 'undefined' && !!PACK_CONFIG.demo;
     const rec = isDemo ? dailyNoteOf(S.ep) : (() => { const r = saveDailyFromUI(false); if (r.err) { if ($('#dnerr')) $('#dnerr').textContent = r.err; return null; } return r.rec; })();
     if (!rec) return;
+    const dtErr = requireDailyDateTime(rec, 'printing');
+    if (dtErr) { if ($('#dnerr')) $('#dnerr').textContent = dtErr; return; }
     const schema = DAILY_SCHEMAS[rec.type] || DAILY_SCHEMAS.prog;
-    const hasAutoLabs = schema.keys.includes('data') && typeof collect24hLabs === 'function' && !!collect24hLabs(S.ep);
+    const autoData = schema.keys.includes('data') && typeof collect24hLabs === 'function' ? collect24hLabs(S.ep, rec.date) : null;
+    const hasAutoLabs = !!(autoData && !autoData.skippedDate);
     if (!hasAutoLabs && !schema.keys.some(k => String((rec.f && rec.f[k]) || '').trim())) { if ($('#dnerr')) $('#dnerr').textContent = 'Enter at least one section in this note type before printing.'; return; }
     prev = { t:'dnote', bed:S.bed, ep:S.ep, noteType:rec.type }; render(); return;
   }
@@ -15948,6 +16294,8 @@ document.addEventListener('click', async ev => {
     const isDemo = typeof PACK_CONFIG !== 'undefined' && !!PACK_CONFIG.demo;
     const rec = isDemo ? dailyNoteOf(S.ep) : (() => { const r = saveDailyFromUI(false); if (r.err) { if ($('#dnerr')) $('#dnerr').textContent = r.err; return null; } return r.rec; })();
     if (!rec) return;
+    const dtErr = requireDailyDateTime(rec, 'downloading Word (.docx)');
+    if (dtErr) { if ($('#dnerr')) $('#dnerr').textContent = dtErr; return; }
     const bytes = buildDailyNoteDocx(S.bed, S.ep, rec);
     saveFile(bytes, `Bed-${S.bed || 'chart'}-${rec.type === 'hp' ? 'HP' : 'Progress-Note'}-${rec.date || dailyTodayStr()}.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     return;
@@ -15996,7 +16344,10 @@ document.addEventListener('click', async ev => {
     if (saved.err) { if ($('#dnerr')) $('#dnerr').textContent = saved.err; return; }
     const rec = saved.rec;
     const targetKey = rec.type === 'hp' ? 'hpi' : 'subj';
-    const summary = entries.map(e => `${e.day}: ${[e.events, e.progress, e.plan].filter(Boolean).join(' | ')}`).join('\n');
+    const summary = entries.map(e => {
+      const evTxt = courseEventText(e), l1 = `${courseStamp(e)}${evTxt ? ' ' + evTxt : ''}`;
+      return e.plan ? `${l1}\nPlan/to-do: ${e.plan}` : l1;
+    }).join('\n');
     const existing = String(rec.f[targetKey] || '').trim();
     const sep = '\n\n--- From Hospital Course ---\n';
     let combined = summary, clipped = false;
@@ -16038,7 +16389,7 @@ document.addEventListener('click', async ev => {
     const rec = collectDailyForm(S.ep);
     if (!rec || !dailyFilledCount(rec)) return;
     if (!confirm(`Clear ALL saved Daily Note sections for Bed ${S.bed}? This cannot be undone.`)) return;
-    if (!saveDailyNote(S.ep, { ...rec, date: dailyTodayStr(), f:{} })) { if ($('#dnerr')) $('#dnerr').textContent = 'Browser storage is full or locked. Could not clear note.'; return; }
+    if (!saveDailyNote(S.ep, { ...rec, date: dailyTodayStr(), time: '', f:{} })) { if ($('#dnerr')) $('#dnerr').textContent = 'Browser storage is full or locked. Could not clear note.'; return; }
     if (typeof auditLog === 'function') auditLog('Cleared Daily Note', S.bed);
     renderMain(); return;
   }
@@ -16653,21 +17004,29 @@ const LAB_FB_CBC = ['wbc','hgb','hct','plt'];
 const LAB_FB_COAG = ['pt','aptt','inr'];
 const LAB_FB_ALL = new Set([...LAB_FB_BMP, ...LAB_FB_CBC, ...LAB_FB_COAG]);
 
-function collect24hLabs(ep) {
+function collect24hLabs(ep, noteDate = '') {
   if (!ep) return null;
-  const cutoff = clock() - 24 * H;
-  const live = labsOf(ep, false).filter(e => e && (e.colT || e.t || 0) >= cutoff);
+  if (noteDate && typeof dailyTodayStr === 'function' && noteDate !== dailyTodayStr()) return { skippedDate: true };
+  const now = clock(), cutoff = now - 24 * H;
+  const live = labsOf(ep, false).filter(e => {
+    const ts = e && (e.colT || e.t || 0);
+    return ts >= cutoff && ts <= now;
+  });
   if (!live.length) return null;
   // Keep latest result per lab key within last 24h so notes stay ultra-compact
   const latest = new Map();
-  let newestT = 0;
+  let newestT = 0, oldestT = Infinity;
   for (const e of live) {
     const ts = e.colT || e.t || 0;
-    if (ts > newestT) newestT = ts;
     const prev = latest.get(e.k);
     if (!prev || ts > (prev.colT || prev.t || 0) || (ts === (prev.colT || prev.t || 0) && (e.upd || 0) >= (prev.upd || 0))) {
       latest.set(e.k, e);
     }
+  }
+  for (const e of latest.values()) {
+    const ts = e.colT || e.t || 0;
+    if (ts > newestT) newestT = ts;
+    if (ts < oldestT) oldestT = ts;
   }
   const hasBmp = LAB_FB_BMP.some(k => latest.has(k));
   const hasCbc = LAB_FB_CBC.some(k => latest.has(k));
@@ -16676,7 +17035,16 @@ function collect24hLabs(ep) {
   for (const [k, e] of latest.entries()) {
     if (!LAB_FB_ALL.has(k)) others.push(e);
   }
-  return { latest, newestT, hasBmp, hasCbc, hasCoag, others, count: latest.size };
+  return { latest, newestT, oldestT: oldestT === Infinity ? newestT : oldestT, hasBmp, hasCbc, hasCoag, others, count: latest.size };
+}
+
+function fmt24hLabStamp(data) {
+  if (!data || !data.newestT) return '';
+  const hi = labColHeader(data.newestT).full;
+  if (data.oldestT && data.newestT - data.oldestT > 15 * 60e3) {
+    return `${labColHeader(data.oldestT).full} – ${hi}`;
+  }
+  return hi;
 }
 
 function fmtLabValHtml(e) {
@@ -16693,9 +17061,10 @@ function shortLabLbl(e) {
   return LAB_SHORT[e.k] || String(e.lbl || e.k).slice(0, 10);
 }
 
-function render24hLabsHtml(ep, forPrint = false) {
-  const data = collect24hLabs(ep);
+function render24hLabsHtml(ep, forPrint = false, noteDate = '') {
+  const data = collect24hLabs(ep, noteDate);
   if (!data) return '';
+  if (data.skippedDate) return forPrint ? '' : `<div class="dn-labs" id="dn24labs"><div class="dn-labs-h"><b>Last 24h Labs</b><span>Skipped — note date (${esc(noteDate)}) is not today</span></div></div>`;
   const g = k => data.latest.get(k);
   const bones = [];
   if (data.hasBmp) {
@@ -16708,15 +17077,17 @@ function render24hLabsHtml(ep, forPrint = false) {
     bones.push(`<div class="fb fb-coag" aria-label="Coags fishbone"><span class="fb-lbl">Coag</span><div class="fb-stack"><span class="fb-c fb-t" title="PT">${fmtLabValHtml(g('pt'))}</span><span class="fb-c" title="aPTT">${fmtLabValHtml(g('aptt'))}</span></div><span class="fb-fork fb-fork-r" title="INR"><svg class="fb-v" viewBox="0 0 8 26" aria-hidden="true"><path d="M0 1L7 13L0 25"/></svg><span>${fmtLabValHtml(g('inr'))}</span></span></div>`);
   }
   const otherBits = data.others.map(e => `${esc(shortLabLbl(e))} ${fmtLabValHtml(e)}`).join(' · ');
-  const stampTxt = data.newestT ? `latest ${esc(labColHeader(data.newestT).short)}` : '';
-  return `<div class="${forPrint ? 'dn-labs-prt' : 'dn-labs'}" id="${forPrint ? '' : 'dn24labs'}"><div class="dn-labs-h"><b>Last 24h Labs${forPrint ? '' : ' (auto-pulled)'}</b>${stampTxt ? `<span>${stampTxt}</span>` : ''}</div>${bones.length ? `<div class="fbarrow">${bones.join('')}</div>` : ''}${otherBits ? `<div class="fb-other">${otherBits}</div>` : ''}</div>`;
+  const stampTxt = fmt24hLabStamp(data);
+  return `<div class="${forPrint ? 'dn-labs-prt' : 'dn-labs'}" id="${forPrint ? '' : 'dn24labs'}"><div class="dn-labs-h"><b>Last 24h Labs${forPrint ? '' : ' (auto-pulled)'}</b>${stampTxt ? `<span>${esc(stampTxt)}</span>` : ''}</div>${bones.length ? `<div class="fbarrow">${bones.join('')}</div>` : ''}${otherBits ? `<div class="fb-other">${otherBits}</div>` : ''}</div>`;
 }
 
-function format24hLabsText(ep) {
-  const data = collect24hLabs(ep);
-  if (!data) return '';
+function format24hLabsText(ep, noteDate = '') {
+  const data = collect24hLabs(ep, noteDate);
+  if (!data || data.skippedDate) return '';
   const g = k => data.latest.get(k);
   const lines = [];
+  const stampTxt = fmt24hLabStamp(data);
+  if (stampTxt) lines.push(`[${stampTxt}]`);
   const head = [];
   if (data.hasBmp) head.push(`BMP: ${fmtLabValTxt(g('na'))}|${fmtLabValTxt(g('cl'))}|${fmtLabValTxt(g('bun'))} / ${fmtLabValTxt(g('k'))}|${fmtLabValTxt(g('hco3'))}|${fmtLabValTxt(g('cr'))} < ${fmtLabValTxt(g('glu'))}`);
   if (data.hasCbc) head.push(`CBC: ${fmtLabValTxt(g('wbc'))} > ${fmtLabValTxt(g('hgb'))}/${fmtLabValTxt(g('hct'))} < ${fmtLabValTxt(g('plt'))}`);
@@ -16753,25 +17124,29 @@ async function launchPatientQR(bed, opts = {}) {
       dnote: opts.dnote !== undefined ? !!opts.dnote : hasDnote,
       nurse: opts.nurse !== undefined ? !!opts.nurse : nurse.length > 0,
       orders: isStn ? false : (opts.orders !== undefined ? !!opts.orders : goodPks.length > 0)
-    }
+    },
+    committedInc: null
   };
   await redrawPatientQR();
 }
 
 async function redrawPatientQR() {
-  const ctx = patQrCtx; if (!ctx) return;
+  const ctx = patQrCtx; if (!ctx) return 'stale';
   const seq = ++qrDrawSeq;
+  const snapInc = { ...ctx.inc };
   const extra = {
     beds: [ctx.bedRec],
-    ...(ctx.inc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
-    ...(ctx.inc.course && ctx.course.length ? { course: ctx.course } : {}),
-    ...(ctx.inc.dnote && ctx.dnote ? { dnotes: [ctx.dnote] } : {}),
-    ...(ctx.inc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
+    ...(snapInc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
+    ...(snapInc.course && ctx.course.length ? { course: ctx.course } : {}),
+    ...(snapInc.dnote && ctx.dnote ? { dnotes: [ctx.dnote] } : {}),
+    ...(snapInc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
     ...(ctx.printed && ctx.printed.length ? { printed: ctx.printed } : {})
   };
-  const pks = ctx.inc.orders ? ctx.goodPks : [];
-  await sendExtraQR(`QR Sync: Bed ${ctx.bed} (Stay ${stayCodeOf(ctx.ep)})`, extra, pks);
-  const box = $('#txbox'); if (!box || patQrCtx !== ctx || qrDrawSeq !== seq) return;
+  const pks = snapInc.orders ? ctx.goodPks : [];
+  const res = await sendExtraQR(`QR Sync: Bed ${ctx.bed} (Stay ${stayCodeOf(ctx.ep)})`, extra, pks, { seq });
+  if (res === 'stale' || patQrCtx !== ctx || qrDrawSeq !== seq) return 'stale';
+  const box = $('#txbox'); if (res !== true || !box) return 'cancel';
+  ctx.committedInc = snapInc;
   const labChipLbl = ctx.liveLabsN ? `Labs (${ctx.liveLabsN})` : `Lab removals (${ctx.labs.length})`;
   const chips = [
     `<span class="stpill st-done">✓ Bed details</span>`,
@@ -16787,6 +17162,7 @@ async function redrawPatientQR() {
   const h2 = box.querySelector('h2');
   if (h2) h2.after(bar);
   if (ctx.isStn && typeof log === 'function') log(`Opened QR Sync for bed ${ctx.bed}`, ctx.bed);
+  return 'ok';
 }
 
 async function launchListQR(opts = {}) {
@@ -16800,7 +17176,7 @@ async function launchListQR(opts = {}) {
   const liveLabsN = labs.filter(x => !x.del).length;
   const courseAll = typeof allCourses === 'function' ? allCourses(true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x) : [];
   const cutoff = clock() - 3 * 24 * H;
-  const course3d = courseAll.filter(e => (e.t || 0) >= cutoff);
+  const course3d = courseAll.filter(e => Math.max(e.t || 0, e.upd || 0) >= cutoff);
   const dnotes = !isStn && typeof allDailyNotes === 'function' ? allDailyNotes(true) : [];
   const nurse = !isStn && typeof allNurseRecs === 'function' ? allNurseRecs() : [];
   const outAll = !isStn ? packets().filter(p => p.stage === 'outbox' && hasContent(p)).sort(byBed) : [];
@@ -16817,26 +17193,30 @@ async function launchListQR(opts = {}) {
       courseRange: opts.courseRange === 'all' ? 'all' : '3d',
       dnote: isStn ? false : !!opts.dnote,
       nurse: isStn ? false : !!opts.nurse
-    }
+    },
+    committedInc: null
   };
   await redrawListQR();
 }
 
 async function redrawListQR() {
-  const ctx = listQrCtx; if (!ctx) return;
+  const ctx = listQrCtx; if (!ctx) return 'stale';
   const seq = ++qrDrawSeq;
-  const courseSel = !ctx.inc.course ? [] : (ctx.inc.courseRange === 'all' ? ctx.courseAll : ctx.course3d);
+  const snapInc = { ...ctx.inc };
+  const courseSel = !snapInc.course ? [] : (snapInc.courseRange === 'all' ? ctx.courseAll : ctx.course3d);
   const extra = {
     beds: ctx.beds,
-    ...(ctx.inc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
+    ...(snapInc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
     ...(courseSel.length ? { course: courseSel } : {}),
-    ...(ctx.inc.dnote && ctx.dnotes.length ? { dnotes: ctx.dnotes } : {}),
-    ...(ctx.inc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
+    ...(snapInc.dnote && ctx.dnotes.length ? { dnotes: ctx.dnotes } : {}),
+    ...(snapInc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
     ...(ctx.printed && ctx.printed.length ? { printed: ctx.printed } : {})
   };
-  const pks = ctx.inc.orders ? ctx.goodPks : [];
-  await sendExtraQR(`List QR (${ctx.beds.length} bed${ctx.beds.length === 1 ? '' : 's'})`, extra, pks);
-  const box = $('#txbox'); if (!box || listQrCtx !== ctx || qrDrawSeq !== seq) return;
+  const pks = snapInc.orders ? ctx.goodPks : [];
+  const res = await sendExtraQR(`List QR (${ctx.beds.length} bed${ctx.beds.length === 1 ? '' : 's'})`, extra, pks, { seq });
+  if (res === 'stale' || listQrCtx !== ctx || qrDrawSeq !== seq) return 'stale';
+  const box = $('#txbox'); if (res !== true || !box) return 'cancel';
+  ctx.committedInc = snapInc;
   const labChipLbl = ctx.liveLabsN ? `Labs (${ctx.liveLabsN})` : `Lab removals (${ctx.labs.length})`;
   const courseN = ctx.inc.courseRange === 'all' ? ctx.courseAll.length : ctx.course3d.length;
   const chips = [
@@ -16854,6 +17234,7 @@ async function redrawListQR() {
   const h2 = box.querySelector('h2');
   if (h2) h2.after(bar);
   if (ctx.isStn && typeof log === 'function') log(`Opened List QR (${ctx.beds.length} beds)`);
+  return 'ok';
 }
 
 /* ---- Event listeners for Labs & Per-Patient QR Sync ---- */
@@ -17039,21 +17420,24 @@ if (typeof document !== 'undefined' && document.addEventListener) {
       await launchPatientQR(d.bqr);
       return;
     }
-    if (b.id === 'txstop') { patQrCtx = null; listQrCtx = null; return; }
+    if (b.id === 'txstop') { qrDrawSeq++; patQrCtx = null; listQrCtx = null; return; }
     if (d.pqr && patQrCtx) {
-      patQrCtx.inc[d.pqr] = !patQrCtx.inc[d.pqr];
-      await redrawPatientQR();
+      const ctx = patQrCtx, fallback = ctx.committedInc ? { ...ctx.committedInc } : { ...ctx.inc };
+      ctx.inc[d.pqr] = !ctx.inc[d.pqr];
+      if ((await redrawPatientQR()) === 'cancel' && patQrCtx === ctx) ctx.inc = ctx.committedInc ? { ...ctx.committedInc } : fallback;
       return;
     }
     if (d.lqr && listQrCtx) {
-      listQrCtx.inc[d.lqr] = !listQrCtx.inc[d.lqr];
-      await redrawListQR();
+      const ctx = listQrCtx, fallback = ctx.committedInc ? { ...ctx.committedInc } : { ...ctx.inc };
+      ctx.inc[d.lqr] = !ctx.inc[d.lqr];
+      if ((await redrawListQR()) === 'cancel' && listQrCtx === ctx) ctx.inc = ctx.committedInc ? { ...ctx.committedInc } : fallback;
       return;
     }
     if (d.lqrc && listQrCtx) {
-      listQrCtx.inc.course = true;
-      listQrCtx.inc.courseRange = d.lqrc === 'all' ? 'all' : '3d';
-      await redrawListQR();
+      const ctx = listQrCtx, fallback = ctx.committedInc ? { ...ctx.committedInc } : { ...ctx.inc };
+      ctx.inc.course = true;
+      ctx.inc.courseRange = d.lqrc === 'all' ? 'all' : '3d';
+      if ((await redrawListQR()) === 'cancel' && listQrCtx === ctx) ctx.inc = ctx.committedInc ? { ...ctx.committedInc } : fallback;
       return;
     }
   });
@@ -17065,7 +17449,7 @@ if (typeof document !== 'undefined' && document.addEventListener) {
  * - Seeds 4 permanently fictional ICU beds (ICU-1 .. ICU-4) with clean sample packets, labs, Daily Note & Hospital Course
  * - Enforces strict read-only clinical locks (no custom beds, no Move/New Patient, no free-text typing in ANY order field,
  *   no note narrative, no custom Hospital Course, no QR Receive, isolated ICUDEMO1 QR wire magic)
- * - Drives the 6-step Interactive Hands-On Walkthrough state machine (goDemoStep) cleanly across dialogs, previews & roles
+ * - Decluttered single-bar demo chrome + 5-beat anchored interactive spotlight / coach-mark tour
  */
 const DEMO_WATERMARK = 'EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE';
 const DEMO_BEDS = new Set(['ICU-1', 'ICU-2', 'ICU-3', 'ICU-4']);
@@ -17085,36 +17469,52 @@ const isDemoEpAllowed = ep => DEMO_EPS.has(String(ep || '').trim());
 const DEMO_STEPS = [
   {
     n: 1,
-    pill: '1. MD/APP: Orders (ICU-1)',
-    prompt: "MD/APP POV: Weight, allergies, and renal function stay pinned on screen — review ICU-1's structured sepsis orders or tap Order sets."
+    label: 'Structured Orders',
+    title: 'MD/APP POV · Structured Orders',
+    desc: "MD/APP POV: tap Order sets or review ICU-1's structured orders.",
+    action: 'Try it: tap Order sets above or click any order to inspect preset chips.',
+    actionDone: 'Order sets open — tick any example items or click Next to see the printable packet.',
+    preferDesktop: ['left', 'bottom', 'top', 'right'],
+    preferMobile: ['bottom', 'top']
   },
   {
     n: 2,
-    pill: '2. Print & Cover Sheet',
-    prompt: 'Review, print, and sign structured paper forms with Stay Code and page numbering so a missing page is easy to spot.'
+    label: 'Print & Cover Sheet',
+    title: 'Print Preview · Cover Manifest',
+    desc: 'Review, print & sign — Cover Sheet makes a missing page easy to spot.',
+    action: 'Scroll down to inspect SHEET 1/2 & SHEET 2/2 with permanent demo watermarks.',
+    preferDesktop: ['right', 'left', 'bottom', 'top'],
+    preferMobile: ['bottom', 'top']
   },
   {
     n: 3,
-    pill: '3. RN View & Critical Labs (ICU-2)',
-    prompt: "RN POV: Nurse View clears order-writing clutter — inspect ICU-2's DKA labs flagged past threshold in red."
+    label: 'RN View & Critical Labs',
+    title: 'RN POV · Critical DKA Labs',
+    desc: 'RN POV: Nurse View clears order clutter; abnormal DKA labs flag in color.',
+    action: 'Notice the red CRIT DKA cells (Glucose 486, HCO3 11, pH 7.18) and hidden Orders tab.',
+    preferDesktop: ['right', 'bottom', 'left', 'top'],
+    preferMobile: ['bottom', 'top']
   },
   {
     n: 4,
-    pill: '4. Daily Note (APSO \u2194 H&P)',
-    prompt: "MD/APP POV: Tap 'Admission H&P' above to flip note templates — shared fields stay put and extras slide safely to the bottom tray."
+    label: 'Daily Note (APSO ↔ H&P)',
+    title: 'Daily Note · APSO ↔ Admission H&P',
+    desc: "Tap 'Admission H&P' right here to watch shared fields stay put and extras move to the bottom tray.",
+    action: 'Try it: tap Admission H&P inside the glowing ring.',
+    actionDone: 'Switched to Admission H&P — shared fields stayed put and Progress-only notes moved to the bottom tray.',
+    preferDesktop: ['bottom', 'left', 'right', 'top'],
+    preferMobile: ['bottom', 'top']
   },
   {
     n: 5,
-    pill: '5. Optical QR Sync (Zero Wi-Fi)',
-    prompt: 'Zero Wi-Fi, zero cloud: beam structured orders, labs, course & notes optically to a hospital-managed print laptop (shield screen from bystanders).'
-  },
-  {
-    n: 6,
-    pill: '6. Hospital Course & End of Downtime',
-    prompt: 'Track Hospital Course day-by-day, export an offline Word .docx, or open Security \u2192 End of Downtime for guided browser clearing.'
+    label: 'Optical QR Sync',
+    title: 'Optical QR Sync · Zero Wi-Fi',
+    desc: 'Zero Wi-Fi, zero cloud: toggle what to share and beam optically to a hospital-managed print laptop.',
+    action: 'Try it: toggle any chip above the QR code to update the live optical payload.',
+    preferDesktop: ['right', 'left', 'bottom', 'top'],
+    preferMobile: ['bottom', 'top']
   }
 ];
-const DEMO_INTRO_PROMPT = 'Pick any step above — or press Next \u2192 — to try the 6-step downtime workflow on 4 fictional ICU beds.';
 
 const DEMO_BED_FACTS = {
   'ICU-1': { ep:'demo-ep-icu1-sepsis', wt:'82', ht:'176', sex:'M', all:'Example Allergy A (fictional)', renal:'Cr 1.9 (fictional)' },
@@ -17231,20 +17631,20 @@ function seedDemoData(force = false) {
     'demo-ep-icu1-sepsis': {
       ep:'demo-ep-icu1-sepsis', localOnly:true,
       entries:[
-        { entryId:'demo-c1', ep:'demo-ep-icu1-sepsis', bed:'ICU-1', day:'HD 1', t: now - 26*h, by:'MD1', role:'MD/APP', events:'Admitted to ICU (fictional case) with fever and hypotension during EHR outage.', progress:'#Shock: started fluid bolus, example antibiotic, and example vasopressor.', plan:'Trend serum lactate q2h; follow blood cultures.' },
-        { entryId:'demo-c2', ep:'demo-ep-icu1-sepsis', bed:'ICU-1', day:'HD 2', t: now - 3*h, by:'MD1', role:'MD/APP', events:'Hemodynamics stabilizing on low-dose example vasopressor; 1/2 blood cultures prelim GPC.', progress:'#Shock: MAP >= 65 mmHg; lactate trending down.', plan:'Continue example antimicrobial coverage pending final ID/sensitivities; reassess renal function tomorrow.' }
+        { entryId:'demo-c1', ep:'demo-ep-icu1-sepsis', bed:'ICU-1', day:'HD 1', ampm:'PM', t: now - 26*h, by:'MD1', role:'MD/APP', events:'Admitted to ICU (fictional case) with fever and hypotension during EHR outage; started fluid bolus, example antibiotic, and example vasopressor.', plan:'Trend serum lactate q2h; follow blood cultures.' },
+        { entryId:'demo-c2', ep:'demo-ep-icu1-sepsis', bed:'ICU-1', day:'HD 2', ampm:'AM', t: now - 3*h, by:'MD1', role:'MD/APP', events:'Hemodynamics stabilizing on low-dose example vasopressor (MAP >= 65, lactate trending down); 1/2 blood cultures prelim GPC.', plan:'Continue example antimicrobial coverage pending final ID/sensitivities; reassess renal function tomorrow.' }
       ]
     },
     'demo-ep-icu2-dka': {
       ep:'demo-ep-icu2-dka', localOnly:true,
       entries:[
-        { entryId:'demo-c3', ep:'demo-ep-icu2-dka', bed:'ICU-2', day:'HD 1', t: now - 1*h, by:'RN1', role:'RN', events:'Example glycemic infusion, IV fluids, and potassium protocol running; hourly bedside glucose checks logged on paper.', progress:'#Glycemic: glucose 486 -> 214 and HCO3 11 -> 18 on repeat BMP; add dextrose-containing fluids per local DKA protocol.', plan:'Continue q1h glucose checks, q4h electrolytes, and transition after documented DKA resolution per local protocol.' }
+        { entryId:'demo-c3', ep:'demo-ep-icu2-dka', bed:'ICU-2', day:'HD 1', ampm:'AM', t: now - 1*h, by:'RN1', role:'RN', events:'Example glycemic infusion, IV fluids, and potassium protocol running; glucose 486 -> 214 and HCO3 11 -> 18 on repeat BMP.', plan:'Continue q1h glucose checks, q4h electrolytes, and transition after documented DKA resolution per local protocol.' }
       ]
     }
   };
   Object.entries(courses).forEach(([ep, row]) => localStorage.setItem(pfx + 'course:' + ep, JSON.stringify(row)));
   const demoDailyNote = {
-    ep:'demo-ep-icu1-sepsis', bed:'ICU-1', type:'prog', date: new Date(now).toLocaleDateString('en-CA'),
+    ep:'demo-ep-icu1-sepsis', bed:'ICU-1', type:'prog', date: new Date(now).toLocaleDateString('en-CA'), time: '08:15',
     upd: now - 40*60e3, by:'MD1', localOnly:true,
     f:{
       hd:'HD 2 / ICU Day 2',
@@ -17309,8 +17709,8 @@ function applyDemoLocks() {
     });
     const lockSel = [
       '#bed', '#wt', '#ht', '#sex', '#all', '#renal', '#storyok', '#storysave', '#storyedit', '#movebed', '#newin', '#next',
-      '#rxgo', '#rxlist', '#cday', '#cevents', '#cprog', '#cplan', '#cadd', '#cnewday', '[data-cedit]',
-      '#dnform textarea', '#dnsave', '#dnstarter', '#dnpullc', '#dnclear', '#dnrx',
+      '#rxgo', '#rxlist', '#cday', '[data-campm]', '#cevents', '#cplan', '#cadd', '#cnewday', '[data-cedit]',
+      '#dnform textarea', '#dndate', '#dntime', '#dnnow', '#dnsave', '#dnstarter', '#dnpullc', '#dnclear', '#dnrx',
       '#labform input', '#labform select', '#labform button', '#labrx', '#labtoggle',
       '[data-bnew]', '[data-bmove]', '[data-bdel]', '[data-act="del"]',
       '#free button', '[data-open="Other medication (write in)"]', '[data-open="Other order (write in)"]',
@@ -17325,41 +17725,12 @@ function applyDemoLocks() {
   } finally { demoGuard = false; }
 }
 
-let demoStep = 0, demoStepSeq = 0, demoCollapsed = false;
+let demoStep = 0, demoStepSeq = 0, demoTourOpen = false, demoSpotRaf = 0;
 
 function syncDemoBannerHeight() {
   const b = $('#demobanner');
   if (b) document.documentElement.style.setProperty('--demo-bh', b.offsetHeight + 'px');
-}
-
-function updateDemoTourUI() {
-  const bar = $('#demotour'); if (!bar) return;
-  bar.classList.toggle('is-collapsed', demoCollapsed);
-  const body = $('#demotourbody');
-  if (body) body.hidden = demoCollapsed;
-  const toggle = $('#demotoggle');
-  if (toggle) {
-    toggle.textContent = demoCollapsed ? 'Show walkthrough' : 'Hide guide';
-    toggle.setAttribute('aria-expanded', String(!demoCollapsed));
-  }
-  const ind = $('#demostepind');
-  if (ind) ind.textContent = demoStep ? `Step ${demoStep} of ${DEMO_STEPS.length}` : `${DEMO_STEPS.length}-step guide`;
-  const prevBtn = $('#demoprev'), nextBtn = $('#demonext');
-  if (prevBtn) prevBtn.disabled = demoStep <= 1;
-  if (nextBtn) nextBtn.disabled = demoStep >= DEMO_STEPS.length;
-  bar.querySelectorAll('[data-tour]').forEach(btn => {
-    const active = Number(btn.dataset.tour) === demoStep;
-    btn.classList.toggle('active', active);
-    if (active) btn.setAttribute('aria-current', 'step');
-    else btn.removeAttribute('aria-current');
-  });
-  const promptEl = $('#demoprompt');
-  if (promptEl) {
-    const info = DEMO_STEPS.find(s => s.n === demoStep);
-    promptEl.textContent = info ? info.prompt : DEMO_INTRO_PROMPT;
-    const endActs = $('#demoendacts');
-    if (endActs) endActs.hidden = demoStep !== DEMO_STEPS.length;
-  }
+  if (demoTourOpen) scheduleDemoSpotlight();
 }
 
 function setDemoRole(want) {
@@ -17378,13 +17749,360 @@ function openDemoBed(bedName) {
   return r;
 }
 
-function goDemoStep(n) {
+function ensureDemoPkt1Outbox() {
+  let p1 = packets().find(p => p.id === 'demo-pkt-1') || packets().find(p => p.bed === 'ICU-1' && p.stage === 'outbox') || packets().find(p => p.stage === 'outbox');
+  if (p1 && p1.stage === 'draft' && !badOrders(p1) && !strayed(p1) && !idHits(p1).length) {
+    p1 = { ...p1, stage: 'outbox' };
+    put(p1);
+    if (S.id === p1.id) startNew();
+  }
+  return p1;
+}
+
+function demoPopoverShow(card) {
+  if (!card) return;
+  card.hidden = false;
+  if (typeof card.showPopover === 'function') {
+    try { if (!card.matches(':popover-open')) card.showPopover(); } catch {}
+  }
+}
+
+function demoPopoverHide(card) {
+  if (!card) return;
+  if (typeof card.hidePopover === 'function') {
+    try { if (card.matches(':popover-open')) card.hidePopover(); } catch {}
+  }
+  card.hidden = true;
+}
+
+function updateDemoTourButton() {
+  const btn = $('#demotourbtn');
+  if (!btn) return;
+  btn.setAttribute('aria-expanded', String(demoTourOpen));
+  btn.classList.toggle('is-active', demoTourOpen);
+  btn.textContent = demoTourOpen && demoStep ? `Tour ${demoStep}/${DEMO_STEPS.length}` : 'Take 30s Tour';
+}
+
+function updateDemoCardContent() {
+  const card = $('#demospot');
+  if (!card || !demoStep) return;
+  const info = DEMO_STEPS.find(s => s.n === demoStep);
+  if (!info) return;
+  const ind = $('#demospot-ind');
+  if (ind) ind.textContent = `Step ${info.n} of ${DEMO_STEPS.length}`;
+  const title = $('#demospot-title');
+  if (title) title.textContent = info.title;
+  const desc = $('#demospot-desc');
+  if (desc) desc.textContent = info.desc;
+
+  // Dynamic interactive feedback when user tries the highlighted control
+  let actTxt = info.action;
+  let actDone = false;
+  if (demoStep === 1 && tab === 'sets') {
+    actTxt = info.actionDone;
+    actDone = true;
+  } else if (demoStep === 4 && document.querySelector('#main [data-dntype="hp"][aria-pressed="true"]')) {
+    actTxt = info.actionDone;
+    actDone = true;
+  }
+  const act = $('#demospot-act');
+  if (act) {
+    act.textContent = actTxt;
+    act.classList.toggle('is-done', actDone);
+  }
+
+  const prevBtn = $('#demospot-prev');
+  const nextBtn = $('#demospot-next');
+  const doneBtn = $('#demospot-done');
+  const ghLink = $('#demospot-gh');
+  const isLast = demoStep >= DEMO_STEPS.length;
+  if (prevBtn) prevBtn.disabled = demoStep <= 1;
+  if (nextBtn) nextBtn.hidden = isLast;
+  if (doneBtn) {
+    doneBtn.classList.toggle('ds-primary', isLast);
+    doneBtn.textContent = 'Done';
+  }
+  if (ghLink) ghLink.hidden = !isLast;
+
+  card.querySelectorAll('[data-tour]').forEach(btn => {
+    const active = Number(btn.dataset.tour) === demoStep;
+    btn.classList.toggle('active', active);
+    if (active) btn.setAttribute('aria-current', 'step');
+    else btn.removeAttribute('aria-current');
+  });
+  updateDemoTourButton();
+}
+
+function unionRects(nodes) {
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity, found = false;
+  for (const elNode of nodes) {
+    if (!elNode || elNode.hidden) continue;
+    const rect = elNode.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    if (rect.left < l) l = rect.left;
+    if (rect.top < t) t = rect.top;
+    if (rect.right > r) r = rect.right;
+    if (rect.bottom > b) b = rect.bottom;
+    found = true;
+  }
+  return found ? { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t } : null;
+}
+
+function getDemoTargetNodes(step) {
+  const vw = document.documentElement.clientWidth;
+  if (step === 1) {
+    if (vw > 1050) {
+      const cart = $('#cart');
+      if (cart && !cart.hidden && cart.getBoundingClientRect().width > 0) return [cart];
+    }
+    const setsBtn = document.querySelector('#acts button[data-tab="sets"]');
+    if (setsBtn && setsBtn.getBoundingClientRect().width > 0) return [setsBtn];
+    const cart = $('#cart');
+    return cart && !cart.hidden ? [cart] : [$('#acts')].filter(Boolean);
+  }
+  if (step === 2) {
+    const hd = document.querySelector('#print .pg.cover .covhd');
+    const tbl = document.querySelector('#print .pg.cover .rtbl');
+    if (hd && tbl) return [hd, tbl];
+    const cov = document.querySelector('#print .pg.cover') || document.querySelector('#print .pg');
+    return cov ? [cov] : [];
+  }
+  if (step === 3) {
+    const crits = [...document.querySelectorAll('#main .labcell.f-c')];
+    if (crits.length) return crits;
+    const wrap = document.querySelector('#main .labwrap');
+    return wrap ? [wrap] : [];
+  }
+  if (step === 4) {
+    const hp = document.querySelector('#main [data-dntype="hp"]');
+    if (hp) return [hp];
+    const seg = document.querySelector('#main .dn-seg');
+    return seg ? [seg] : [];
+  }
+  if (step === 5) {
+    const bar = $('#pqrbar'), qr = $('#qr');
+    const list = [bar, qr].filter(Boolean);
+    if (list.length) return list;
+    const box = $('#txbox');
+    return box ? [box] : [];
+  }
+  return [];
+}
+
+function getDemoStickyTop() {
+  const bh = $('#demobanner')?.offsetHeight || 0;
+  // In Print Preview (#print is a sibling after #app), #wsp scrolls out with #app so only #demobanner stays fixed
+  if (typeof prev !== 'undefined' && prev) return bh;
+  const wsp = $('#wsp');
+  const wh = (wsp && !wsp.hidden && getComputedStyle(wsp).display !== 'none') ? wsp.offsetHeight : 0;
+  return bh + wh;
+}
+
+function scrollDemoTargetIntoView(step) {
+  const vw = document.documentElement.clientWidth;
+  // Beat 1 is already cleanly visible at scrollY = 0 on both desktop (#cart) and mobile (#acts Order sets)
+  if (step === 1) {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return;
+  }
+  const nodes = getDemoTargetNodes(step);
+  if (!nodes.length) return;
+  if (step === 3 && typeof nodes[0].scrollIntoView === 'function') {
+    try { nodes[0].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch {}
+  }
+  const raw = unionRects(nodes);
+  if (!raw) return;
+  const vh = document.documentElement.clientHeight;
+  const stickyTop = getDemoStickyTop();
+  const minVisibleTop = stickyTop + 10;
+  const reserveBottom = vw <= 680 ? 225 : 24;
+  if (raw.top < minVisibleTop || raw.bottom > vh - reserveBottom) {
+    const targetTop = Math.max(0, window.scrollY + raw.top - minVisibleTop - (vw <= 680 ? 4 : 12));
+    window.scrollTo({ top: targetTop, behavior: 'auto' });
+  }
+}
+
+function buildCutoutPath(vw, vh, x, y, w, h, rad) {
+  const r = Math.max(0, Math.min(rad, w / 2, h / 2));
+  const outer = `M0,0 H${vw} V${vh} H0 Z`;
+  if (w <= 0 || h <= 0) return outer;
+  const hole = `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} V${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} H${x + r} A${r},${r} 0 0 1 ${x},${y + h - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
+  return `${outer} ${hole}`;
+}
+
+function positionDemoSpotlight() {
+  demoSpotRaf = 0;
+  const overlay = $('#demospot-overlay');
+  const card = $('#demospot');
+  if (!overlay || !card) return;
+  if (!demoTourOpen || !demoStep) {
+    overlay.hidden = true;
+    demoPopoverHide(card);
+    return;
+  }
+
+  // If Security or About modal opened, dismiss tour cleanly; if order editor (#dlg) opened, pause overlay until it closes
+  const openDlgs = [...document.querySelectorAll('dialog[open]')];
+  if (openDlgs.some(d => d.id === 'secdlg' || d.id === 'aboutdlg')) {
+    endDemoTour(false);
+    return;
+  }
+  if (openDlgs.length) {
+    overlay.hidden = true;
+    demoPopoverHide(card);
+    return;
+  }
+
+  updateDemoCardContent();
+
+  const vw = document.documentElement.clientWidth;
+  const vh = document.documentElement.clientHeight;
+  const M = 10;
+  const PAD = 6;
+  const GAP = 14;
+  const bh = $('#demobanner')?.offsetHeight || 34;
+
+  const nodes = getDemoTargetNodes(demoStep);
+  const raw = unionRects(nodes);
+
+  const shade = $('#demospot-shade');
+  const ring = $('#demospot-ring');
+  const arrow = $('#demospot-arrow');
+  const svg = $('#demospot-scrim');
+  if (svg) svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+
+  overlay.hidden = false;
+  demoPopoverShow(card);
+
+  // Measure card AFTER showing so dimensions are exact
+  const cw = Math.min(card.offsetWidth || 328, vw - M * 2);
+  const ch = card.offsetHeight || 180;
+
+  if (!raw) {
+    if (shade) shade.setAttribute('d', buildCutoutPath(vw, vh, 0, 0, 0, 0, 0));
+    if (ring) ring.hidden = true;
+    card.dataset.side = 'none';
+    card.style.left = Math.round(Math.max(M, (vw - cw) / 2)) + 'px';
+    card.style.top = Math.round(Math.max(M, vh - ch - M)) + 'px';
+    return;
+  }
+
+  // Clamp cutout cleanly inside the viewport so the ring never spills off-screen
+  const cutLeft = Math.max(4, Math.min(vw - 24, raw.left - PAD));
+  const cutTop = Math.max(4, Math.min(vh - 24, raw.top - PAD));
+  const cutRight = Math.max(cutLeft + 20, Math.min(vw - 4, raw.right + PAD));
+  const cutBottom = Math.max(cutTop + 20, Math.min(vh - 4, raw.bottom + PAD));
+  const cutW = cutRight - cutLeft;
+  const cutH = cutBottom - cutTop;
+
+  if (shade) shade.setAttribute('d', buildCutoutPath(vw, vh, cutLeft, cutTop, cutW, cutH, 10));
+  if (ring) {
+    ring.hidden = false;
+    ring.style.left = Math.round(cutLeft) + 'px';
+    ring.style.top = Math.round(cutTop) + 'px';
+    ring.style.width = Math.round(cutW) + 'px';
+    ring.style.height = Math.round(cutH) + 'px';
+  }
+
+  const info = DEMO_STEPS.find(s => s.n === demoStep);
+  const order = vw <= 680 ? (info?.preferMobile || ['bottom', 'top']) : (info?.preferDesktop || ['right', 'left', 'bottom', 'top']);
+  const minTop = Math.min(bh + 6, Math.max(M, vh - ch - M));
+
+  const space = {
+    bottom: vh - (cutBottom + GAP) - M,
+    top: (cutTop - GAP) - minTop,
+    right: vw - (cutRight + GAP) - M,
+    left: (cutLeft - GAP) - M
+  };
+
+  let chosen = 'none';
+  for (const side of order) {
+    if ((side === 'bottom' || side === 'top') && space[side] >= ch) { chosen = side; break; }
+    if ((side === 'left' || side === 'right') && space[side] >= cw && vh - minTop - M >= ch) { chosen = side; break; }
+  }
+  // If preferred side slightly tight, check all 4 sides by largest remaining room that fits
+  if (chosen === 'none') {
+    for (const side of ['bottom', 'top', 'right', 'left']) {
+      if ((side === 'bottom' || side === 'top') && space[side] >= ch) { chosen = side; break; }
+      if ((side === 'left' || side === 'right') && space[side] >= cw && vh - minTop - M >= ch) { chosen = side; break; }
+    }
+  }
+
+  const cx = cutLeft + cutW / 2;
+  const cy = cutTop + cutH / 2;
+  let left = (vw - cw) / 2;
+  let top = vh - ch - M;
+
+  if (chosen === 'bottom') {
+    left = cx - cw / 2;
+    top = cutBottom + GAP;
+  } else if (chosen === 'top') {
+    left = cx - cw / 2;
+    top = cutTop - GAP - ch;
+  } else if (chosen === 'right') {
+    left = cutRight + GAP;
+    top = cy - ch / 2;
+  } else if (chosen === 'left') {
+    left = cutLeft - GAP - cw;
+    top = cy - ch / 2;
+  } else {
+    // Fallback dock: pick whichever vertical edge (bottom or top) overlaps the target less
+    const distToBottom = vh - cutBottom;
+    const distToTop = cutTop - minTop;
+    left = (vw - cw) / 2;
+    top = distToBottom >= distToTop ? vh - ch - M : minTop;
+  }
+
+  // Hard viewport clamp: zero off-screen overflow guaranteed on every viewport
+  left = Math.round(Math.max(M, Math.min(left, vw - cw - M)));
+  top = Math.round(Math.max(M, Math.min(top, vh - ch - M)));
+
+  card.dataset.side = chosen;
+  card.style.left = left + 'px';
+  card.style.top = top + 'px';
+
+  if (arrow) {
+    if (chosen === 'bottom' || chosen === 'top') {
+      const ax = Math.round(Math.max(18, Math.min(cw - 18, cx - left)));
+      arrow.style.left = ax + 'px';
+      arrow.style.top = '';
+    } else if (chosen === 'left' || chosen === 'right') {
+      const ay = Math.round(Math.max(18, Math.min(ch - 18, cy - top)));
+      arrow.style.top = ay + 'px';
+      arrow.style.left = '';
+    }
+  }
+}
+
+function scheduleDemoSpotlight() {
+  if (!demoTourOpen || demoSpotRaf) return;
+  if (typeof requestAnimationFrame === 'function') {
+    demoSpotRaf = requestAnimationFrame(positionDemoSpotlight);
+  } else {
+    positionDemoSpotlight();
+  }
+}
+
+function endDemoTour(restoreFocus = false) {
+  demoTourOpen = false;
+  demoStepSeq++;
+  if (demoSpotRaf && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(demoSpotRaf);
+    demoSpotRaf = 0;
+  }
+  const overlay = $('#demospot-overlay');
+  if (overlay) overlay.hidden = true;
+  demoPopoverHide($('#demospot'));
+  updateDemoTourButton();
+  if (restoreFocus) $('#demotourbtn')?.focus();
+}
+
+function goDemoStep(n, opts = {}) {
   const step = Number(n);
   if (!(step >= 1 && step <= DEMO_STEPS.length)) return;
   const seq = ++demoStepSeq;
   demoStep = step;
-  demoCollapsed = false;
-  updateDemoTourUI();
+  demoTourOpen = true;
 
   // 1. Universal clean state reset: close any open dialog, stop QR, exit Print Preview, restore opened outbox packet
   document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch {} });
@@ -17393,6 +18111,16 @@ function goDemoStep(n) {
   if (prev) prev = null;
   picks.clear(); setIx = -1; moveTo = null; adding = false; query = cat = setQ = ''; msg = '';
   if (opened) { save(); if (putBack()) startNew(); }
+
+  const finishBeat = () => {
+    applyDemoLocks();
+    scrollDemoTargetIntoView(step);
+    positionDemoSpotlight();
+    if (opts.focusCard) {
+      const focusTarget = step >= DEMO_STEPS.length ? $('#demospot-done') : $('#demospot-next');
+      focusTarget?.focus({ preventScroll: true });
+    }
+  };
 
   // 2. Execute the deterministic target beat
   if (step === 1) {
@@ -17413,14 +18141,10 @@ function goDemoStep(n) {
       render();
     }
     scrollTo(0, 0);
+    finishBeat();
   } else if (step === 2) {
     setDemoRole('MD/APP');
-    let p1 = packets().find(p => p.id === 'demo-pkt-1') || packets().find(p => p.bed === 'ICU-1' && p.stage === 'outbox') || packets().find(p => p.stage === 'outbox');
-    if (p1 && p1.stage === 'draft' && !badOrders(p1) && !strayed(p1) && !idHits(p1).length) {
-      p1 = { ...p1, stage: 'outbox' };
-      put(p1);
-      if (S.id === p1.id) startNew();
-    }
+    const p1 = ensureDemoPkt1Outbox();
     tab = 'outbox';
     if (p1) {
       prev = { t: 'packets', ids: [p1.id], histSig: p1.stage === 'archived' ? histSig([p1]) : '' };
@@ -17428,6 +18152,7 @@ function goDemoStep(n) {
     renderStory();
     render();
     scrollTo(0, 0);
+    finishBeat();
   } else if (step === 3) {
     setDemoRole('RN');
     openDemoBed('ICU-2');
@@ -17435,45 +18160,48 @@ function goDemoStep(n) {
     renderStory();
     render();
     scrollTo(0, 0);
+    finishBeat();
   } else if (step === 4) {
     setDemoRole('MD/APP');
+    // Start Beat 4 on Progress Note (APSO) so 'Admission H&P' is ready for the user to tap live
+    try {
+      const dnKey = (typeof DNOTE === 'string' ? DNOTE : 'cddemodnote:') + 'demo-ep-icu1-sepsis';
+      const curDn = JSON.parse(localStorage.getItem(dnKey) || 'null');
+      if (curDn && curDn.type !== 'prog') {
+        localStorage.setItem(dnKey, JSON.stringify({ ...curDn, type: 'prog' }));
+      }
+    } catch {}
     openDemoBed('ICU-1');
     tab = 'notes';
     renderStory();
     render();
     scrollTo(0, 0);
+    finishBeat();
   } else if (step === 5) {
     setDemoRole('MD/APP');
+    ensureDemoPkt1Outbox();
     startNew();
     tab = 'beds';
     renderStory();
     render();
     scrollTo(0, 0);
+    applyDemoLocks();
+    positionDemoSpotlight();
     if (typeof launchPatientQR === 'function') {
       Promise.resolve(launchPatientQR('ICU-1')).then(() => {
-        if (seq !== demoStepSeq) {
-          if (demoStep !== 5) {
+        if (seq !== demoStepSeq || !demoTourOpen || demoStep !== 5) {
+          if (demoStep !== 5 || !demoTourOpen) {
             if (typeof stopTransfer === 'function') stopTransfer();
             if (typeof patQrCtx !== 'undefined') patQrCtx = null;
-            // Re-render current active step cleanly so stale async QR DOM never overwrites it
-            const curStep = demoStep;
-            if (curStep >= 1 && curStep <= DEMO_STEPS.length) goDemoStep(curStep);
+            if (demoTourOpen && demoStep >= 1 && demoStep <= DEMO_STEPS.length) goDemoStep(demoStep);
           }
           return;
         }
-        applyDemoLocks();
         scrollTo(0, 0);
+        finishBeat();
       }).catch(() => {});
     }
-  } else if (step === 6) {
-    setDemoRole('MD/APP');
-    openDemoBed('ICU-1');
-    tab = 'course';
-    renderStory();
-    render();
-    scrollTo(0, 0);
   }
-  applyDemoLocks();
 }
 
 function initDemoChrome() {
@@ -17481,66 +18209,91 @@ function initDemoChrome() {
   if (!$('#demobanner')) {
     const b = document.createElement('div');
     b.id = 'demobanner';
-    b.setAttribute('role', 'alert');
-    b.textContent = DEMO_WATERMARK;
-    document.body.prepend(b);
-  }
-  if (!$('#demostudio')) {
-    const s = document.createElement('div');
-    s.id = 'demostudio';
-    s.innerHTML = `<span class="dsbrand"><svg class="dsmark" viewBox="0 0 512 512" width="16" height="16" aria-hidden="true"><rect width="512" height="512" rx="64" fill="#f8faf9"/><rect width="512" height="44" fill="#1f4d3b"/><rect y="468" width="512" height="44" fill="#1f4d3b"/><rect x="220" y="132" width="72" height="248" rx="12" fill="#1f4d3b"/><rect x="132" y="220" width="248" height="72" rx="12" fill="#1f4d3b"/></svg><span><b>Free &amp; Open Source (GNU AGPLv3)</b> by <b>A Clinical Workspace</b> &amp; <b>AClinical Studio</b></span></span>
-      <span class="dslinks">
-        <a href="https://aclinicaltool.com/?from=downtime-demo" target="_blank" rel="noopener noreferrer">More Clinical Tools &#8599;</a>
-        <a href="https://aclinicalstudio.com/?from=downtime-demo" target="_blank" rel="noopener noreferrer">AClinical Studio &#8599;</a>
-        <button type="button" id="demoabout">About &amp; License</button>
+    b.setAttribute('role', 'region');
+    b.setAttribute('aria-label', 'Educational Demo Controls');
+    b.innerHTML = `<span class="db-msg"><span class="db-dot" aria-hidden="true"></span><span>${esc(DEMO_WATERMARK)}</span></span>
+      <span class="db-acts">
+        <button type="button" id="demotourbtn" aria-expanded="false" aria-controls="demospot">Take 30s Tour</button>
+        <button type="button" id="demoreset">Reset Demo</button>
       </span>`;
-    $('#demobanner').after(s);
-  }
-  if (!$('#demotour')) {
-    const t = document.createElement('div');
-    t.id = 'demotour';
-    t.setAttribute('role', 'region');
-    t.setAttribute('aria-label', 'Hands-on Walkthrough');
-    const stepBtns = DEMO_STEPS.map(s => `<button type="button" data-tour="${s.n}">${esc(s.pill)}</button>`).join('');
-    t.innerHTML = `<div class="dt-head">
-        <span class="dt-title dt-hide-col"><b>Hands-on Walkthrough</b> <span class="dt-sub">(4 fictional beds)</span></span>
-        <span class="dt-ind dt-hide-col" id="demostepind">${DEMO_STEPS.length}-step guide</span>
-        <div class="dt-nav">
-          <button type="button" class="dt-hide-col" id="demoprev" disabled>&larr; Prev</button>
-          <button type="button" class="dt-hide-col" id="demonext">Next &rarr;</button>
-          <button type="button" id="demotoggle" aria-expanded="true" aria-controls="demotourbody">Hide guide</button>
-          <button type="button" class="reset dt-hide-col" id="demoreset">Reset Demo Beds</button>
-        </div>
-      </div>
-      <div id="demotourbody" class="dt-body">
-        <div class="dt-steps">${stepBtns}</div>
-        <p id="demoprompt" class="dt-prompt">${esc(DEMO_INTRO_PROMPT)}</p>
-        <div id="demoendacts" class="dt-endacts" hidden>
-          <button type="button" id="demorestart">Restart walkthrough</button>
-          <a href="https://github.com/aclinicalstudio/clinical-downtime" target="_blank" rel="noopener noreferrer">Get open-source code on GitHub &#8599;</a>
-        </div>
-      </div>`;
-    $('#demostudio').after(t);
-    t.addEventListener('click', e => {
+    document.body.prepend(b);
+    b.addEventListener('click', e => {
       const btn = e.target.closest('button');
       if (!btn) return;
       if (btn.id === 'demoreset') { seedDemoData(true); location.reload(); return; }
-      if (btn.id === 'demorestart') { goDemoStep(1); return; }
-      if (btn.id === 'demotoggle') { demoCollapsed = !demoCollapsed; updateDemoTourUI(); syncDemoBannerHeight(); return; }
-      if (btn.id === 'demoprev') { if (demoStep > 1) goDemoStep(demoStep - 1); return; }
-      if (btn.id === 'demonext') { goDemoStep(demoStep ? Math.min(DEMO_STEPS.length, demoStep + 1) : 1); return; }
-      if (btn.dataset && btn.dataset.tour) goDemoStep(Number(btn.dataset.tour));
+      if (btn.id === 'demotourbtn') {
+        if (demoTourOpen) endDemoTour(false);
+        else goDemoStep(1, { focusCard: true });
+      }
     });
-    updateDemoTourUI();
   }
+
+  if (!$('#demospot-overlay')) {
+    const ov = document.createElement('div');
+    ov.id = 'demospot-overlay';
+    ov.hidden = true;
+    ov.setAttribute('aria-hidden', 'true');
+    ov.innerHTML = `<svg id="demospot-scrim" width="100%" height="100%" preserveAspectRatio="none"><path id="demospot-shade" fill-rule="evenodd"></path></svg><div id="demospot-ring"></div>`;
+    document.body.append(ov);
+  }
+
+  if (!$('#demospot')) {
+    const card = document.createElement('aside');
+    card.id = 'demospot';
+    card.setAttribute('popover', 'manual');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'false');
+    card.setAttribute('aria-labelledby', 'demospot-title');
+    card.setAttribute('aria-describedby', 'demospot-desc');
+    card.hidden = true;
+    const dots = DEMO_STEPS.map(s => `<button type="button" class="ds-dot" data-tour="${s.n}" aria-label="Step ${s.n} of ${DEMO_STEPS.length}: ${esc(s.label)}" title="${esc(s.label)}">${s.n}</button>`).join('');
+    card.innerHTML = `<div class="ds-arrow" id="demospot-arrow" aria-hidden="true"></div>
+      <div class="ds-top">
+        <span class="ds-step" id="demospot-ind">Step 1 of ${DEMO_STEPS.length}</span>
+        <div class="ds-dots" role="group" aria-label="Tour steps">${dots}</div>
+        <button type="button" class="ds-x" id="demospot-close" aria-label="Close tour" title="Close tour (Esc)">&times;</button>
+      </div>
+      <h3 class="ds-title" id="demospot-title"></h3>
+      <p class="ds-desc" id="demospot-desc"></p>
+      <p class="ds-act" id="demospot-act"></p>
+      <div class="ds-foot">
+        <button type="button" id="demospot-prev">&larr; Back</button>
+        <a id="demospot-gh" href="https://github.com/aclinicalstudio/clinical-downtime" target="_blank" rel="noopener noreferrer" hidden>GitHub &#8599;</a>
+        <button type="button" class="ds-next" id="demospot-next">Next &rarr;</button>
+        <button type="button" class="ds-done" id="demospot-done">Done</button>
+      </div>`;
+    document.body.append(card);
+    card.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.id === 'demospot-close' || btn.id === 'demospot-done') { endDemoTour(true); return; }
+      if (btn.id === 'demospot-prev') { if (demoStep > 1) goDemoStep(demoStep - 1, { focusCard: true }); return; }
+      if (btn.id === 'demospot-next') { if (demoStep < DEMO_STEPS.length) goDemoStep(demoStep + 1, { focusCard: true }); return; }
+      if (btn.dataset && btn.dataset.tour) goDemoStep(Number(btn.dataset.tour), { focusCard: true });
+    });
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && demoTourOpen && !document.querySelector('dialog[open]')) {
+      e.preventDefault();
+      endDemoTour(true);
+    }
+  });
+  window.addEventListener('scroll', scheduleDemoSpotlight, { passive: true });
+  window.addEventListener('resize', syncDemoBannerHeight, { passive: true });
+
   syncDemoBannerHeight();
   if (typeof ResizeObserver === 'function' && $('#demobanner')) {
     new ResizeObserver(syncDemoBannerHeight).observe($('#demobanner'));
   }
-  window.addEventListener('resize', syncDemoBannerHeight, { passive: true });
-  const mo = new MutationObserver(applyDemoLocks);
-  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+
+  const mo = new MutationObserver(() => {
+    applyDemoLocks();
+    if (demoTourOpen) scheduleDemoSpotlight();
+  });
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'open', 'aria-pressed', 'hidden'] });
   applyDemoLocks();
+  updateDemoTourButton();
 }
 
 // REVIEWED: set in your hospital pack.json after Pharmacy & Medical Staff approval. Empty string keeps the unapproved DRAFT warning visible.
@@ -18044,7 +18797,7 @@ function renderBeds(m) {
         ? `${br.cc ? `<span class="ccrow"><b>CC:</b> ${esc(br.cc)}</span>` : ''}${br.pmh ? `<span class="ccrow"><b>PMH:</b> ${esc(br.pmh)}</span>` : ''}`
         : '<span class="none">Not entered</span>';
       const courseBar = (br.events || br.plan)
-        ? `<p class="pr-course">${br.events ? `<span><b>Major events${br.eventsDay ? ` (${esc(br.eventsDay)})` : ''}:</b> ${esc(br.events)}</span>` : ''}${br.plan ? `<span><b>Overall plan / dispo${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}</span>` : ''}</p>`
+        ? `<p class="pr-course">${br.events ? `<span><b>${br.eventsDay ? esc(br.eventsDay) : 'Event'}:</b> ${esc(br.events)}</span>` : ''}${br.plan ? `<span><b>Plan/to-do${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}</span>` : ''}</p>`
         : '';
       const c = (h, v, req) => `<span data-h="${h}" class="${v ? '' : req ? 'missbadge' : 'none'}">${esc(v || 'Not entered')}</span>`; return `<div class="item pr" data-bcard="${esc(b.bed)}" tabindex="0"><b><span class="bedno">${esc(b.bed)}</span><span class="staypill">Stay ${esc(stayCodeOf(b.ep))}</span></b>${c('Allergies', b.all, 1)}${c('Weight', b.wt && b.wt + ' kg', 1)}<span data-h="CC / PMH" class="ccpmh">${ccPmhHtml}</span><span class="actcol">${l ? `<span class="stpill ${stCls}">${st}</span> <span class="small">${ago(l.made)} · ${esc(contents(l))}</span>` : `<span class="small">Saved ${ago(b.upd)}</span>`}${ln ? `<span class="lbadge">Labs: ${ln}</span>` : ''}${cn ? `<span class="cbadge">Course: ${cn}</span>` : ''}${dn ? `<span class="nbadge">Note</span>` : ''}</span><div class="rowacts">${rnOnly ? '' : `<button data-bnew="${esc(b.bed)}" title="Start a new patient in this bed">New pt</button>${canMove ? `<button data-bmove="${esc(b.bed)}" aria-label="Move or edit bed ${esc(b.bed)}" title="Move or edit bed">Move</button>` : ''}<button class="ghost" data-bdel="${esc(b.bed)}" aria-label="Remove bed ${esc(b.bed)}" title="Remove bed">Remove</button>`}<button data-bqr="${esc(b.bed)}" title="QR sync this patient's details, labs, course, note and orders">QR Sync</button></div>${courseBar}${moveTo && moveTo.ep === b.ep && moveTo.from === b.bed ? moveRow(b) : ''}</div>`; }).join('')}`;
 }
@@ -18455,8 +19208,20 @@ function numberSheets(f, pg) { pg.forEach((p, i) => [i + 1, pg.length].forEach((
 const CC_BLANK_ATTEST = 'Critical care attestation: Total time documented above was personally spent evaluating, managing, and providing direct critical care to this critically ill patient (including bedside care, review of labs/imaging/records, care coordination, and family/surrogate discussions when the patient was unable to participate), exclusive of time spent performing separately billable procedures, teaching, and care of other patients.';
 function blankNote([title, secs]) { // the hospital's Progress Notes form, with this note's headings on its lines
   const f = formFor('note'), pg = [], free = !secs[0][0]; let p, row = f.rows; // free: a blank page with no headings at all
+  // If a 1-page note ends on row f.rows with Critical care time, reserve 1 line from the tallest blank writing block so the CMS attestation fits cleanly on row f.rows without overlapping the PROHIBITED ABBREVIATIONS footer
+  const adj = secs.map(s => [...s]);
+  const ccIdx = adj.findIndex(([l]) => /^Critical care time/i.test(l || ''));
+  if (ccIdx === adj.length - 1) {
+    let sim = f.rows, pages = 0;
+    adj.forEach(([, h, st]) => { const m = st ? st.split('\n').length + 1 : h; if (m > 1 && sim === f.rows - 1) sim = f.rows; for (let i = 0; i < m; i++) { if (sim >= f.rows) { pages++; sim = 0; } sim++; } });
+    if (sim === f.rows) {
+      let best = -1;
+      for (let i = 0; i < ccIdx; i++) if (!adj[i][2] && adj[i][1] >= 4 && (best < 0 || adj[i][1] > adj[best][1])) best = i;
+      if (best >= 0) adj[best][1] -= 1;
+    }
+  }
   const next = () => { if (row >= f.rows) { p = noteSheet(f); pg.push(p); if (!free) noteText(p, f.x, f.rule, f.right - f.x, title + (pg.length > 1 ? ' (continued)' : ''), 'b'); row = 0; } return f.rule + ++row * f.pitch; };
-  secs.forEach(([l, h, st]) => { const s = st ? st.split('\n') : [], n = s.length ? s.length + 1 : h; if (n > 1 && row === f.rows - 1) row = f.rows; for (let i = 0; i < n; i++) { const y = next(); if (!i) { if (l) noteText(p, f.x, y, f.right - f.x, l + ':', 'b'); } else if (s[i - 1]) noteText(p, f.x, y, f.right - f.x, s[i - 1].replace(/ {4}/g, ' '.repeat(16))); if (i === n - 1 && /^Critical care time/i.test(l || '')) { const d = el(esc(CC_BLANK_ATTEST), 'z ccfine'); Object.assign(d.style, { left: f.x + 'in', top: (y + .03) + 'in', width: (f.right - f.x) + 'in' }); p.append(d); } } });
+  adj.forEach(([l, h, st]) => { const s = st ? st.split('\n') : [], n = s.length ? s.length + 1 : h; if (n > 1 && row === f.rows - 1) row = f.rows; for (let i = 0; i < n; i++) { const y = next(); if (!i) { if (l) noteText(p, f.x, y, f.right - f.x, l + ':', 'b'); } else if (s[i - 1]) noteText(p, f.x, y, f.right - f.x, s[i - 1].replace(/ {4}/g, ' '.repeat(16))); if (i === n - 1 && /^Critical care time/i.test(l || '')) { const d = el(esc(CC_BLANK_ATTEST), 'z ccfine'); Object.assign(d.style, { left: f.x + 'in', top: (y + .02) + 'in', width: (f.right - f.x) + 'in' }); p.append(d); } } });
   numberSheets(f, pg); return [];
 }
 function drawCert(c) { // a legal form with its own wording, label box and signatures on every copy
@@ -18723,17 +19488,23 @@ document.addEventListener('click', ev => {
   else if (d.bdel) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Removing demo beds is disabled in Educational Demo mode.'); return; }
     if (denyRN('Removing beds')) return;
     const r = bedRec(d.bdel);
-    const unprinted = r ? packets().filter(p => p.ep === r.ep && p.stage !== 'archived') : [];
+    const activePks = r ? packets().filter(p => p.ep === r.ep && p.stage !== 'archived') : [];
+    const sentToPrinter = activePks.filter(p => p.printed && p.printed.length > 0);
+    const unprinted = activePks.filter(p => !(p.printed && p.printed.length > 0));
     const outN = unprinted.filter(p => p.stage === 'outbox' && hasContent(p)).length;
     const draftN = unprinted.filter(p => p.stage === 'draft' && hasContent(p)).length;
     const openAlso = [outN && plural(outN, 'unprinted outbox packet'), draftN && plural(draftN, 'unfinished draft')].filter(Boolean).join(' and ');
+    const keptNote = sentToPrinter.length ? ` ${plural(sentToPrinter.length, 'packet already sent to a printer')} will stay in Outbox so its print record is preserved.` : '';
     const promptTxt = openAlso
-      ? `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}?\n\nIts weight, allergies, kidney function, and ${openAlso} will be removed. Already-printed packets stay in Archive.`
-      : `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}? Its weight, allergies and kidney function are erased. Already-printed packets stay in Archive.`;
+      ? `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}?\n\nIts weight, allergies, kidney function, and ${openAlso} will be removed.${keptNote} Already-printed packets stay in Archive.`
+      : `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}? Its weight, allergies and kidney function are erased.${keptNote} Already-printed packets stay in Archive.`;
     if (confirm(promptTxt)) {
       forgetBed(d.bdel);
-      unprinted.forEach(p => drop(p.id));
-      if (r && S.ep === r.ep) {
+      unprinted.forEach(p => {
+        const curP = stored(p.id);
+        if (curP && curP.stage !== 'archived' && !(curP.printed && curP.printed.length)) drop(curP.id);
+      });
+      if (r && S.ep === r.ep && !(S.printed && S.printed.length)) {
         setOpened(null);
         S = fresh();
         allBeds = storyOpen = true;
@@ -19080,7 +19851,7 @@ document.addEventListener('keydown', ev => {
     openBedCard(ev.target.dataset.bcard);
   }
 });
-let allowLeaveApp = false, backGuardArmed = false;
+let allowLeaveApp = false, backGuardArmed = false, leaveResetT = 0;
 function armBackGuard() {
   if (document.querySelector('meta[name="icu-station"]')) return;
   try {
@@ -19088,14 +19859,27 @@ function armBackGuard() {
     backGuardArmed = true;
   } catch {}
 }
+function unsavedWorkBits() {
+  const bits = [];
+  if (!storeOK && hasContent(S)) bits.push('unsaved active orders');
+  if (picks.size > 0) bits.push(`${picks.size} ticked order-set item${picks.size === 1 ? '' : 's'}`);
+  if (typeof labDraftCount === 'function' && labDraftCount() > 0) bits.push(`${labDraftCount()} unsaved lab${labDraftCount() === 1 ? '' : 's'}`);
+  if (typeof dnDirty !== 'undefined' && dnDirty) bits.push('unsaved Daily Note changes');
+  return bits;
+}
 if (!document.querySelector('meta[name="icu-station"]')) {
   armBackGuard();
   addEventListener('pointerdown', armBackGuard, { once: true, passive: true });
   addEventListener('keydown', armBackGuard, { once: true, passive: true });
+  addEventListener('pageshow', () => { allowLeaveApp = false; armBackGuard(); });
   addEventListener('popstate', () => {
     if (allowLeaveApp || !backGuardArmed) return;
-    if (confirm('Leave Clinical Downtime?\n\nPress Cancel to stay in the app.')) {
+    const bits = unsavedWorkBits();
+    const extra = bits.length ? `\n\nUnsaved on this screen (${bits.join(', ')}) will be lost.` : '';
+    if (confirm(`Leave Clinical Downtime?${extra}\n\nPress Cancel to stay in the app.`)) {
       allowLeaveApp = true;
+      clearTimeout(leaveResetT);
+      leaveResetT = setTimeout(() => { allowLeaveApp = false; armBackGuard(); }, 1500);
       history.back();
     } else {
       try { history.pushState({ icudtGuard: 1 }, ''); } catch {}

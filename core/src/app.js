@@ -499,7 +499,7 @@ function renderBeds(m) {
         ? `${br.cc ? `<span class="ccrow"><b>CC:</b> ${esc(br.cc)}</span>` : ''}${br.pmh ? `<span class="ccrow"><b>PMH:</b> ${esc(br.pmh)}</span>` : ''}`
         : '<span class="none">Not entered</span>';
       const courseBar = (br.events || br.plan)
-        ? `<p class="pr-course">${br.events ? `<span><b>Major events${br.eventsDay ? ` (${esc(br.eventsDay)})` : ''}:</b> ${esc(br.events)}</span>` : ''}${br.plan ? `<span><b>Overall plan / dispo${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}</span>` : ''}</p>`
+        ? `<p class="pr-course">${br.events ? `<span><b>${br.eventsDay ? esc(br.eventsDay) : 'Event'}:</b> ${esc(br.events)}</span>` : ''}${br.plan ? `<span><b>Plan/to-do${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}</span>` : ''}</p>`
         : '';
       const c = (h, v, req) => `<span data-h="${h}" class="${v ? '' : req ? 'missbadge' : 'none'}">${esc(v || 'Not entered')}</span>`; return `<div class="item pr" data-bcard="${esc(b.bed)}" tabindex="0"><b><span class="bedno">${esc(b.bed)}</span><span class="staypill">Stay ${esc(stayCodeOf(b.ep))}</span></b>${c('Allergies', b.all, 1)}${c('Weight', b.wt && b.wt + ' kg', 1)}<span data-h="CC / PMH" class="ccpmh">${ccPmhHtml}</span><span class="actcol">${l ? `<span class="stpill ${stCls}">${st}</span> <span class="small">${ago(l.made)} · ${esc(contents(l))}</span>` : `<span class="small">Saved ${ago(b.upd)}</span>`}${ln ? `<span class="lbadge">Labs: ${ln}</span>` : ''}${cn ? `<span class="cbadge">Course: ${cn}</span>` : ''}${dn ? `<span class="nbadge">Note</span>` : ''}</span><div class="rowacts">${rnOnly ? '' : `<button data-bnew="${esc(b.bed)}" title="Start a new patient in this bed">New pt</button>${canMove ? `<button data-bmove="${esc(b.bed)}" aria-label="Move or edit bed ${esc(b.bed)}" title="Move or edit bed">Move</button>` : ''}<button class="ghost" data-bdel="${esc(b.bed)}" aria-label="Remove bed ${esc(b.bed)}" title="Remove bed">Remove</button>`}<button data-bqr="${esc(b.bed)}" title="QR sync this patient's details, labs, course, note and orders">QR Sync</button></div>${courseBar}${moveTo && moveTo.ep === b.ep && moveTo.from === b.bed ? moveRow(b) : ''}</div>`; }).join('')}`;
 }
@@ -910,8 +910,20 @@ function numberSheets(f, pg) { pg.forEach((p, i) => [i + 1, pg.length].forEach((
 const CC_BLANK_ATTEST = 'Critical care attestation: Total time documented above was personally spent evaluating, managing, and providing direct critical care to this critically ill patient (including bedside care, review of labs/imaging/records, care coordination, and family/surrogate discussions when the patient was unable to participate), exclusive of time spent performing separately billable procedures, teaching, and care of other patients.';
 function blankNote([title, secs]) { // the hospital's Progress Notes form, with this note's headings on its lines
   const f = formFor('note'), pg = [], free = !secs[0][0]; let p, row = f.rows; // free: a blank page with no headings at all
+  // If a 1-page note ends on row f.rows with Critical care time, reserve 1 line from the tallest blank writing block so the CMS attestation fits cleanly on row f.rows without overlapping the PROHIBITED ABBREVIATIONS footer
+  const adj = secs.map(s => [...s]);
+  const ccIdx = adj.findIndex(([l]) => /^Critical care time/i.test(l || ''));
+  if (ccIdx === adj.length - 1) {
+    let sim = f.rows, pages = 0;
+    adj.forEach(([, h, st]) => { const m = st ? st.split('\n').length + 1 : h; if (m > 1 && sim === f.rows - 1) sim = f.rows; for (let i = 0; i < m; i++) { if (sim >= f.rows) { pages++; sim = 0; } sim++; } });
+    if (sim === f.rows) {
+      let best = -1;
+      for (let i = 0; i < ccIdx; i++) if (!adj[i][2] && adj[i][1] >= 4 && (best < 0 || adj[i][1] > adj[best][1])) best = i;
+      if (best >= 0) adj[best][1] -= 1;
+    }
+  }
   const next = () => { if (row >= f.rows) { p = noteSheet(f); pg.push(p); if (!free) noteText(p, f.x, f.rule, f.right - f.x, title + (pg.length > 1 ? ' (continued)' : ''), 'b'); row = 0; } return f.rule + ++row * f.pitch; };
-  secs.forEach(([l, h, st]) => { const s = st ? st.split('\n') : [], n = s.length ? s.length + 1 : h; if (n > 1 && row === f.rows - 1) row = f.rows; for (let i = 0; i < n; i++) { const y = next(); if (!i) { if (l) noteText(p, f.x, y, f.right - f.x, l + ':', 'b'); } else if (s[i - 1]) noteText(p, f.x, y, f.right - f.x, s[i - 1].replace(/ {4}/g, ' '.repeat(16))); if (i === n - 1 && /^Critical care time/i.test(l || '')) { const d = el(esc(CC_BLANK_ATTEST), 'z ccfine'); Object.assign(d.style, { left: f.x + 'in', top: (y + .03) + 'in', width: (f.right - f.x) + 'in' }); p.append(d); } } });
+  adj.forEach(([l, h, st]) => { const s = st ? st.split('\n') : [], n = s.length ? s.length + 1 : h; if (n > 1 && row === f.rows - 1) row = f.rows; for (let i = 0; i < n; i++) { const y = next(); if (!i) { if (l) noteText(p, f.x, y, f.right - f.x, l + ':', 'b'); } else if (s[i - 1]) noteText(p, f.x, y, f.right - f.x, s[i - 1].replace(/ {4}/g, ' '.repeat(16))); if (i === n - 1 && /^Critical care time/i.test(l || '')) { const d = el(esc(CC_BLANK_ATTEST), 'z ccfine'); Object.assign(d.style, { left: f.x + 'in', top: (y + .02) + 'in', width: (f.right - f.x) + 'in' }); p.append(d); } } });
   numberSheets(f, pg); return [];
 }
 function drawCert(c) { // a legal form with its own wording, label box and signatures on every copy
@@ -1178,17 +1190,23 @@ document.addEventListener('click', ev => {
   else if (d.bdel) { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) { alert('Removing demo beds is disabled in Educational Demo mode.'); return; }
     if (denyRN('Removing beds')) return;
     const r = bedRec(d.bdel);
-    const unprinted = r ? packets().filter(p => p.ep === r.ep && p.stage !== 'archived') : [];
+    const activePks = r ? packets().filter(p => p.ep === r.ep && p.stage !== 'archived') : [];
+    const sentToPrinter = activePks.filter(p => p.printed && p.printed.length > 0);
+    const unprinted = activePks.filter(p => !(p.printed && p.printed.length > 0));
     const outN = unprinted.filter(p => p.stage === 'outbox' && hasContent(p)).length;
     const draftN = unprinted.filter(p => p.stage === 'draft' && hasContent(p)).length;
     const openAlso = [outN && plural(outN, 'unprinted outbox packet'), draftN && plural(draftN, 'unfinished draft')].filter(Boolean).join(' and ');
+    const keptNote = sentToPrinter.length ? ` ${plural(sentToPrinter.length, 'packet already sent to a printer')} will stay in Outbox so its print record is preserved.` : '';
     const promptTxt = openAlso
-      ? `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}?\n\nIts weight, allergies, kidney function, and ${openAlso} will be removed. Already-printed packets stay in Archive.`
-      : `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}? Its weight, allergies and kidney function are erased. Already-printed packets stay in Archive.`;
+      ? `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}?\n\nIts weight, allergies, kidney function, and ${openAlso} will be removed.${keptNote} Already-printed packets stay in Archive.`
+      : `Remove bed ${d.bdel}${SYNC ? ' for the whole team' : ' from this device'}? Its weight, allergies and kidney function are erased.${keptNote} Already-printed packets stay in Archive.`;
     if (confirm(promptTxt)) {
       forgetBed(d.bdel);
-      unprinted.forEach(p => drop(p.id));
-      if (r && S.ep === r.ep) {
+      unprinted.forEach(p => {
+        const curP = stored(p.id);
+        if (curP && curP.stage !== 'archived' && !(curP.printed && curP.printed.length)) drop(curP.id);
+      });
+      if (r && S.ep === r.ep && !(S.printed && S.printed.length)) {
         setOpened(null);
         S = fresh();
         allBeds = storyOpen = true;
@@ -1535,7 +1553,7 @@ document.addEventListener('keydown', ev => {
     openBedCard(ev.target.dataset.bcard);
   }
 });
-let allowLeaveApp = false, backGuardArmed = false;
+let allowLeaveApp = false, backGuardArmed = false, leaveResetT = 0;
 function armBackGuard() {
   if (document.querySelector('meta[name="icu-station"]')) return;
   try {
@@ -1543,14 +1561,27 @@ function armBackGuard() {
     backGuardArmed = true;
   } catch {}
 }
+function unsavedWorkBits() {
+  const bits = [];
+  if (!storeOK && hasContent(S)) bits.push('unsaved active orders');
+  if (picks.size > 0) bits.push(`${picks.size} ticked order-set item${picks.size === 1 ? '' : 's'}`);
+  if (typeof labDraftCount === 'function' && labDraftCount() > 0) bits.push(`${labDraftCount()} unsaved lab${labDraftCount() === 1 ? '' : 's'}`);
+  if (typeof dnDirty !== 'undefined' && dnDirty) bits.push('unsaved Daily Note changes');
+  return bits;
+}
 if (!document.querySelector('meta[name="icu-station"]')) {
   armBackGuard();
   addEventListener('pointerdown', armBackGuard, { once: true, passive: true });
   addEventListener('keydown', armBackGuard, { once: true, passive: true });
+  addEventListener('pageshow', () => { allowLeaveApp = false; armBackGuard(); });
   addEventListener('popstate', () => {
     if (allowLeaveApp || !backGuardArmed) return;
-    if (confirm('Leave Clinical Downtime?\n\nPress Cancel to stay in the app.')) {
+    const bits = unsavedWorkBits();
+    const extra = bits.length ? `\n\nUnsaved on this screen (${bits.join(', ')}) will be lost.` : '';
+    if (confirm(`Leave Clinical Downtime?${extra}\n\nPress Cancel to stay in the app.`)) {
       allowLeaveApp = true;
+      clearTimeout(leaveResetT);
+      leaveResetT = setTimeout(() => { allowLeaveApp = false; armBackGuard(); }, 1500);
       history.back();
     } else {
       try { history.pushState({ icudtGuard: 1 }, ''); } catch {}

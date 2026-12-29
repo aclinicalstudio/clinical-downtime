@@ -584,21 +584,29 @@ const LAB_FB_CBC = ['wbc','hgb','hct','plt'];
 const LAB_FB_COAG = ['pt','aptt','inr'];
 const LAB_FB_ALL = new Set([...LAB_FB_BMP, ...LAB_FB_CBC, ...LAB_FB_COAG]);
 
-function collect24hLabs(ep) {
+function collect24hLabs(ep, noteDate = '') {
   if (!ep) return null;
-  const cutoff = clock() - 24 * H;
-  const live = labsOf(ep, false).filter(e => e && (e.colT || e.t || 0) >= cutoff);
+  if (noteDate && typeof dailyTodayStr === 'function' && noteDate !== dailyTodayStr()) return { skippedDate: true };
+  const now = clock(), cutoff = now - 24 * H;
+  const live = labsOf(ep, false).filter(e => {
+    const ts = e && (e.colT || e.t || 0);
+    return ts >= cutoff && ts <= now;
+  });
   if (!live.length) return null;
   // Keep latest result per lab key within last 24h so notes stay ultra-compact
   const latest = new Map();
-  let newestT = 0;
+  let newestT = 0, oldestT = Infinity;
   for (const e of live) {
     const ts = e.colT || e.t || 0;
-    if (ts > newestT) newestT = ts;
     const prev = latest.get(e.k);
     if (!prev || ts > (prev.colT || prev.t || 0) || (ts === (prev.colT || prev.t || 0) && (e.upd || 0) >= (prev.upd || 0))) {
       latest.set(e.k, e);
     }
+  }
+  for (const e of latest.values()) {
+    const ts = e.colT || e.t || 0;
+    if (ts > newestT) newestT = ts;
+    if (ts < oldestT) oldestT = ts;
   }
   const hasBmp = LAB_FB_BMP.some(k => latest.has(k));
   const hasCbc = LAB_FB_CBC.some(k => latest.has(k));
@@ -607,7 +615,16 @@ function collect24hLabs(ep) {
   for (const [k, e] of latest.entries()) {
     if (!LAB_FB_ALL.has(k)) others.push(e);
   }
-  return { latest, newestT, hasBmp, hasCbc, hasCoag, others, count: latest.size };
+  return { latest, newestT, oldestT: oldestT === Infinity ? newestT : oldestT, hasBmp, hasCbc, hasCoag, others, count: latest.size };
+}
+
+function fmt24hLabStamp(data) {
+  if (!data || !data.newestT) return '';
+  const hi = labColHeader(data.newestT).full;
+  if (data.oldestT && data.newestT - data.oldestT > 15 * 60e3) {
+    return `${labColHeader(data.oldestT).full} – ${hi}`;
+  }
+  return hi;
 }
 
 function fmtLabValHtml(e) {
@@ -624,9 +641,10 @@ function shortLabLbl(e) {
   return LAB_SHORT[e.k] || String(e.lbl || e.k).slice(0, 10);
 }
 
-function render24hLabsHtml(ep, forPrint = false) {
-  const data = collect24hLabs(ep);
+function render24hLabsHtml(ep, forPrint = false, noteDate = '') {
+  const data = collect24hLabs(ep, noteDate);
   if (!data) return '';
+  if (data.skippedDate) return forPrint ? '' : `<div class="dn-labs" id="dn24labs"><div class="dn-labs-h"><b>Last 24h Labs</b><span>Skipped — note date (${esc(noteDate)}) is not today</span></div></div>`;
   const g = k => data.latest.get(k);
   const bones = [];
   if (data.hasBmp) {
@@ -639,15 +657,17 @@ function render24hLabsHtml(ep, forPrint = false) {
     bones.push(`<div class="fb fb-coag" aria-label="Coags fishbone"><span class="fb-lbl">Coag</span><div class="fb-stack"><span class="fb-c fb-t" title="PT">${fmtLabValHtml(g('pt'))}</span><span class="fb-c" title="aPTT">${fmtLabValHtml(g('aptt'))}</span></div><span class="fb-fork fb-fork-r" title="INR"><svg class="fb-v" viewBox="0 0 8 26" aria-hidden="true"><path d="M0 1L7 13L0 25"/></svg><span>${fmtLabValHtml(g('inr'))}</span></span></div>`);
   }
   const otherBits = data.others.map(e => `${esc(shortLabLbl(e))} ${fmtLabValHtml(e)}`).join(' · ');
-  const stampTxt = data.newestT ? `latest ${esc(labColHeader(data.newestT).short)}` : '';
-  return `<div class="${forPrint ? 'dn-labs-prt' : 'dn-labs'}" id="${forPrint ? '' : 'dn24labs'}"><div class="dn-labs-h"><b>Last 24h Labs${forPrint ? '' : ' (auto-pulled)'}</b>${stampTxt ? `<span>${stampTxt}</span>` : ''}</div>${bones.length ? `<div class="fbarrow">${bones.join('')}</div>` : ''}${otherBits ? `<div class="fb-other">${otherBits}</div>` : ''}</div>`;
+  const stampTxt = fmt24hLabStamp(data);
+  return `<div class="${forPrint ? 'dn-labs-prt' : 'dn-labs'}" id="${forPrint ? '' : 'dn24labs'}"><div class="dn-labs-h"><b>Last 24h Labs${forPrint ? '' : ' (auto-pulled)'}</b>${stampTxt ? `<span>${esc(stampTxt)}</span>` : ''}</div>${bones.length ? `<div class="fbarrow">${bones.join('')}</div>` : ''}${otherBits ? `<div class="fb-other">${otherBits}</div>` : ''}</div>`;
 }
 
-function format24hLabsText(ep) {
-  const data = collect24hLabs(ep);
-  if (!data) return '';
+function format24hLabsText(ep, noteDate = '') {
+  const data = collect24hLabs(ep, noteDate);
+  if (!data || data.skippedDate) return '';
   const g = k => data.latest.get(k);
   const lines = [];
+  const stampTxt = fmt24hLabStamp(data);
+  if (stampTxt) lines.push(`[${stampTxt}]`);
   const head = [];
   if (data.hasBmp) head.push(`BMP: ${fmtLabValTxt(g('na'))}|${fmtLabValTxt(g('cl'))}|${fmtLabValTxt(g('bun'))} / ${fmtLabValTxt(g('k'))}|${fmtLabValTxt(g('hco3'))}|${fmtLabValTxt(g('cr'))} < ${fmtLabValTxt(g('glu'))}`);
   if (data.hasCbc) head.push(`CBC: ${fmtLabValTxt(g('wbc'))} > ${fmtLabValTxt(g('hgb'))}/${fmtLabValTxt(g('hct'))} < ${fmtLabValTxt(g('plt'))}`);
@@ -684,25 +704,29 @@ async function launchPatientQR(bed, opts = {}) {
       dnote: opts.dnote !== undefined ? !!opts.dnote : hasDnote,
       nurse: opts.nurse !== undefined ? !!opts.nurse : nurse.length > 0,
       orders: isStn ? false : (opts.orders !== undefined ? !!opts.orders : goodPks.length > 0)
-    }
+    },
+    committedInc: null
   };
   await redrawPatientQR();
 }
 
 async function redrawPatientQR() {
-  const ctx = patQrCtx; if (!ctx) return;
+  const ctx = patQrCtx; if (!ctx) return 'stale';
   const seq = ++qrDrawSeq;
+  const snapInc = { ...ctx.inc };
   const extra = {
     beds: [ctx.bedRec],
-    ...(ctx.inc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
-    ...(ctx.inc.course && ctx.course.length ? { course: ctx.course } : {}),
-    ...(ctx.inc.dnote && ctx.dnote ? { dnotes: [ctx.dnote] } : {}),
-    ...(ctx.inc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
+    ...(snapInc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
+    ...(snapInc.course && ctx.course.length ? { course: ctx.course } : {}),
+    ...(snapInc.dnote && ctx.dnote ? { dnotes: [ctx.dnote] } : {}),
+    ...(snapInc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
     ...(ctx.printed && ctx.printed.length ? { printed: ctx.printed } : {})
   };
-  const pks = ctx.inc.orders ? ctx.goodPks : [];
-  await sendExtraQR(`QR Sync: Bed ${ctx.bed} (Stay ${stayCodeOf(ctx.ep)})`, extra, pks);
-  const box = $('#txbox'); if (!box || patQrCtx !== ctx || qrDrawSeq !== seq) return;
+  const pks = snapInc.orders ? ctx.goodPks : [];
+  const res = await sendExtraQR(`QR Sync: Bed ${ctx.bed} (Stay ${stayCodeOf(ctx.ep)})`, extra, pks, { seq });
+  if (res === 'stale' || patQrCtx !== ctx || qrDrawSeq !== seq) return 'stale';
+  const box = $('#txbox'); if (res !== true || !box) return 'cancel';
+  ctx.committedInc = snapInc;
   const labChipLbl = ctx.liveLabsN ? `Labs (${ctx.liveLabsN})` : `Lab removals (${ctx.labs.length})`;
   const chips = [
     `<span class="stpill st-done">✓ Bed details</span>`,
@@ -718,6 +742,7 @@ async function redrawPatientQR() {
   const h2 = box.querySelector('h2');
   if (h2) h2.after(bar);
   if (ctx.isStn && typeof log === 'function') log(`Opened QR Sync for bed ${ctx.bed}`, ctx.bed);
+  return 'ok';
 }
 
 async function launchListQR(opts = {}) {
@@ -731,7 +756,7 @@ async function launchListQR(opts = {}) {
   const liveLabsN = labs.filter(x => !x.del).length;
   const courseAll = typeof allCourses === 'function' ? allCourses(true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x) : [];
   const cutoff = clock() - 3 * 24 * H;
-  const course3d = courseAll.filter(e => (e.t || 0) >= cutoff);
+  const course3d = courseAll.filter(e => Math.max(e.t || 0, e.upd || 0) >= cutoff);
   const dnotes = !isStn && typeof allDailyNotes === 'function' ? allDailyNotes(true) : [];
   const nurse = !isStn && typeof allNurseRecs === 'function' ? allNurseRecs() : [];
   const outAll = !isStn ? packets().filter(p => p.stage === 'outbox' && hasContent(p)).sort(byBed) : [];
@@ -748,26 +773,30 @@ async function launchListQR(opts = {}) {
       courseRange: opts.courseRange === 'all' ? 'all' : '3d',
       dnote: isStn ? false : !!opts.dnote,
       nurse: isStn ? false : !!opts.nurse
-    }
+    },
+    committedInc: null
   };
   await redrawListQR();
 }
 
 async function redrawListQR() {
-  const ctx = listQrCtx; if (!ctx) return;
+  const ctx = listQrCtx; if (!ctx) return 'stale';
   const seq = ++qrDrawSeq;
-  const courseSel = !ctx.inc.course ? [] : (ctx.inc.courseRange === 'all' ? ctx.courseAll : ctx.course3d);
+  const snapInc = { ...ctx.inc };
+  const courseSel = !snapInc.course ? [] : (snapInc.courseRange === 'all' ? ctx.courseAll : ctx.course3d);
   const extra = {
     beds: ctx.beds,
-    ...(ctx.inc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
+    ...(snapInc.labs && ctx.labs.length ? { labs: ctx.labs } : {}),
     ...(courseSel.length ? { course: courseSel } : {}),
-    ...(ctx.inc.dnote && ctx.dnotes.length ? { dnotes: ctx.dnotes } : {}),
-    ...(ctx.inc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
+    ...(snapInc.dnote && ctx.dnotes.length ? { dnotes: ctx.dnotes } : {}),
+    ...(snapInc.nurse && ctx.nurse.length ? { nurse: ctx.nurse } : {}),
     ...(ctx.printed && ctx.printed.length ? { printed: ctx.printed } : {})
   };
-  const pks = ctx.inc.orders ? ctx.goodPks : [];
-  await sendExtraQR(`List QR (${ctx.beds.length} bed${ctx.beds.length === 1 ? '' : 's'})`, extra, pks);
-  const box = $('#txbox'); if (!box || listQrCtx !== ctx || qrDrawSeq !== seq) return;
+  const pks = snapInc.orders ? ctx.goodPks : [];
+  const res = await sendExtraQR(`List QR (${ctx.beds.length} bed${ctx.beds.length === 1 ? '' : 's'})`, extra, pks, { seq });
+  if (res === 'stale' || listQrCtx !== ctx || qrDrawSeq !== seq) return 'stale';
+  const box = $('#txbox'); if (res !== true || !box) return 'cancel';
+  ctx.committedInc = snapInc;
   const labChipLbl = ctx.liveLabsN ? `Labs (${ctx.liveLabsN})` : `Lab removals (${ctx.labs.length})`;
   const courseN = ctx.inc.courseRange === 'all' ? ctx.courseAll.length : ctx.course3d.length;
   const chips = [
@@ -785,6 +814,7 @@ async function redrawListQR() {
   const h2 = box.querySelector('h2');
   if (h2) h2.after(bar);
   if (ctx.isStn && typeof log === 'function') log(`Opened List QR (${ctx.beds.length} beds)`);
+  return 'ok';
 }
 
 /* ---- Event listeners for Labs & Per-Patient QR Sync ---- */
@@ -970,21 +1000,24 @@ if (typeof document !== 'undefined' && document.addEventListener) {
       await launchPatientQR(d.bqr);
       return;
     }
-    if (b.id === 'txstop') { patQrCtx = null; listQrCtx = null; return; }
+    if (b.id === 'txstop') { qrDrawSeq++; patQrCtx = null; listQrCtx = null; return; }
     if (d.pqr && patQrCtx) {
-      patQrCtx.inc[d.pqr] = !patQrCtx.inc[d.pqr];
-      await redrawPatientQR();
+      const ctx = patQrCtx, fallback = ctx.committedInc ? { ...ctx.committedInc } : { ...ctx.inc };
+      ctx.inc[d.pqr] = !ctx.inc[d.pqr];
+      if ((await redrawPatientQR()) === 'cancel' && patQrCtx === ctx) ctx.inc = ctx.committedInc ? { ...ctx.committedInc } : fallback;
       return;
     }
     if (d.lqr && listQrCtx) {
-      listQrCtx.inc[d.lqr] = !listQrCtx.inc[d.lqr];
-      await redrawListQR();
+      const ctx = listQrCtx, fallback = ctx.committedInc ? { ...ctx.committedInc } : { ...ctx.inc };
+      ctx.inc[d.lqr] = !ctx.inc[d.lqr];
+      if ((await redrawListQR()) === 'cancel' && listQrCtx === ctx) ctx.inc = ctx.committedInc ? { ...ctx.committedInc } : fallback;
       return;
     }
     if (d.lqrc && listQrCtx) {
-      listQrCtx.inc.course = true;
-      listQrCtx.inc.courseRange = d.lqrc === 'all' ? 'all' : '3d';
-      await redrawListQR();
+      const ctx = listQrCtx, fallback = ctx.committedInc ? { ...ctx.committedInc } : { ...ctx.inc };
+      ctx.inc.course = true;
+      ctx.inc.courseRange = d.lqrc === 'all' ? 'all' : '3d';
+      if ((await redrawListQR()) === 'cancel' && listQrCtx === ctx) ctx.inc = ctx.committedInc ? { ...ctx.committedInc } : fallback;
       return;
     }
   });

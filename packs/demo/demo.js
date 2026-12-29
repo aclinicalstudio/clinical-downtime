@@ -4,7 +4,7 @@
  * - Seeds 4 permanently fictional ICU beds (ICU-1 .. ICU-4) with clean sample packets, labs, Daily Note & Hospital Course
  * - Enforces strict read-only clinical locks (no custom beds, no Move/New Patient, no free-text typing in ANY order field,
  *   no note narrative, no custom Hospital Course, no QR Receive, isolated ICUDEMO1 QR wire magic)
- * - Drives the 6-step Interactive Hands-On Walkthrough state machine (goDemoStep) cleanly across dialogs, previews & roles
+ * - Decluttered single-bar demo chrome + 5-beat anchored interactive spotlight / coach-mark tour
  */
 const DEMO_WATERMARK = 'EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE';
 const DEMO_BEDS = new Set(['ICU-1', 'ICU-2', 'ICU-3', 'ICU-4']);
@@ -24,36 +24,52 @@ const isDemoEpAllowed = ep => DEMO_EPS.has(String(ep || '').trim());
 const DEMO_STEPS = [
   {
     n: 1,
-    pill: '1. MD/APP: Orders (ICU-1)',
-    prompt: "MD/APP POV: Weight, allergies, and renal function stay pinned on screen — review ICU-1's structured sepsis orders or tap Order sets."
+    label: 'Structured Orders',
+    title: 'MD/APP POV · Structured Orders',
+    desc: "MD/APP POV: tap Order sets or review ICU-1's structured orders.",
+    action: 'Try it: tap Order sets above or click any order to inspect preset chips.',
+    actionDone: 'Order sets open — tick any example items or click Next to see the printable packet.',
+    preferDesktop: ['left', 'bottom', 'top', 'right'],
+    preferMobile: ['bottom', 'top']
   },
   {
     n: 2,
-    pill: '2. Print & Cover Sheet',
-    prompt: 'Review, print, and sign structured paper forms with Stay Code and page numbering so a missing page is easy to spot.'
+    label: 'Print & Cover Sheet',
+    title: 'Print Preview · Cover Manifest',
+    desc: 'Review, print & sign — Cover Sheet makes a missing page easy to spot.',
+    action: 'Scroll down to inspect SHEET 1/2 & SHEET 2/2 with permanent demo watermarks.',
+    preferDesktop: ['right', 'left', 'bottom', 'top'],
+    preferMobile: ['bottom', 'top']
   },
   {
     n: 3,
-    pill: '3. RN View & Critical Labs (ICU-2)',
-    prompt: "RN POV: Nurse View clears order-writing clutter — inspect ICU-2's DKA labs flagged past threshold in red."
+    label: 'RN View & Critical Labs',
+    title: 'RN POV · Critical DKA Labs',
+    desc: 'RN POV: Nurse View clears order clutter; abnormal DKA labs flag in color.',
+    action: 'Notice the red CRIT DKA cells (Glucose 486, HCO3 11, pH 7.18) and hidden Orders tab.',
+    preferDesktop: ['right', 'bottom', 'left', 'top'],
+    preferMobile: ['bottom', 'top']
   },
   {
     n: 4,
-    pill: '4. Daily Note (APSO \u2194 H&P)',
-    prompt: "MD/APP POV: Tap 'Admission H&P' above to flip note templates — shared fields stay put and extras slide safely to the bottom tray."
+    label: 'Daily Note (APSO ↔ H&P)',
+    title: 'Daily Note · APSO ↔ Admission H&P',
+    desc: "Tap 'Admission H&P' right here to watch shared fields stay put and extras move to the bottom tray.",
+    action: 'Try it: tap Admission H&P inside the glowing ring.',
+    actionDone: 'Switched to Admission H&P — shared fields stayed put and Progress-only notes moved to the bottom tray.',
+    preferDesktop: ['bottom', 'left', 'right', 'top'],
+    preferMobile: ['bottom', 'top']
   },
   {
     n: 5,
-    pill: '5. Optical QR Sync (Zero Wi-Fi)',
-    prompt: 'Zero Wi-Fi, zero cloud: beam structured orders, labs, course & notes optically to a hospital-managed print laptop (shield screen from bystanders).'
-  },
-  {
-    n: 6,
-    pill: '6. Hospital Course & End of Downtime',
-    prompt: 'Track Hospital Course day-by-day, export an offline Word .docx, or open Security \u2192 End of Downtime for guided browser clearing.'
+    label: 'Optical QR Sync',
+    title: 'Optical QR Sync · Zero Wi-Fi',
+    desc: 'Zero Wi-Fi, zero cloud: toggle what to share and beam optically to a hospital-managed print laptop.',
+    action: 'Try it: toggle any chip above the QR code to update the live optical payload.',
+    preferDesktop: ['right', 'left', 'bottom', 'top'],
+    preferMobile: ['bottom', 'top']
   }
 ];
-const DEMO_INTRO_PROMPT = 'Pick any step above — or press Next \u2192 — to try the 6-step downtime workflow on 4 fictional ICU beds.';
 
 const DEMO_BED_FACTS = {
   'ICU-1': { ep:'demo-ep-icu1-sepsis', wt:'82', ht:'176', sex:'M', all:'Example Allergy A (fictional)', renal:'Cr 1.9 (fictional)' },
@@ -170,20 +186,20 @@ function seedDemoData(force = false) {
     'demo-ep-icu1-sepsis': {
       ep:'demo-ep-icu1-sepsis', localOnly:true,
       entries:[
-        { entryId:'demo-c1', ep:'demo-ep-icu1-sepsis', bed:'ICU-1', day:'HD 1', t: now - 26*h, by:'MD1', role:'MD/APP', events:'Admitted to ICU (fictional case) with fever and hypotension during EHR outage.', progress:'#Shock: started fluid bolus, example antibiotic, and example vasopressor.', plan:'Trend serum lactate q2h; follow blood cultures.' },
-        { entryId:'demo-c2', ep:'demo-ep-icu1-sepsis', bed:'ICU-1', day:'HD 2', t: now - 3*h, by:'MD1', role:'MD/APP', events:'Hemodynamics stabilizing on low-dose example vasopressor; 1/2 blood cultures prelim GPC.', progress:'#Shock: MAP >= 65 mmHg; lactate trending down.', plan:'Continue example antimicrobial coverage pending final ID/sensitivities; reassess renal function tomorrow.' }
+        { entryId:'demo-c1', ep:'demo-ep-icu1-sepsis', bed:'ICU-1', day:'HD 1', ampm:'PM', t: now - 26*h, by:'MD1', role:'MD/APP', events:'Admitted to ICU (fictional case) with fever and hypotension during EHR outage; started fluid bolus, example antibiotic, and example vasopressor.', plan:'Trend serum lactate q2h; follow blood cultures.' },
+        { entryId:'demo-c2', ep:'demo-ep-icu1-sepsis', bed:'ICU-1', day:'HD 2', ampm:'AM', t: now - 3*h, by:'MD1', role:'MD/APP', events:'Hemodynamics stabilizing on low-dose example vasopressor (MAP >= 65, lactate trending down); 1/2 blood cultures prelim GPC.', plan:'Continue example antimicrobial coverage pending final ID/sensitivities; reassess renal function tomorrow.' }
       ]
     },
     'demo-ep-icu2-dka': {
       ep:'demo-ep-icu2-dka', localOnly:true,
       entries:[
-        { entryId:'demo-c3', ep:'demo-ep-icu2-dka', bed:'ICU-2', day:'HD 1', t: now - 1*h, by:'RN1', role:'RN', events:'Example glycemic infusion, IV fluids, and potassium protocol running; hourly bedside glucose checks logged on paper.', progress:'#Glycemic: glucose 486 -> 214 and HCO3 11 -> 18 on repeat BMP; add dextrose-containing fluids per local DKA protocol.', plan:'Continue q1h glucose checks, q4h electrolytes, and transition after documented DKA resolution per local protocol.' }
+        { entryId:'demo-c3', ep:'demo-ep-icu2-dka', bed:'ICU-2', day:'HD 1', ampm:'AM', t: now - 1*h, by:'RN1', role:'RN', events:'Example glycemic infusion, IV fluids, and potassium protocol running; glucose 486 -> 214 and HCO3 11 -> 18 on repeat BMP.', plan:'Continue q1h glucose checks, q4h electrolytes, and transition after documented DKA resolution per local protocol.' }
       ]
     }
   };
   Object.entries(courses).forEach(([ep, row]) => localStorage.setItem(pfx + 'course:' + ep, JSON.stringify(row)));
   const demoDailyNote = {
-    ep:'demo-ep-icu1-sepsis', bed:'ICU-1', type:'prog', date: new Date(now).toLocaleDateString('en-CA'),
+    ep:'demo-ep-icu1-sepsis', bed:'ICU-1', type:'prog', date: new Date(now).toLocaleDateString('en-CA'), time: '08:15',
     upd: now - 40*60e3, by:'MD1', localOnly:true,
     f:{
       hd:'HD 2 / ICU Day 2',
@@ -248,8 +264,8 @@ function applyDemoLocks() {
     });
     const lockSel = [
       '#bed', '#wt', '#ht', '#sex', '#all', '#renal', '#storyok', '#storysave', '#storyedit', '#movebed', '#newin', '#next',
-      '#rxgo', '#rxlist', '#cday', '#cevents', '#cprog', '#cplan', '#cadd', '#cnewday', '[data-cedit]',
-      '#dnform textarea', '#dnsave', '#dnstarter', '#dnpullc', '#dnclear', '#dnrx',
+      '#rxgo', '#rxlist', '#cday', '[data-campm]', '#cevents', '#cplan', '#cadd', '#cnewday', '[data-cedit]',
+      '#dnform textarea', '#dndate', '#dntime', '#dnnow', '#dnsave', '#dnstarter', '#dnpullc', '#dnclear', '#dnrx',
       '#labform input', '#labform select', '#labform button', '#labrx', '#labtoggle',
       '[data-bnew]', '[data-bmove]', '[data-bdel]', '[data-act="del"]',
       '#free button', '[data-open="Other medication (write in)"]', '[data-open="Other order (write in)"]',
@@ -264,41 +280,12 @@ function applyDemoLocks() {
   } finally { demoGuard = false; }
 }
 
-let demoStep = 0, demoStepSeq = 0, demoCollapsed = false;
+let demoStep = 0, demoStepSeq = 0, demoTourOpen = false, demoSpotRaf = 0;
 
 function syncDemoBannerHeight() {
   const b = $('#demobanner');
   if (b) document.documentElement.style.setProperty('--demo-bh', b.offsetHeight + 'px');
-}
-
-function updateDemoTourUI() {
-  const bar = $('#demotour'); if (!bar) return;
-  bar.classList.toggle('is-collapsed', demoCollapsed);
-  const body = $('#demotourbody');
-  if (body) body.hidden = demoCollapsed;
-  const toggle = $('#demotoggle');
-  if (toggle) {
-    toggle.textContent = demoCollapsed ? 'Show walkthrough' : 'Hide guide';
-    toggle.setAttribute('aria-expanded', String(!demoCollapsed));
-  }
-  const ind = $('#demostepind');
-  if (ind) ind.textContent = demoStep ? `Step ${demoStep} of ${DEMO_STEPS.length}` : `${DEMO_STEPS.length}-step guide`;
-  const prevBtn = $('#demoprev'), nextBtn = $('#demonext');
-  if (prevBtn) prevBtn.disabled = demoStep <= 1;
-  if (nextBtn) nextBtn.disabled = demoStep >= DEMO_STEPS.length;
-  bar.querySelectorAll('[data-tour]').forEach(btn => {
-    const active = Number(btn.dataset.tour) === demoStep;
-    btn.classList.toggle('active', active);
-    if (active) btn.setAttribute('aria-current', 'step');
-    else btn.removeAttribute('aria-current');
-  });
-  const promptEl = $('#demoprompt');
-  if (promptEl) {
-    const info = DEMO_STEPS.find(s => s.n === demoStep);
-    promptEl.textContent = info ? info.prompt : DEMO_INTRO_PROMPT;
-    const endActs = $('#demoendacts');
-    if (endActs) endActs.hidden = demoStep !== DEMO_STEPS.length;
-  }
+  if (demoTourOpen) scheduleDemoSpotlight();
 }
 
 function setDemoRole(want) {
@@ -317,13 +304,360 @@ function openDemoBed(bedName) {
   return r;
 }
 
-function goDemoStep(n) {
+function ensureDemoPkt1Outbox() {
+  let p1 = packets().find(p => p.id === 'demo-pkt-1') || packets().find(p => p.bed === 'ICU-1' && p.stage === 'outbox') || packets().find(p => p.stage === 'outbox');
+  if (p1 && p1.stage === 'draft' && !badOrders(p1) && !strayed(p1) && !idHits(p1).length) {
+    p1 = { ...p1, stage: 'outbox' };
+    put(p1);
+    if (S.id === p1.id) startNew();
+  }
+  return p1;
+}
+
+function demoPopoverShow(card) {
+  if (!card) return;
+  card.hidden = false;
+  if (typeof card.showPopover === 'function') {
+    try { if (!card.matches(':popover-open')) card.showPopover(); } catch {}
+  }
+}
+
+function demoPopoverHide(card) {
+  if (!card) return;
+  if (typeof card.hidePopover === 'function') {
+    try { if (card.matches(':popover-open')) card.hidePopover(); } catch {}
+  }
+  card.hidden = true;
+}
+
+function updateDemoTourButton() {
+  const btn = $('#demotourbtn');
+  if (!btn) return;
+  btn.setAttribute('aria-expanded', String(demoTourOpen));
+  btn.classList.toggle('is-active', demoTourOpen);
+  btn.textContent = demoTourOpen && demoStep ? `Tour ${demoStep}/${DEMO_STEPS.length}` : 'Take 30s Tour';
+}
+
+function updateDemoCardContent() {
+  const card = $('#demospot');
+  if (!card || !demoStep) return;
+  const info = DEMO_STEPS.find(s => s.n === demoStep);
+  if (!info) return;
+  const ind = $('#demospot-ind');
+  if (ind) ind.textContent = `Step ${info.n} of ${DEMO_STEPS.length}`;
+  const title = $('#demospot-title');
+  if (title) title.textContent = info.title;
+  const desc = $('#demospot-desc');
+  if (desc) desc.textContent = info.desc;
+
+  // Dynamic interactive feedback when user tries the highlighted control
+  let actTxt = info.action;
+  let actDone = false;
+  if (demoStep === 1 && tab === 'sets') {
+    actTxt = info.actionDone;
+    actDone = true;
+  } else if (demoStep === 4 && document.querySelector('#main [data-dntype="hp"][aria-pressed="true"]')) {
+    actTxt = info.actionDone;
+    actDone = true;
+  }
+  const act = $('#demospot-act');
+  if (act) {
+    act.textContent = actTxt;
+    act.classList.toggle('is-done', actDone);
+  }
+
+  const prevBtn = $('#demospot-prev');
+  const nextBtn = $('#demospot-next');
+  const doneBtn = $('#demospot-done');
+  const ghLink = $('#demospot-gh');
+  const isLast = demoStep >= DEMO_STEPS.length;
+  if (prevBtn) prevBtn.disabled = demoStep <= 1;
+  if (nextBtn) nextBtn.hidden = isLast;
+  if (doneBtn) {
+    doneBtn.classList.toggle('ds-primary', isLast);
+    doneBtn.textContent = 'Done';
+  }
+  if (ghLink) ghLink.hidden = !isLast;
+
+  card.querySelectorAll('[data-tour]').forEach(btn => {
+    const active = Number(btn.dataset.tour) === demoStep;
+    btn.classList.toggle('active', active);
+    if (active) btn.setAttribute('aria-current', 'step');
+    else btn.removeAttribute('aria-current');
+  });
+  updateDemoTourButton();
+}
+
+function unionRects(nodes) {
+  let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity, found = false;
+  for (const elNode of nodes) {
+    if (!elNode || elNode.hidden) continue;
+    const rect = elNode.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    if (rect.left < l) l = rect.left;
+    if (rect.top < t) t = rect.top;
+    if (rect.right > r) r = rect.right;
+    if (rect.bottom > b) b = rect.bottom;
+    found = true;
+  }
+  return found ? { left: l, top: t, right: r, bottom: b, width: r - l, height: b - t } : null;
+}
+
+function getDemoTargetNodes(step) {
+  const vw = document.documentElement.clientWidth;
+  if (step === 1) {
+    if (vw > 1050) {
+      const cart = $('#cart');
+      if (cart && !cart.hidden && cart.getBoundingClientRect().width > 0) return [cart];
+    }
+    const setsBtn = document.querySelector('#acts button[data-tab="sets"]');
+    if (setsBtn && setsBtn.getBoundingClientRect().width > 0) return [setsBtn];
+    const cart = $('#cart');
+    return cart && !cart.hidden ? [cart] : [$('#acts')].filter(Boolean);
+  }
+  if (step === 2) {
+    const hd = document.querySelector('#print .pg.cover .covhd');
+    const tbl = document.querySelector('#print .pg.cover .rtbl');
+    if (hd && tbl) return [hd, tbl];
+    const cov = document.querySelector('#print .pg.cover') || document.querySelector('#print .pg');
+    return cov ? [cov] : [];
+  }
+  if (step === 3) {
+    const crits = [...document.querySelectorAll('#main .labcell.f-c')];
+    if (crits.length) return crits;
+    const wrap = document.querySelector('#main .labwrap');
+    return wrap ? [wrap] : [];
+  }
+  if (step === 4) {
+    const hp = document.querySelector('#main [data-dntype="hp"]');
+    if (hp) return [hp];
+    const seg = document.querySelector('#main .dn-seg');
+    return seg ? [seg] : [];
+  }
+  if (step === 5) {
+    const bar = $('#pqrbar'), qr = $('#qr');
+    const list = [bar, qr].filter(Boolean);
+    if (list.length) return list;
+    const box = $('#txbox');
+    return box ? [box] : [];
+  }
+  return [];
+}
+
+function getDemoStickyTop() {
+  const bh = $('#demobanner')?.offsetHeight || 0;
+  // In Print Preview (#print is a sibling after #app), #wsp scrolls out with #app so only #demobanner stays fixed
+  if (typeof prev !== 'undefined' && prev) return bh;
+  const wsp = $('#wsp');
+  const wh = (wsp && !wsp.hidden && getComputedStyle(wsp).display !== 'none') ? wsp.offsetHeight : 0;
+  return bh + wh;
+}
+
+function scrollDemoTargetIntoView(step) {
+  const vw = document.documentElement.clientWidth;
+  // Beat 1 is already cleanly visible at scrollY = 0 on both desktop (#cart) and mobile (#acts Order sets)
+  if (step === 1) {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    return;
+  }
+  const nodes = getDemoTargetNodes(step);
+  if (!nodes.length) return;
+  if (step === 3 && typeof nodes[0].scrollIntoView === 'function') {
+    try { nodes[0].scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch {}
+  }
+  const raw = unionRects(nodes);
+  if (!raw) return;
+  const vh = document.documentElement.clientHeight;
+  const stickyTop = getDemoStickyTop();
+  const minVisibleTop = stickyTop + 10;
+  const reserveBottom = vw <= 680 ? 225 : 24;
+  if (raw.top < minVisibleTop || raw.bottom > vh - reserveBottom) {
+    const targetTop = Math.max(0, window.scrollY + raw.top - minVisibleTop - (vw <= 680 ? 4 : 12));
+    window.scrollTo({ top: targetTop, behavior: 'auto' });
+  }
+}
+
+function buildCutoutPath(vw, vh, x, y, w, h, rad) {
+  const r = Math.max(0, Math.min(rad, w / 2, h / 2));
+  const outer = `M0,0 H${vw} V${vh} H0 Z`;
+  if (w <= 0 || h <= 0) return outer;
+  const hole = `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} V${y + h - r} A${r},${r} 0 0 1 ${x + w - r},${y + h} H${x + r} A${r},${r} 0 0 1 ${x},${y + h - r} V${y + r} A${r},${r} 0 0 1 ${x + r},${y} Z`;
+  return `${outer} ${hole}`;
+}
+
+function positionDemoSpotlight() {
+  demoSpotRaf = 0;
+  const overlay = $('#demospot-overlay');
+  const card = $('#demospot');
+  if (!overlay || !card) return;
+  if (!demoTourOpen || !demoStep) {
+    overlay.hidden = true;
+    demoPopoverHide(card);
+    return;
+  }
+
+  // If Security or About modal opened, dismiss tour cleanly; if order editor (#dlg) opened, pause overlay until it closes
+  const openDlgs = [...document.querySelectorAll('dialog[open]')];
+  if (openDlgs.some(d => d.id === 'secdlg' || d.id === 'aboutdlg')) {
+    endDemoTour(false);
+    return;
+  }
+  if (openDlgs.length) {
+    overlay.hidden = true;
+    demoPopoverHide(card);
+    return;
+  }
+
+  updateDemoCardContent();
+
+  const vw = document.documentElement.clientWidth;
+  const vh = document.documentElement.clientHeight;
+  const M = 10;
+  const PAD = 6;
+  const GAP = 14;
+  const bh = $('#demobanner')?.offsetHeight || 34;
+
+  const nodes = getDemoTargetNodes(demoStep);
+  const raw = unionRects(nodes);
+
+  const shade = $('#demospot-shade');
+  const ring = $('#demospot-ring');
+  const arrow = $('#demospot-arrow');
+  const svg = $('#demospot-scrim');
+  if (svg) svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+
+  overlay.hidden = false;
+  demoPopoverShow(card);
+
+  // Measure card AFTER showing so dimensions are exact
+  const cw = Math.min(card.offsetWidth || 328, vw - M * 2);
+  const ch = card.offsetHeight || 180;
+
+  if (!raw) {
+    if (shade) shade.setAttribute('d', buildCutoutPath(vw, vh, 0, 0, 0, 0, 0));
+    if (ring) ring.hidden = true;
+    card.dataset.side = 'none';
+    card.style.left = Math.round(Math.max(M, (vw - cw) / 2)) + 'px';
+    card.style.top = Math.round(Math.max(M, vh - ch - M)) + 'px';
+    return;
+  }
+
+  // Clamp cutout cleanly inside the viewport so the ring never spills off-screen
+  const cutLeft = Math.max(4, Math.min(vw - 24, raw.left - PAD));
+  const cutTop = Math.max(4, Math.min(vh - 24, raw.top - PAD));
+  const cutRight = Math.max(cutLeft + 20, Math.min(vw - 4, raw.right + PAD));
+  const cutBottom = Math.max(cutTop + 20, Math.min(vh - 4, raw.bottom + PAD));
+  const cutW = cutRight - cutLeft;
+  const cutH = cutBottom - cutTop;
+
+  if (shade) shade.setAttribute('d', buildCutoutPath(vw, vh, cutLeft, cutTop, cutW, cutH, 10));
+  if (ring) {
+    ring.hidden = false;
+    ring.style.left = Math.round(cutLeft) + 'px';
+    ring.style.top = Math.round(cutTop) + 'px';
+    ring.style.width = Math.round(cutW) + 'px';
+    ring.style.height = Math.round(cutH) + 'px';
+  }
+
+  const info = DEMO_STEPS.find(s => s.n === demoStep);
+  const order = vw <= 680 ? (info?.preferMobile || ['bottom', 'top']) : (info?.preferDesktop || ['right', 'left', 'bottom', 'top']);
+  const minTop = Math.min(bh + 6, Math.max(M, vh - ch - M));
+
+  const space = {
+    bottom: vh - (cutBottom + GAP) - M,
+    top: (cutTop - GAP) - minTop,
+    right: vw - (cutRight + GAP) - M,
+    left: (cutLeft - GAP) - M
+  };
+
+  let chosen = 'none';
+  for (const side of order) {
+    if ((side === 'bottom' || side === 'top') && space[side] >= ch) { chosen = side; break; }
+    if ((side === 'left' || side === 'right') && space[side] >= cw && vh - minTop - M >= ch) { chosen = side; break; }
+  }
+  // If preferred side slightly tight, check all 4 sides by largest remaining room that fits
+  if (chosen === 'none') {
+    for (const side of ['bottom', 'top', 'right', 'left']) {
+      if ((side === 'bottom' || side === 'top') && space[side] >= ch) { chosen = side; break; }
+      if ((side === 'left' || side === 'right') && space[side] >= cw && vh - minTop - M >= ch) { chosen = side; break; }
+    }
+  }
+
+  const cx = cutLeft + cutW / 2;
+  const cy = cutTop + cutH / 2;
+  let left = (vw - cw) / 2;
+  let top = vh - ch - M;
+
+  if (chosen === 'bottom') {
+    left = cx - cw / 2;
+    top = cutBottom + GAP;
+  } else if (chosen === 'top') {
+    left = cx - cw / 2;
+    top = cutTop - GAP - ch;
+  } else if (chosen === 'right') {
+    left = cutRight + GAP;
+    top = cy - ch / 2;
+  } else if (chosen === 'left') {
+    left = cutLeft - GAP - cw;
+    top = cy - ch / 2;
+  } else {
+    // Fallback dock: pick whichever vertical edge (bottom or top) overlaps the target less
+    const distToBottom = vh - cutBottom;
+    const distToTop = cutTop - minTop;
+    left = (vw - cw) / 2;
+    top = distToBottom >= distToTop ? vh - ch - M : minTop;
+  }
+
+  // Hard viewport clamp: zero off-screen overflow guaranteed on every viewport
+  left = Math.round(Math.max(M, Math.min(left, vw - cw - M)));
+  top = Math.round(Math.max(M, Math.min(top, vh - ch - M)));
+
+  card.dataset.side = chosen;
+  card.style.left = left + 'px';
+  card.style.top = top + 'px';
+
+  if (arrow) {
+    if (chosen === 'bottom' || chosen === 'top') {
+      const ax = Math.round(Math.max(18, Math.min(cw - 18, cx - left)));
+      arrow.style.left = ax + 'px';
+      arrow.style.top = '';
+    } else if (chosen === 'left' || chosen === 'right') {
+      const ay = Math.round(Math.max(18, Math.min(ch - 18, cy - top)));
+      arrow.style.top = ay + 'px';
+      arrow.style.left = '';
+    }
+  }
+}
+
+function scheduleDemoSpotlight() {
+  if (!demoTourOpen || demoSpotRaf) return;
+  if (typeof requestAnimationFrame === 'function') {
+    demoSpotRaf = requestAnimationFrame(positionDemoSpotlight);
+  } else {
+    positionDemoSpotlight();
+  }
+}
+
+function endDemoTour(restoreFocus = false) {
+  demoTourOpen = false;
+  demoStepSeq++;
+  if (demoSpotRaf && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(demoSpotRaf);
+    demoSpotRaf = 0;
+  }
+  const overlay = $('#demospot-overlay');
+  if (overlay) overlay.hidden = true;
+  demoPopoverHide($('#demospot'));
+  updateDemoTourButton();
+  if (restoreFocus) $('#demotourbtn')?.focus();
+}
+
+function goDemoStep(n, opts = {}) {
   const step = Number(n);
   if (!(step >= 1 && step <= DEMO_STEPS.length)) return;
   const seq = ++demoStepSeq;
   demoStep = step;
-  demoCollapsed = false;
-  updateDemoTourUI();
+  demoTourOpen = true;
 
   // 1. Universal clean state reset: close any open dialog, stop QR, exit Print Preview, restore opened outbox packet
   document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch {} });
@@ -332,6 +666,16 @@ function goDemoStep(n) {
   if (prev) prev = null;
   picks.clear(); setIx = -1; moveTo = null; adding = false; query = cat = setQ = ''; msg = '';
   if (opened) { save(); if (putBack()) startNew(); }
+
+  const finishBeat = () => {
+    applyDemoLocks();
+    scrollDemoTargetIntoView(step);
+    positionDemoSpotlight();
+    if (opts.focusCard) {
+      const focusTarget = step >= DEMO_STEPS.length ? $('#demospot-done') : $('#demospot-next');
+      focusTarget?.focus({ preventScroll: true });
+    }
+  };
 
   // 2. Execute the deterministic target beat
   if (step === 1) {
@@ -352,14 +696,10 @@ function goDemoStep(n) {
       render();
     }
     scrollTo(0, 0);
+    finishBeat();
   } else if (step === 2) {
     setDemoRole('MD/APP');
-    let p1 = packets().find(p => p.id === 'demo-pkt-1') || packets().find(p => p.bed === 'ICU-1' && p.stage === 'outbox') || packets().find(p => p.stage === 'outbox');
-    if (p1 && p1.stage === 'draft' && !badOrders(p1) && !strayed(p1) && !idHits(p1).length) {
-      p1 = { ...p1, stage: 'outbox' };
-      put(p1);
-      if (S.id === p1.id) startNew();
-    }
+    const p1 = ensureDemoPkt1Outbox();
     tab = 'outbox';
     if (p1) {
       prev = { t: 'packets', ids: [p1.id], histSig: p1.stage === 'archived' ? histSig([p1]) : '' };
@@ -367,6 +707,7 @@ function goDemoStep(n) {
     renderStory();
     render();
     scrollTo(0, 0);
+    finishBeat();
   } else if (step === 3) {
     setDemoRole('RN');
     openDemoBed('ICU-2');
@@ -374,45 +715,48 @@ function goDemoStep(n) {
     renderStory();
     render();
     scrollTo(0, 0);
+    finishBeat();
   } else if (step === 4) {
     setDemoRole('MD/APP');
+    // Start Beat 4 on Progress Note (APSO) so 'Admission H&P' is ready for the user to tap live
+    try {
+      const dnKey = (typeof DNOTE === 'string' ? DNOTE : 'cddemodnote:') + 'demo-ep-icu1-sepsis';
+      const curDn = JSON.parse(localStorage.getItem(dnKey) || 'null');
+      if (curDn && curDn.type !== 'prog') {
+        localStorage.setItem(dnKey, JSON.stringify({ ...curDn, type: 'prog' }));
+      }
+    } catch {}
     openDemoBed('ICU-1');
     tab = 'notes';
     renderStory();
     render();
     scrollTo(0, 0);
+    finishBeat();
   } else if (step === 5) {
     setDemoRole('MD/APP');
+    ensureDemoPkt1Outbox();
     startNew();
     tab = 'beds';
     renderStory();
     render();
     scrollTo(0, 0);
+    applyDemoLocks();
+    positionDemoSpotlight();
     if (typeof launchPatientQR === 'function') {
       Promise.resolve(launchPatientQR('ICU-1')).then(() => {
-        if (seq !== demoStepSeq) {
-          if (demoStep !== 5) {
+        if (seq !== demoStepSeq || !demoTourOpen || demoStep !== 5) {
+          if (demoStep !== 5 || !demoTourOpen) {
             if (typeof stopTransfer === 'function') stopTransfer();
             if (typeof patQrCtx !== 'undefined') patQrCtx = null;
-            // Re-render current active step cleanly so stale async QR DOM never overwrites it
-            const curStep = demoStep;
-            if (curStep >= 1 && curStep <= DEMO_STEPS.length) goDemoStep(curStep);
+            if (demoTourOpen && demoStep >= 1 && demoStep <= DEMO_STEPS.length) goDemoStep(demoStep);
           }
           return;
         }
-        applyDemoLocks();
         scrollTo(0, 0);
+        finishBeat();
       }).catch(() => {});
     }
-  } else if (step === 6) {
-    setDemoRole('MD/APP');
-    openDemoBed('ICU-1');
-    tab = 'course';
-    renderStory();
-    render();
-    scrollTo(0, 0);
   }
-  applyDemoLocks();
 }
 
 function initDemoChrome() {
@@ -420,64 +764,89 @@ function initDemoChrome() {
   if (!$('#demobanner')) {
     const b = document.createElement('div');
     b.id = 'demobanner';
-    b.setAttribute('role', 'alert');
-    b.textContent = DEMO_WATERMARK;
-    document.body.prepend(b);
-  }
-  if (!$('#demostudio')) {
-    const s = document.createElement('div');
-    s.id = 'demostudio';
-    s.innerHTML = `<span class="dsbrand"><svg class="dsmark" viewBox="0 0 512 512" width="16" height="16" aria-hidden="true"><rect width="512" height="512" rx="64" fill="#f8faf9"/><rect width="512" height="44" fill="#1f4d3b"/><rect y="468" width="512" height="44" fill="#1f4d3b"/><rect x="220" y="132" width="72" height="248" rx="12" fill="#1f4d3b"/><rect x="132" y="220" width="248" height="72" rx="12" fill="#1f4d3b"/></svg><span><b>Free &amp; Open Source (GNU AGPLv3)</b> by <b>A Clinical Workspace</b> &amp; <b>AClinical Studio</b></span></span>
-      <span class="dslinks">
-        <a href="https://aclinicaltool.com/?from=downtime-demo" target="_blank" rel="noopener noreferrer">More Clinical Tools &#8599;</a>
-        <a href="https://aclinicalstudio.com/?from=downtime-demo" target="_blank" rel="noopener noreferrer">AClinical Studio &#8599;</a>
-        <button type="button" id="demoabout">About &amp; License</button>
+    b.setAttribute('role', 'region');
+    b.setAttribute('aria-label', 'Educational Demo Controls');
+    b.innerHTML = `<span class="db-msg"><span class="db-dot" aria-hidden="true"></span><span>${esc(DEMO_WATERMARK)}</span></span>
+      <span class="db-acts">
+        <button type="button" id="demotourbtn" aria-expanded="false" aria-controls="demospot">Take 30s Tour</button>
+        <button type="button" id="demoreset">Reset Demo</button>
       </span>`;
-    $('#demobanner').after(s);
-  }
-  if (!$('#demotour')) {
-    const t = document.createElement('div');
-    t.id = 'demotour';
-    t.setAttribute('role', 'region');
-    t.setAttribute('aria-label', 'Hands-on Walkthrough');
-    const stepBtns = DEMO_STEPS.map(s => `<button type="button" data-tour="${s.n}">${esc(s.pill)}</button>`).join('');
-    t.innerHTML = `<div class="dt-head">
-        <span class="dt-title dt-hide-col"><b>Hands-on Walkthrough</b> <span class="dt-sub">(4 fictional beds)</span></span>
-        <span class="dt-ind dt-hide-col" id="demostepind">${DEMO_STEPS.length}-step guide</span>
-        <div class="dt-nav">
-          <button type="button" class="dt-hide-col" id="demoprev" disabled>&larr; Prev</button>
-          <button type="button" class="dt-hide-col" id="demonext">Next &rarr;</button>
-          <button type="button" id="demotoggle" aria-expanded="true" aria-controls="demotourbody">Hide guide</button>
-          <button type="button" class="reset dt-hide-col" id="demoreset">Reset Demo Beds</button>
-        </div>
-      </div>
-      <div id="demotourbody" class="dt-body">
-        <div class="dt-steps">${stepBtns}</div>
-        <p id="demoprompt" class="dt-prompt">${esc(DEMO_INTRO_PROMPT)}</p>
-        <div id="demoendacts" class="dt-endacts" hidden>
-          <button type="button" id="demorestart">Restart walkthrough</button>
-          <a href="https://github.com/aclinicalstudio/clinical-downtime" target="_blank" rel="noopener noreferrer">Get open-source code on GitHub &#8599;</a>
-        </div>
-      </div>`;
-    $('#demostudio').after(t);
-    t.addEventListener('click', e => {
+    document.body.prepend(b);
+    b.addEventListener('click', e => {
       const btn = e.target.closest('button');
       if (!btn) return;
       if (btn.id === 'demoreset') { seedDemoData(true); location.reload(); return; }
-      if (btn.id === 'demorestart') { goDemoStep(1); return; }
-      if (btn.id === 'demotoggle') { demoCollapsed = !demoCollapsed; updateDemoTourUI(); syncDemoBannerHeight(); return; }
-      if (btn.id === 'demoprev') { if (demoStep > 1) goDemoStep(demoStep - 1); return; }
-      if (btn.id === 'demonext') { goDemoStep(demoStep ? Math.min(DEMO_STEPS.length, demoStep + 1) : 1); return; }
-      if (btn.dataset && btn.dataset.tour) goDemoStep(Number(btn.dataset.tour));
+      if (btn.id === 'demotourbtn') {
+        if (demoTourOpen) endDemoTour(false);
+        else goDemoStep(1, { focusCard: true });
+      }
     });
-    updateDemoTourUI();
   }
+
+  if (!$('#demospot-overlay')) {
+    const ov = document.createElement('div');
+    ov.id = 'demospot-overlay';
+    ov.hidden = true;
+    ov.setAttribute('aria-hidden', 'true');
+    ov.innerHTML = `<svg id="demospot-scrim" width="100%" height="100%" preserveAspectRatio="none"><path id="demospot-shade" fill-rule="evenodd"></path></svg><div id="demospot-ring"></div>`;
+    document.body.append(ov);
+  }
+
+  if (!$('#demospot')) {
+    const card = document.createElement('aside');
+    card.id = 'demospot';
+    card.setAttribute('popover', 'manual');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'false');
+    card.setAttribute('aria-labelledby', 'demospot-title');
+    card.setAttribute('aria-describedby', 'demospot-desc');
+    card.hidden = true;
+    const dots = DEMO_STEPS.map(s => `<button type="button" class="ds-dot" data-tour="${s.n}" aria-label="Step ${s.n} of ${DEMO_STEPS.length}: ${esc(s.label)}" title="${esc(s.label)}">${s.n}</button>`).join('');
+    card.innerHTML = `<div class="ds-arrow" id="demospot-arrow" aria-hidden="true"></div>
+      <div class="ds-top">
+        <span class="ds-step" id="demospot-ind">Step 1 of ${DEMO_STEPS.length}</span>
+        <div class="ds-dots" role="group" aria-label="Tour steps">${dots}</div>
+        <button type="button" class="ds-x" id="demospot-close" aria-label="Close tour" title="Close tour (Esc)">&times;</button>
+      </div>
+      <h3 class="ds-title" id="demospot-title"></h3>
+      <p class="ds-desc" id="demospot-desc"></p>
+      <p class="ds-act" id="demospot-act"></p>
+      <div class="ds-foot">
+        <button type="button" id="demospot-prev">&larr; Back</button>
+        <a id="demospot-gh" href="https://github.com/aclinicalstudio/clinical-downtime" target="_blank" rel="noopener noreferrer" hidden>GitHub &#8599;</a>
+        <button type="button" class="ds-next" id="demospot-next">Next &rarr;</button>
+        <button type="button" class="ds-done" id="demospot-done">Done</button>
+      </div>`;
+    document.body.append(card);
+    card.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.id === 'demospot-close' || btn.id === 'demospot-done') { endDemoTour(true); return; }
+      if (btn.id === 'demospot-prev') { if (demoStep > 1) goDemoStep(demoStep - 1, { focusCard: true }); return; }
+      if (btn.id === 'demospot-next') { if (demoStep < DEMO_STEPS.length) goDemoStep(demoStep + 1, { focusCard: true }); return; }
+      if (btn.dataset && btn.dataset.tour) goDemoStep(Number(btn.dataset.tour), { focusCard: true });
+    });
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && demoTourOpen && !document.querySelector('dialog[open]')) {
+      e.preventDefault();
+      endDemoTour(true);
+    }
+  });
+  window.addEventListener('scroll', scheduleDemoSpotlight, { passive: true });
+  window.addEventListener('resize', syncDemoBannerHeight, { passive: true });
+
   syncDemoBannerHeight();
   if (typeof ResizeObserver === 'function' && $('#demobanner')) {
     new ResizeObserver(syncDemoBannerHeight).observe($('#demobanner'));
   }
-  window.addEventListener('resize', syncDemoBannerHeight, { passive: true });
-  const mo = new MutationObserver(applyDemoLocks);
-  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+
+  const mo = new MutationObserver(() => {
+    applyDemoLocks();
+    if (demoTourOpen) scheduleDemoSpotlight();
+  });
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'open', 'aria-pressed', 'hidden'] });
   applyDemoLocks();
+  updateDemoTourButton();
 }

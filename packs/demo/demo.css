@@ -1,105 +1,211 @@
-/* Educational Demo Pack — synchronous CSS screen & print watermarks + 6-step Hands-on Walkthrough */
-html { scroll-padding-top: var(--demo-bh, 30px); }
+/* Educational Demo Pack — decluttered top chrome, synchronous CSS print watermarks & 5-beat spotlight tour */
+html { scroll-padding-top: var(--demo-bh, 36px); }
 
+/* Single compact sticky demo bar (replaces old multi-banner stack) */
 #demobanner {
   position: sticky; top: 0; z-index: 900;
-  background: #991b1b; color: #fff; text-align: center;
-  padding: 5px 10px; font-weight: 800; font-size: 13px; line-height: 1.3; letter-spacing: .04em;
+  background: #991b1b; color: #fff;
+  padding: 5px 12px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 6px 12px;
   border-bottom: 2px solid #fca5a5;
+  box-shadow: 0 1px 4px rgba(127, 29, 29, .24);
 }
-#demostudio {
-  background: #0f3d39; color: #ecfdf5; border-bottom: 1px solid #14b8a6;
-  padding: 5px 12px; display: flex; flex-wrap: wrap; align-items: center;
-  justify-content: space-between; gap: 6px 14px; font-size: 12.5px;
+#demobanner .db-msg {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-weight: 800; font-size: 12.5px; line-height: 1.25; letter-spacing: .035em;
 }
-#demostudio .dsbrand { display: inline-flex; align-items: center; gap: 7px; }
-#demostudio .dsmark { flex: none; border-radius: 3px; }
-#demostudio .dslinks { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-#demostudio a { color: #99f6e4; font-weight: 600; text-decoration: none; }
-#demostudio a:hover { color: #fff; text-decoration: underline; }
-#demostudio button {
-  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35);
-  color: #f0fdfa; border-radius: 999px; padding: 2px 10px; min-height: 26px;
-  font-size: 12px; font-weight: 600; cursor: pointer;
+#demobanner .db-dot {
+  width: 8px; height: 8px; border-radius: 999px; flex: none;
+  background: #fde047; box-shadow: 0 0 0 2px rgba(253, 224, 71, .35);
 }
-#demostudio button:hover { background: rgba(255,255,255,.26); color: #fff; border-color: #99f6e4; }
+#demobanner .db-acts {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto;
+}
+#demobanner button {
+  border-radius: 999px; padding: 3px 11px; min-height: 26px;
+  font-size: 12px; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap;
+}
+#demotourbtn {
+  background: #fef3c7; border: 1px solid #f59e0b; color: #78350f;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+}
+#demotourbtn:hover:not(:disabled) { background: #fde68a; border-color: #fbbf24; color: #451a03; }
+#demotourbtn.is-active { background: #f59e0b; border-color: #fde68a; color: #1c1917; }
+#demoreset {
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .4); color: #fff;
+}
+#demoreset:hover:not(:disabled) { background: rgba(255, 255, 255, .26); border-color: #fff; color: #fff; }
 
-/* 6-Step Interactive Hands-on Walkthrough bar */
-#demotour {
-  background: #fffbeb; border-bottom: 1px solid #f59e0b; padding: 6px 12px;
-  font-size: 13px; color: #78350f; display: flex; flex-direction: column; gap: 6px;
-}
-#demotour.is-collapsed { padding: 4px 12px; }
-#demotour.is-collapsed .dt-hide-col { display: none; }
-#demotour .dt-head {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
-}
-#demotour .dt-title b { color: #92400e; }
-#demotour .dt-sub { color: #92400e; font-size: 12px; opacity: .88; }
-#demotour .dt-ind {
-  display: inline-block; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
-  border-radius: 999px; padding: 1px 9px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
-}
-#demotour .dt-nav {
-  margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px;
-}
-#demotour.is-collapsed .dt-nav { margin-left: 0; }
-#demotour .dt-body { display: flex; flex-direction: column; gap: 5px; }
-#demotour .dt-body[hidden],
-#demotour .dt-endacts[hidden] { display: none !important; }
-#demotour .dt-endacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 2px; }
-#demotour .dt-endacts a { color: #0f3d39; font-weight: 700; text-decoration: underline; font-size: 12.5px; }
-#demotour .dt-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-#demotour button {
-  background: #fff; border: 1px solid #d97706; color: #92400e; border-radius: 6px;
-  padding: 4px 9px; min-height: 28px; font-size: 12px; line-height: 1.2; cursor: pointer; font-weight: 600;
-}
-#demotour button:hover:not(:disabled) { background: #fef3c7; border-color: #b45309; }
-#demotour button:disabled { opacity: .45; cursor: default; }
-#demotour button[data-tour].active {
-  background: #b45309; border-color: #92400e; color: #fff;
-  box-shadow: 0 1px 2px rgba(120, 53, 15, .25);
-}
-#demotour button[data-tour].active:hover { background: #92400e; color: #fff; }
-#demotour button#demotoggle {
-  background: #fef3c7; border-color: #d97706; color: #78350f;
-}
-#demotour button.reset {
-  background: #fef2f2; border-color: #dc2626; color: #991b1b;
-}
-#demotour button.reset:hover:not(:disabled) { background: #fee2e2; border-color: #991b1b; }
-#demotour .dt-prompt {
-  margin: 0; font-size: 12.5px; line-height: 1.35; color: #78350f;
-  background: rgba(255, 255, 255, .75); border-left: 3px solid #d97706;
-  padding: 4px 9px; border-radius: 0 4px 4px 0;
-}
+/* Declutter stacked duplicate banners in demo mode (sticky #demobanner already carries the safety notice) */
+body.demo-mode #draft,
+body.demo-mode #idwarn,
+body.demo-mode #idstrip { display: none !important; }
 
 /* Keep sticky app chrome cleanly offset below sticky #demobanner (zero overlap at all widths) */
-body.demo-mode #draft { display: none !important; }
-body.demo-mode #wsp { top: var(--demo-bh, 30px); }
+body.demo-mode #wsp { top: var(--demo-bh, 36px); }
 body.demo-mode #story,
 body.demo-mode #cart {
-  top: calc(var(--demo-bh, 30px) + 96px);
-  max-height: calc(100vh - var(--demo-bh, 30px) - 108px);
+  top: calc(var(--demo-bh, 36px) + 92px);
+  max-height: calc(100vh - var(--demo-bh, 36px) - 104px);
+}
+/* Keep Optical QR canvas + toggle chips cleanly framed with room for spotlight card on desktop & mobile */
+body.demo-mode #txbox { max-width: 640px; }
+body.demo-mode #txbox .qr { width: min(100%, 280px); }
+
+/* Anchored Interactive Spotlight / Coach-Mark Overlay */
+#demospot-overlay {
+  position: fixed; inset: 0; z-index: 920; pointer-events: none;
+}
+#demospot-scrim {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+}
+#demospot-shade {
+  fill: rgba(11, 28, 39, .58);
+  transition: opacity .18s ease;
+}
+#demospot-ring {
+  position: fixed; border-radius: 10px; pointer-events: none;
+  border: 2.5px solid #fbbf24;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, .3), 0 0 22px rgba(251, 191, 36, .55);
+  transition: left .18s ease, top .18s ease, width .18s ease, height .18s ease;
+  animation: demoSpotPulse 2.2s ease-in-out infinite;
+}
+@keyframes demoSpotPulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, .28), 0 0 18px rgba(251, 191, 36, .48); }
+  50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, .38), 0 0 26px rgba(251, 191, 36, .68); }
+}
+
+/* Floating Coach-Mark Card (top-layer popover="manual" with fixed fallback) */
+#demospot {
+  position: fixed; inset: auto; margin: 0; z-index: 950;
+  width: min(338px, calc(100vw - 20px));
+  max-width: calc(100vw - 20px);
+  padding: 12px 14px;
+  border: 1.5px solid #0f766e;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #112422;
+  box-shadow: 0 14px 36px rgba(11, 28, 39, .34), 0 0 0 1px rgba(15, 118, 110, .12);
+  display: flex; flex-direction: column; gap: 7px;
+  overflow: visible;
+  font-size: 13.5px; line-height: 1.38;
+}
+#demospot:popover-open { display: flex; }
+#demospot .ds-arrow {
+  position: absolute; width: 12px; height: 12px;
+  background: #ffffff; border: 1.5px solid #0f766e;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+#demospot[data-side="bottom"] .ds-arrow {
+  top: -7px; margin-left: -6px; border-right: 0; border-bottom: 0;
+}
+#demospot[data-side="top"] .ds-arrow {
+  bottom: -7px; margin-left: -6px; border-left: 0; border-top: 0;
+}
+#demospot[data-side="right"] .ds-arrow {
+  left: -7px; margin-top: -6px; border-top: 0; border-right: 0;
+}
+#demospot[data-side="left"] .ds-arrow {
+  right: -7px; margin-top: -6px; border-bottom: 0; border-left: 0;
+}
+#demospot[data-side="none"] .ds-arrow { display: none; }
+
+#demospot .ds-top {
+  display: flex; align-items: center; gap: 8px;
+}
+#demospot .ds-step {
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  background: #e6f6f3; color: #0f766e; border: 1px solid #99f6e4;
+  border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+}
+#demospot .ds-dots {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: auto;
+}
+#demospot .ds-dot {
+  width: 22px; height: 22px; min-height: 22px; padding: 0;
+  border-radius: 999px; border: 1px solid #cbd5e1;
+  background: #f8fafc; color: #475569;
+  font-size: 11px; font-weight: 700; line-height: 1;
+  display: inline-grid; place-items: center;
+}
+#demospot .ds-dot:hover { border-color: #0f766e; background: #f0fdfa; color: #0f766e; }
+#demospot .ds-dot.active {
+  background: #0f766e; border-color: #0f766e; color: #fff;
+}
+#demospot .ds-x {
+  width: 26px; height: 26px; min-height: 26px; padding: 0;
+  border: 0; border-radius: 6px; background: transparent; color: #64748b;
+  font-size: 18px; line-height: 1; display: inline-grid; place-items: center;
+}
+#demospot .ds-x:hover { background: #f1f5f9; color: #0f172a; }
+
+#demospot .ds-title {
+  margin: 0; font-size: 15px; font-weight: 800; color: #134e4a; letter-spacing: -.01em;
+}
+#demospot .ds-desc {
+  margin: 0; font-size: 13.5px; color: #1e293b;
+}
+#demospot .ds-act {
+  margin: 0; font-size: 12.5px; font-weight: 600; color: #78350f;
+  background: #fffbeb; border: 1px solid #fcd34d; border-left: 3px solid #f59e0b;
+  border-radius: 6px; padding: 5px 9px;
+}
+#demospot .ds-act.is-done {
+  color: #14532d; background: #f0fdf4; border-color: #86efac; border-left-color: #16a34a;
+}
+
+#demospot .ds-foot {
+  display: flex; align-items: center; gap: 6px; margin-top: 2px;
+}
+#demospot .ds-foot button {
+  min-height: 32px; padding: 4px 11px; font-size: 12.5px; font-weight: 700; border-radius: 7px;
+}
+#demospot #demospot-prev {
+  background: #f8fafc; border-color: #cbd5e1; color: #334155;
+}
+#demospot #demospot-prev:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+#demospot .ds-next,
+#demospot .ds-done.ds-primary {
+  background: #0f766e; border-color: #0f766e; color: #fff; margin-left: auto;
+}
+#demospot .ds-next:hover,
+#demospot .ds-done.ds-primary:hover { background: #0d625b; border-color: #0d625b; color: #fff; }
+#demospot .ds-done:not(.ds-primary) {
+  background: transparent; border-color: transparent; color: #64748b; padding: 4px 7px;
+}
+#demospot .ds-done:not(.ds-primary):hover { background: #f1f5f9; color: #0f172a; }
+#demospot #demospot-gh {
+  font-size: 12px; font-weight: 700; color: #0f766e; text-decoration: underline; margin-left: 4px; white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #demospot-ring { animation: none; transition: none; }
+  #demospot-shade { transition: none; }
 }
 
 @media (max-width: 680px) {
-  #demobanner { font-size: 11.5px; padding: 4px 8px; letter-spacing: .02em; }
-  #demostudio { padding: 4px 8px; gap: 4px 8px; font-size: 11.5px; }
-  #demostudio button { min-height: 24px; padding: 2px 8px; font-size: 11px; }
-  #demotour { padding: 5px 8px; gap: 5px; font-size: 12px; }
-  #demotour .dt-head { gap: 4px 6px; }
-  #demotour .dt-nav { margin-left: 0; width: 100%; }
-  #demotour.is-collapsed .dt-nav { width: auto; }
-  #demotour button { padding: 4px 8px; min-height: 30px; font-size: 11.5px; }
-  #demotour .dt-steps { flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
-  #demotour .dt-steps button { flex: none; white-space: nowrap; }
-  #demotour .dt-prompt { font-size: 12px; padding: 4px 8px; }
+  #demobanner { padding: 4px 8px; gap: 4px 8px; justify-content: center; }
+  #demobanner .db-msg { font-size: 10.8px; letter-spacing: .015em; text-align: center; }
+  #demobanner .db-acts { margin-left: 0; }
+  #demobanner button { min-height: 26px; padding: 3px 10px; font-size: 11.5px; }
+  body.demo-mode #txbox { max-width: none; }
+  body.demo-mode #txbox .pqrbar { padding: 5px 8px; margin: 4px 0; }
+  body.demo-mode #txbox .pqrbar .chips { gap: 4px; }
+  body.demo-mode #txbox .qrchip { min-height: 28px; padding: 2px 8px; font-size: 12px; }
+  body.demo-mode #txbox .warn { padding: 5px 8px; margin: 4px 0; font-size: 12px; line-height: 1.3; }
+  body.demo-mode #txbox p { margin: 4px 0; font-size: 12.5px; line-height: 1.3; }
+  body.demo-mode #txbox .qr { width: min(100%, 190px); margin: 4px auto; }
+  #demospot { padding: 10px 12px; gap: 6px; font-size: 13px; }
+  #demospot .ds-title { font-size: 14px; }
+  #demospot .ds-desc { font-size: 13px; }
+  #demospot .ds-act { font-size: 12px; padding: 4px 8px; }
 }
 
 /* Synchronous CSS watermarks: impossible to beat with synchronous window.print() and fits cleanly inside printable margins */
 @media screen {
-  body.demo-mode #print { padding-top: 26px; }
+  body.demo-mode #print { padding-top: 22px; }
 }
 body.demo-mode #print .pg { position: relative; }
 body.demo-mode #print .pg:not(.form) { padding-top: 0.34in; }
@@ -119,7 +225,7 @@ body.demo-mode #print .pg::after {
   border: 2.5px solid rgba(185, 28, 28, .24); padding: 6px 14px; max-width: 7.2in;
 }
 @media print {
-  #demobanner, #demostudio, #demotour { display: none !important; }
+  #demobanner, #demospot-overlay, #demospot { display: none !important; }
   body.demo-mode #print .pg::before,
   body.demo-mode #print .pg::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

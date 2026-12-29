@@ -134,9 +134,46 @@ function renderReconPreview(p) {
 }
 
 /* ---- B.3: Daily Hospital Course ("Clinical Diary") + .docx Export + Rounding & Recovery Worksheets ---- */
+const COURSE_EV_MAX = 1500, COURSE_PL_MAX = 1000;
+function parseCourseSlotT(day, ampm, fallbackT) {
+  const raw = String(day || '').trim().replace(/\b(am|pm)$/i, '').trim();
+  const ap = normAmPm(ampm) || (/\bpm$/i.test(String(day || '').trim()) ? 'PM' : (/\bam$/i.test(String(day || '').trim()) ? 'AM' : ''));
+  const hr = ap === 'PM' ? 20 : ap === 'AM' ? 8 : 12;
+  const ref = new Date(fallbackT || clock());
+  let y = ref.getFullYear(), mo = -1, dd = 0;
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
+  if (m) { y = +m[1]; mo = +m[2] - 1; dd = +m[3]; }
+  else if ((m = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(raw))) {
+    mo = +m[1] - 1; dd = +m[2];
+    if (m[3]) y = m[3].length === 2 ? 2000 + (+m[3]) : +m[3];
+  } else if ((m = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?$/i.exec(raw))) {
+    mo = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[1].slice(0, 3).toLowerCase());
+    dd = +m[2];
+    if (m[3]) y = +m[3];
+  }
+  if (mo < 0 || mo > 11 || dd < 1 || dd > 31) return fallbackT || clock();
+  const buildValid = yr => {
+    const dt = new Date(yr, mo, dd, hr, 0, 0, 0);
+    return (dt.getFullYear() === yr && dt.getMonth() === mo && dt.getDate() === dd) ? dt.getTime() : NaN;
+  };
+  let cand = buildValid(y);
+  if (!Number.isFinite(cand)) return fallbackT || clock();
+  if (!m[3]) {
+    const nowT = fallbackT || clock();
+    if (cand - nowT > 180 * 864e5) cand = buildValid(y - 1);
+    else if (nowT - cand > 180 * 864e5) cand = buildValid(y + 1);
+  }
+  return Number.isFinite(cand) ? cand : (fallbackT || clock());
+}
+const courseSortKey = e => (Number.isFinite(e && e.slotT) && e.slotT > 0 ? e.slotT : parseCourseSlotT(e && e.day, e && e.ampm, (e && e.t) || 0));
 function courseOf(ep) {
   if (!ep) return [];
-  try { const x = JSON.parse(localStorage.getItem(COURSE + ep) || 'null'); return x && Array.isArray(x.entries) ? x.entries.slice().sort((a, b) => a.t - b.t) : []; } catch { return []; }
+  try {
+    const x = JSON.parse(localStorage.getItem(COURSE + ep) || 'null');
+    return x && Array.isArray(x.entries)
+      ? x.entries.slice().sort((a, b) => (courseSortKey(a) - courseSortKey(b)) || ((a.t || 0) - (b.t || 0)))
+      : [];
+  } catch { return []; }
 }
 function saveCourse(ep, entries) {
   if (!ep || wiped() || vaultBlocked()) { storeOK = false; return false; }
@@ -150,28 +187,49 @@ function saveCourse(ep, entries) {
   } catch { storeOK = false; return false; }
 }
 function courseDraftOf(ep) {
-  if (!ep) return { day:'', events:'', progress:'', plan:'' };
-  try { return JSON.parse(localStorage.getItem(COURSE_DRAFT + ep) || 'null') || { day:'', events:'', progress:'', plan:'' }; } catch { return { day:'', events:'', progress:'', plan:'' }; }
+  if (!ep) return { day:'', ampm:'', events:'', plan:'', editId:'', isNew:0 };
+  try {
+    const d = JSON.parse(localStorage.getItem(COURSE_DRAFT + ep) || 'null');
+    if (!d || typeof d !== 'object') return { day:'', ampm:'', events:'', plan:'', editId:'', isNew:0 };
+    return { day:d.day || '', ampm:normAmPm(d.ampm), events:courseEventText(d), plan:d.plan || '', editId:String(d.editId || ''), isNew:d.isNew ? 1 : 0 };
+  } catch { return { day:'', ampm:'', events:'', plan:'', editId:'', isNew:0 }; }
 }
 function saveCourseDraft(ep, d) {
   if (!ep || wiped() || vaultBlocked()) return false;
   if (document.querySelector('meta[name="icu-station"]') && typeof sget === 'function' && !sget('ok')) return false;
   try {
-    if (!d.events && !d.progress && !d.plan) localStorage.removeItem(COURSE_DRAFT + ep);
-    else localStorage.setItem(COURSE_DRAFT + ep, JSON.stringify({ day:d.day || '', events:d.events || '', progress:d.progress || '', plan:d.plan || '', t: clock() }));
+    const evTxt = courseEventText(d);
+    if (!evTxt && !d.plan) localStorage.removeItem(COURSE_DRAFT + ep);
+    else localStorage.setItem(COURSE_DRAFT + ep, JSON.stringify({ day:d.day || '', ampm:normAmPm(d.ampm), events:evTxt, plan:d.plan || '', editId:String(d.editId || ''), isNew:d.isNew ? 1 : 0, t: clock() }));
     markVaultDirty();
     return true;
   } catch { storeOK = false; return false; }
 }
 let courseEditId = '', courseEditEp = '', courseNewMode = false;
 const courseTodayStr = () => new Date(clock()).toLocaleDateString('en-US', { month:'short', day:'numeric' });
-const courseDayKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+const courseTodayAmPm = () => {
+  const hr = Number(new Intl.DateTimeFormat('en-US', { hour:'numeric', hour12:false }).format(new Date(clock())));
+  return hr >= 12 && hr < 24 ? 'PM' : 'AM';
+};
+const normAmPm = v => { const s = String(v || '').trim().toUpperCase(); return s === 'AM' || s === 'PM' ? s : ''; };
+function courseStamp(e) {
+  const d = String((e && e.day) || '').trim();
+  const ap = normAmPm(e && e.ampm);
+  if (!d) return ap;
+  if (!ap || new RegExp(`\\b${ap}$`, 'i').test(d)) return d;
+  return `${d} ${ap}`;
+}
+const courseSlotKey = (day, ampm) => courseStamp({ day, ampm }).toLowerCase().replace(/\s+/g, ' ');
+const courseEventText = e => [e && e.events, e && e.progress].map(v => String(v || '').trim()).filter(Boolean).join(' — ');
 function addCourseEntry(ep, bed, fieldsObj, editId = '') {
   if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) return { err: 'Educational Demo uses fixed fictional Hospital Course entries only.' };
   if (bedQuestion()) return { err: bedQuestion() };
-  const events = stripXmlCtrl(fieldsObj.events || '').trim(), progress = stripXmlCtrl(fieldsObj.progress || '').trim(), planTxt = stripXmlCtrl(fieldsObj.plan || '').trim(), day = stripXmlCtrl(fieldsObj.day || '').trim().slice(0, 20);
-  if (!events && !progress && !planTxt) return { err:'Enter major events, clinical progress, or plan before saving.' };
-  const probe = { bed:bed || '', wt:'', ht:'', all:'', renal:'', orders:[{ n:'', v:{ a:events, b:progress, c:planTxt, d:day } }], notes:{} };
+  const events = stripXmlCtrl(courseEventText(fieldsObj)).trim(), planTxt = stripXmlCtrl(fieldsObj.plan || '').trim(), day = stripXmlCtrl(fieldsObj.day || '').trim().slice(0, 20);
+  const ampm = normAmPm(fieldsObj.ampm);
+  if (!events && !planTxt) return { err:'Enter an event or plan / to-do before saving.' };
+  if (events.length > COURSE_EV_MAX) return { err:`Event text is ${events.length} characters (max ${COURSE_EV_MAX}). Shorten it or start a "+ New entry" so nothing is cut off.` };
+  if (planTxt.length > COURSE_PL_MAX) return { err:`Plan / to-do text is ${planTxt.length} characters (max ${COURSE_PL_MAX}). Shorten it or start a "+ New entry" so nothing is cut off.` };
+  const probe = { bed:bed || '', wt:'', ht:'', all:'', renal:'', orders:[{ n:'', v:{ a:events, b:planTxt, c:day, d:ampm } }], notes:{} };
   const hits = idHits(probe);
   if (hits.length) return { err:`REMOVE THE PATIENT IDENTIFIER first: this looks like ${hits.join(' and ')}.` };
   // Ensure the stay has a durable bed record so leaving and returning never hides its Hospital Course
@@ -181,40 +239,52 @@ function addCourseEntry(ep, bed, fieldsObj, editId = '') {
   }
   const cur = courseOf(ep);
   const targetDay = day || courseTodayStr();
-  const nowT = clock(), whoNow = me() || 'USER';
-  const mergeTxt = (a, b, max) => {
+  const targetAmPm = ampm || (/\b(am|pm)$/i.test(targetDay) ? '' : courseTodayAmPm());
+  const nowT = clock(), whoNow = me() || 'USER', roleNow = currentRole();
+  const mergeTxt = (a, b, max, labelName) => {
     const x = String(a || '').trim(), y = String(b || '').trim();
-    if (!y) return x.slice(0, max);
-    if (!x || y === x || y.includes(x)) return y.slice(0, max);
-    if (x.includes(y)) return x.slice(0, max);
-    return `${x}\n${y}`.slice(0, max);
+    if (!y) return { text: x };
+    if (!x) return y.length > max ? { err:`${labelName} exceeds ${max} characters (${y.length}). Shorten it or start a "+ New entry".` } : { text: y };
+    if (y === x || y.startsWith(x + '\n')) return y.length > max ? { err:`${labelName} exceeds ${max} characters (${y.length}). Shorten it or start a "+ New entry".` } : { text: y };
+    const lines = x.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.includes(y)) return { text: x };
+    const joined = `${x}\n${y}`;
+    if (joined.length > max) return { err:`Combined ${labelName} for ${courseStamp({ day: targetDay, ampm: targetAmPm })} would be ${joined.length} characters (max ${max}). Edit the entry directly or start a "+ New entry" so nothing is lost.` };
+    return { text: joined };
   };
   let entry = null, mode = 'added';
   const editIdx = editId ? cur.findIndex(x => x.entryId === editId) : -1;
   if (editIdx >= 0) {
-    const prevE = cur[editIdx];
-    entry = { ...prevE, bed: bed || prevE.bed || '', day: targetDay, upd: nowT, edBy: whoNow, events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
+    const { progress: _dropP, conflict: _dropC, ...prevE } = cur[editIdx];
+    const nextSlotT = parseCourseSlotT(targetDay, targetAmPm, prevE.t || nowT);
+    entry = { ...prevE, bed: bed || prevE.bed || '', day: targetDay, ...(targetAmPm ? { ampm: targetAmPm } : { ampm: '' }), slotT: nextSlotT, upd: nowT, edBy: whoNow, events, plan: planTxt };
+    if (!entry.ampm) delete entry.ampm;
     cur[editIdx] = entry;
     mode = 'updated';
   } else {
-    const sameIdx = cur.findIndex(x => courseDayKey(x.day) === courseDayKey(targetDay));
+    // Only auto-addend into an existing same-slot entry from the SAME role so RN and MD/APP notes never collapse or lose attribution
+    const sameIdx = cur.findIndex(x => !x.conflict && courseSlotKey(x.day, x.ampm) === courseSlotKey(targetDay, targetAmPm) && (x.role || 'MD/APP') === roleNow);
     if (sameIdx >= 0) {
-      const prevE = cur[sameIdx];
+      const { progress: _dropP, ...prevE } = cur[sameIdx];
+      const mEv = mergeTxt(courseEventText(cur[sameIdx]), events, COURSE_EV_MAX, 'Event');
+      if (mEv.err) return { err: mEv.err };
+      const mPl = mergeTxt(prevE.plan, planTxt, COURSE_PL_MAX, 'Plan / to-do');
+      if (mPl.err) return { err: mPl.err };
+      const effAp = prevE.ampm || targetAmPm;
       entry = {
-        ...prevE, bed: bed || prevE.bed || '', day: prevE.day, upd: nowT, edBy: whoNow,
-        events: mergeTxt(prevE.events, events, 600),
-        progress: mergeTxt(prevE.progress, progress, 1200),
-        plan: mergeTxt(prevE.plan, planTxt, 800)
+        ...prevE, bed: bed || prevE.bed || '', day: prevE.day, ...(effAp ? { ampm: effAp } : {}), slotT: parseCourseSlotT(prevE.day, effAp, prevE.t || nowT), upd: nowT, edBy: whoNow,
+        events: mEv.text, plan: mPl.text
       };
       cur[sameIdx] = entry;
       mode = 'addended';
     } else {
-      entry = { entryId: newId(), ep, bed: bed || '', day: targetDay, t: nowT, by: whoNow, role: currentRole(), events: events.slice(0, 600), progress: progress.slice(0, 1200), plan: planTxt.slice(0, 800) };
+      const slotT = parseCourseSlotT(targetDay, targetAmPm, nowT);
+      entry = { entryId: newId(), ep, bed: bed || '', day: targetDay, ...(targetAmPm ? { ampm: targetAmPm } : {}), slotT, t: nowT, by: whoNow, role: roleNow, events, plan: planTxt };
       cur.push(entry);
     }
   }
   if (!saveCourse(ep, cur)) return { err:'This browser could not save the entry (storage full). Print or clear archived packets first.' };
-  saveCourseDraft(ep, { day:'', events:'', progress:'', plan:'' });
+  saveCourseDraft(ep, { day:'', ampm:'', events:'', plan:'' });
   courseEditId = ''; courseNewMode = false;
   return { ok:true, entry, mode };
 }
@@ -278,6 +348,14 @@ function mergeCourseEntries(incomingEntries, opts) {
   let added = 0, failed = 0, held = 0;
   const epMap = (opts && opts.epMap) || null, skipEps = (opts && opts.skipEps) || null, bedMap = (opts && opts.bedMap) || null;
   const byEp = new Map();
+  const sameCourseBody = (a, b) => courseStamp(a) === courseStamp(b) && courseEventText(a) === courseEventText(b) && String(a.plan || '').trim() === String(b.plan || '').trim();
+  const isCleanAddendum = (older, newer) => {
+    if (courseStamp(older) !== courseStamp(newer)) return false;
+    const oEv = courseEventText(older), nEv = courseEventText(newer), oPl = String(older.plan || '').trim(), nPl = String(newer.plan || '').trim();
+    const okEv = !oEv || nEv === oEv || nEv.startsWith(oEv + '\n');
+    const okPl = !oPl || nPl === oPl || nPl.startsWith(oPl + '\n');
+    return okEv && okPl;
+  };
   for (const raw of (incomingEntries || [])) {
     if (!raw || !raw.ep || !raw.entryId) continue;
     if (skipEps && skipEps.has(raw.ep)) { held++; continue; }
@@ -288,11 +366,34 @@ function mergeCourseEntries(incomingEntries, opts) {
     const rec = byEp.get(e.ep);
     const idx = rec.list.findIndex(x => x.entryId === e.entryId);
     if (idx < 0) { rec.list.push(e); rec.delta++; }
-    else if ((e.upd || e.t || 0) > (rec.list[idx].upd || rec.list[idx].t || 0)) { rec.list[idx] = e; rec.delta++; }
+    else {
+      const loc = rec.list[idx];
+      const locTs = loc.upd || loc.t || 0, incTs = e.upd || e.t || 0;
+      if (sameCourseBody(loc, e)) {
+        if (incTs > locTs) { rec.list[idx] = e; rec.delta++; }
+      } else {
+        const locEdited = !!(loc.upd && loc.upd > (loc.t || 0));
+        const incEdited = !!(e.upd && e.upd > (e.t || 0));
+        if (incTs > locTs && (!locEdited || isCleanAddendum(loc, e))) {
+          rec.list[idx] = e; rec.delta++;
+        } else if (locTs >= incTs && (!incEdited || isCleanAddendum(e, loc))) {
+          // Local already supersedes incoming cleanly
+        } else {
+          // Concurrent divergent edits on both devices: NEVER silently overwrite — keep newer on entryId and preserve other as a separate idempotent conflict copy
+          const keep = incTs >= locTs ? e : loc, other = incTs >= locTs ? loc : e;
+          const cfId = 'cf' + crc32([other.entryId, courseStamp(other), courseEventText(other), other.plan || '', other.edBy || other.by || ''].join('|'));
+          if (incTs >= locTs) { rec.list[idx] = keep; rec.delta++; }
+          if (!rec.list.some(x => x.entryId === cfId)) {
+            rec.list.push({ ...other, entryId: cfId, conflict: 1 });
+            rec.delta++;
+          }
+        }
+      }
+    }
   }
   byEp.forEach((rec, ep) => {
     if (!rec.delta) return;
-    if (saveCourse(ep, rec.list.sort((a, b) => a.t - b.t))) added += rec.delta;
+    if (saveCourse(ep, rec.list.sort((a, b) => (courseSortKey(a) - courseSortKey(b)) || ((a.t || 0) - (b.t || 0))))) added += rec.delta;
     else failed += rec.delta;
   });
   return { added, failed, held };
@@ -411,12 +512,12 @@ function buildCourseDocx(kind, bed, ep, entries) {
   };
   const para = (txt, bold, sz = 22) => `<w:p>${runsWithBreaks(txt, bold, sz)}</w:p>`;
   const sec = (h, lines) => para(h, true, 24) + lines.map(l => para(l, false, 21)).join('');
-  const courseParas = entries.length ? entries.flatMap(e => [
-    para(`${e.day} (${when(e.t)} · ${e.by || 'Clinician'} ${e.role || ''}${e.upd && e.upd > e.t ? ` · updated ${when(e.upd)}${e.edBy ? ' by ' + e.edBy : ''}` : ''})`, true, 21),
-    ...(e.events ? [para(`Major events: ${e.events}`, false, 21)] : []),
-    ...(e.progress ? [para(`Clinical progress: ${e.progress}`, false, 21)] : []),
-    ...(e.plan ? [para(`Overall plan: ${e.plan}`, false, 21)] : [])
-  ]).join('') : para('No Hospital Course entries recorded in app. Complete from paper chart.', false, 21);
+  const courseParas = entries.length ? entries.flatMap(e => {
+    const evTxt = courseEventText(e), hdr = courseStamp(e);
+    const meta = ` (${e.by || 'Clinician'} ${e.role || ''}${e.upd && e.upd > e.t ? ` · edited ${when(e.upd)}${e.edBy ? ' by ' + e.edBy : ''}` : ''}${e.conflict ? ' · CONCURRENT EDIT' : ''})`;
+    const line1 = `<w:p>${runsWithBreaks(hdr, true, 21)}${evTxt ? runsWithBreaks(' ' + evTxt, false, 21) : ''}${runsWithBreaks(meta, false, 18)}</w:p>`;
+    return [line1, ...(e.plan ? [para(`Plan/to-do: ${e.plan}`, false, 21)] : [])];
+  }).join('') : para('No Hospital Course entries recorded in app. Complete from paper chart.', false, 21);
   const isDemoDoc = typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo;
   const isA4Doc = typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4';
   const demoBanner = isDemoDoc ? `<w:p><w:r><w:rPr><w:b/><w:color w:val="B91C1C"/><w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE</w:t></w:r></w:p>` : '';
@@ -449,37 +550,55 @@ function buildCourseDocx(kind, bed, ep, entries) {
   return zipBytes(files);
 }
 
+function courseFormDirty() {
+  const frm = $('#cform'); if (!frm || !S || !S.ep) return false;
+  const curEv = String($('#cevents')?.value || '').trim(), curPl = String($('#cplan')?.value || '').trim();
+  const editId = frm.dataset.ceditId || '';
+  if (!editId) return !!(curEv || curPl);
+  const orig = courseOf(S.ep).find(x => x.entryId === editId);
+  if (!orig) return !!(curEv || curPl);
+  return curEv !== courseEventText(orig) || curPl !== String(orig.plan || '').trim() || String($('#cday')?.value || '').trim() !== String(orig.day || '').trim() || normAmPm($('#campm')?.value) !== normAmPm(orig.ampm);
+}
 function renderCourseTab(m) {
   if (bedProblem(S.bed)) { m.innerHTML = `<h2 id="nobed">${newBedText()}</h2><p>Choose or enter a bed first to view or update its Daily Hospital Course.</p>`; return; }
   if (courseEditEp !== S.ep) { courseEditId = ''; courseNewMode = false; courseEditEp = S.ep; }
   const entries = courseOf(S.ep), sc = stayCodeOf(S.ep), bq = bedQuestion(), dr = courseDraftOf(S.ep);
-  const todayStr = courseTodayStr(), isDemo = isDemoPack();
-  const todayEntry = entries.find(e => courseDayKey(e.day) === courseDayKey(todayStr)) || null;
+  const todayStr = courseTodayStr(), todayAp = courseTodayAmPm(), isDemo = isDemoPack(), roleNow = currentRole();
+  const hasDraft = !!(dr.events || dr.plan);
+  if (hasDraft && !courseEditId && !courseNewMode) {
+    if (dr.isNew) courseNewMode = true;
+    else if (dr.editId && entries.some(e => e.entryId === dr.editId)) courseEditId = dr.editId;
+  }
+  const todayEntry = entries.find(e => !e.conflict && courseSlotKey(e.day, e.ampm) === courseSlotKey(todayStr, todayAp) && (e.role || 'MD/APP') === roleNow) || null;
   let editing = courseEditId ? (entries.find(e => e.entryId === courseEditId) || null) : null;
   if (!editing && !courseNewMode && todayEntry) editing = todayEntry;
-  const hasDraft = !!(dr.events || dr.progress || dr.plan);
-  const useDraft = hasDraft && (!editing || !dr.day || courseDayKey(dr.day) === courseDayKey(editing.day));
+  const useDraft = hasDraft && (editing ? (dr.editId === editing.entryId || (!dr.isNew && !dr.editId && (!dr.day || courseSlotKey(dr.day, dr.ampm || todayAp) === courseSlotKey(editing.day, editing.ampm)))) : !dr.editId);
   const fDay = useDraft && dr.day ? dr.day : (editing ? editing.day : (dr.day || todayStr));
-  const fEvents = useDraft ? dr.events : (editing ? (editing.events || '') : '');
-  const fProg = useDraft ? dr.progress : (editing ? (editing.progress || '') : '');
+  const fAmPm = useDraft && dr.ampm ? dr.ampm : (editing ? (normAmPm(editing.ampm) || todayAp) : (dr.ampm || todayAp));
+  const fEvents = useDraft ? dr.events : (editing ? courseEventText(editing) : '');
   const fPlan = useDraft ? dr.plan : (editing ? (editing.plan || '') : '');
   const activeEditId = editing ? editing.entryId : '';
-  const formTitle = editing ? `Edit / Addend entry: ${esc(editing.day)}` : `Add today's entry`;
+  const formTitle = editing ? `Edit / Addend: ${esc(courseStamp(editing))}` : `New course entry`;
   const saveLbl = editing ? 'Update entry' : 'Save entry';
   m.innerHTML = `<h2>Bed ${esc(S.bed)}: Daily Hospital Course <span class="small">Stay ${esc(sc)} (App code — verify wristband)</span></h2>
-    <p class="small">Daily clinical diary (1 entry per day — auto-loads today's entry to edit or addend). Never enter patient name, MRN, or DOB.</p>
+    <p class="small">Consolidated hospital course (date AM/PM, event, plan/to-do). Never enter patient name, MRN, or DOB.</p>
     ${bq ? `<p class="warn"><b>Resolve the yellow box first:</b> ${esc(bq)}. Hospital Course entries, printing, and sharing wait until the patient in this bed is confirmed.</p>` : ''}
     <div class="bar"><button id="cprint" ${entries.length && !bq ? '' : 'disabled'}>Print Hospital Course</button><button id="cdocx-dc" ${entries.length && !bq ? '' : 'disabled'}>Export Discharge Summary (.docx)</button><button id="cdocx-tx" ${entries.length && !bq ? '' : 'disabled'}>Export Transfer Summary (.docx)</button><button id="cqr" ${entries.length && !bq ? '' : 'disabled'}>Send QR</button></div>
-    <div class="panel" id="cform" data-cedit-id="${esc(activeEditId)}" style="margin:10px 0"><div class="citem-h"><h3 style="margin:0">${formTitle}</h3>${editing ? `<div class="bar" style="margin:0">${courseEditId && editing !== todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Cancel edit</button>' : ''}<button type="button" class="ghost" id="cnewday" ${isDemo ? 'disabled' : ''}>+ New day entry</button></div>` : (todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Back to today\'s entry</button>' : '')}</div>
-      <label for="cday">Date / Hospital Day</label><input id="cday" data-cd="day" maxlength="20" value="${esc(fDay)}" autocomplete="off">
-      <label for="cevents">Major events (procedures, codes, pressors, consults)</label><textarea id="cevents" data-cd="events" rows="2" maxlength="600" placeholder="e.g. Intubated for hypoxic respiratory failure; central line placed">${esc(fEvents)}</textarea>
-      <label for="cprog">Problem-based progress</label><textarea id="cprog" data-cd="progress" rows="3" maxlength="1200" placeholder="e.g. #Shock: norepi weaning; #AKI: UOP improving">${esc(fProg)}</textarea>
-      <label for="cplan">Overall plan / disposition</label><textarea id="cplan" data-cd="plan" rows="2" maxlength="800" placeholder="e.g. Daily SBT trial, trend lactate, cardiology f/u">${esc(fPlan)}</textarea>
+    <div class="panel" id="cform" data-cedit-id="${esc(activeEditId)}" style="margin:10px 0"><div class="citem-h"><h3 style="margin:0">${formTitle}</h3>${editing ? `<div class="bar" style="margin:0">${courseEditId && editing !== todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Cancel edit</button>' : ''}<button type="button" class="ghost" id="cnewday" ${isDemo ? 'disabled' : ''}>+ New entry</button></div>` : (todayEntry ? '<button type="button" class="ghost" id="ccanceledit">Back to current entry</button>' : '')}</div>
+      <div class="cdate-row"><div class="cdate-fld"><label for="cday">Date</label><input id="cday" data-cd="day" maxlength="20" value="${esc(fDay)}" autocomplete="off"></div><div class="campm-fld"><span class="campm-lbl">AM / PM</span><div class="dn-seg" id="campmseg" role="group" aria-label="AM or PM"><button type="button" data-campm="AM" aria-pressed="${fAmPm === 'AM'}" ${isDemo ? 'disabled' : ''}>AM</button><button type="button" data-campm="PM" aria-pressed="${fAmPm === 'PM'}" ${isDemo ? 'disabled' : ''}>PM</button></div><input type="hidden" id="campm" value="${esc(fAmPm)}"></div></div>
+      <label for="cevents">Event</label><textarea id="cevents" data-cd="events" rows="2" maxlength="2800" placeholder="e.g. Intubated for hypoxic respiratory failure; central line placed; norepi weaning">${esc(fEvents)}</textarea>
+      <label for="cplan">Plan / to-do</label><textarea id="cplan" data-cd="plan" rows="2" maxlength="1200" placeholder="e.g. Daily SBT trial, trend lactate, cardiology f/u">${esc(fPlan)}</textarea>
       <p id="cerr" class="err" role="alert"></p>
       <div class="bar"><button class="go" id="cadd" ${bq ? 'disabled' : ''}>${saveLbl}</button></div>
     </div>
     <h3>Chronological Diary (${entries.length})</h3>
-    ${entries.length ? entries.slice().reverse().map(e => `<div class="item${activeEditId === e.entryId ? ' cediting' : ''}"><div class="citem-h"><div><b>${esc(e.day)}</b> <span class="small">${esc(when(e.t))} · ${esc(e.by || '')} (${esc(e.role || 'MD/APP')})${e.upd && e.upd > e.t ? ` · updated ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''}</span></div><button type="button" class="ghost" data-cedit="${esc(e.entryId)}" ${isDemo || bq ? 'disabled' : ''}>${activeEditId === e.entryId ? 'Editing' : 'Edit / Addend'}</button></div>${e.events ? `<div class="diarytxt"><b>Events:</b> ${esc(e.events)}</div>` : ''}${e.progress ? `<div class="diarytxt"><b>Progress:</b> ${esc(e.progress)}</div>` : ''}${e.plan ? `<div class="diarytxt"><b>Plan:</b> ${esc(e.plan)}</div>` : ''}</div>`).join('') : '<p class="small">No entries yet for this stay. Add one above so the next team and discharge summary have it ready.</p>'}`;
+    ${entries.length ? entries.slice().reverse().map(e => {
+      const evTxt = courseEventText(e), hdr = courseStamp(e);
+      const auth = `${e.by || ''}${e.role === 'RN' ? ' (RN)' : ''}${e.upd && e.upd > e.t ? ` · edited ${when(e.upd)}${e.edBy ? ' by ' + e.edBy : ''}` : ''}`;
+      return `<div class="item citem${activeEditId === e.entryId ? ' cediting' : ''}${e.conflict ? ' citem-cf' : ''}"><div class="citem-h"><div class="diarytxt citem-ev"><b>${esc(hdr)}</b>${e.conflict ? ' <span class="missbadge">Concurrent edit — review</span>' : ''}${evTxt ? ` ${esc(evTxt)}` : ''}</div><div class="citem-m"><span class="small">${esc(auth)}</span><button type="button" class="ghost" data-cedit="${esc(e.entryId)}" ${isDemo || bq ? 'disabled' : ''}>${activeEditId === e.entryId ? 'Editing' : 'Edit / Addend'}</button></div></div>${e.plan ? `<div class="diarytxt citem-plan"><b>Plan/to-do:</b> ${esc(e.plan)}</div>` : ''}</div>`;
+    }).join('') : '<p class="small">No entries yet for this stay. Add one above so the next team and discharge summary have it ready.</p>'}`;
+  fitDailyBoxes();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitDailyBoxes);
 }
 
 function renderCoursePrint(bed, ep) {
@@ -487,12 +606,13 @@ function renderCoursePrint(bed, ep) {
   const entries = courseOf(ep), sc = stayCodeOf(ep);
   const bRec = beds().find(x => x.ep === ep) || (S.ep === ep ? S : null);
   const bedLbl = (bRec && bRec.bed) || bed || '____';
-  const blocks = entries.length ? entries.flatMap(e => [
-    el(`<h4>${esc(e.day)} — ${esc(when(e.t))} (${esc(e.by || 'Clinician')} ${esc(e.role || '')}${e.upd && e.upd > e.t ? ` · updated ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''})</h4>`, 'hh'),
-    ...(e.events ? [el(`<b>Major events:</b> ${esc(e.events)}`, 't diarytxt')] : []),
-    ...(e.progress ? [el(`<b>Progress:</b> ${esc(e.progress)}`, 't diarytxt')] : []),
-    ...(e.plan ? [el(`<b>Plan:</b> ${esc(e.plan)}`, 't diarytxt')] : [])
-  ]) : [el('No Hospital Course entries recorded.', 't')];
+  const blocks = entries.length ? entries.flatMap(e => {
+    const evTxt = courseEventText(e), hdr = courseStamp(e);
+    return [
+      el(`<b>${esc(hdr)}</b>${e.conflict ? ' <b>[CONCURRENT EDIT]</b>' : ''}${evTxt ? ` ${esc(evTxt)}` : ''} <span class="covsub">(${esc(when(e.t))} · ${esc(e.by || 'Clinician')} ${esc(e.role || '')}${e.upd && e.upd > e.t ? ` · edited ${esc(when(e.upd))}${e.edBy ? ' by ' + esc(e.edBy) : ''}` : ''})</span>`, 't diarytxt cprt-ev'),
+      ...(e.plan ? [el(`<b>Plan/to-do:</b> ${esc(e.plan)}`, 't diarytxt cprt-plan')] : [])
+    ];
+  }) : [el('No Hospital Course entries recorded.', 't')];
   const makeCoursePage = () => {
     const p = el(`<div class="hd"><div><h1>Daily Hospital Course — Bed ${esc(bedLbl)} (Stay ${esc(sc)})</h1><p>EMR DOWNTIME CLINICAL DIARY. Not valid until signed, dated and timed.</p>${bRec ? `<p><b>Allergies:</b> ${esc(allergyPrint(bRec.all))} &nbsp;·&nbsp; <b>Weight:</b> ${bRec.wt ? esc(bRec.wt) + ' kg' : 'Not recorded'}</p>` : ''}</div><div class="stk">PATIENT LABEL (verify wristband)<br><b style="font-size:12pt">Bed ${esc(bedLbl)} · Stay ${esc(sc)}</b></div></div><div class="bd"></div>
     <div class="sg"><p>Clinician signature ______________________________ &nbsp; Printed name / ID ____________________________</p><p>Date ______________ &nbsp; Time ____________</p><div class="ft"><span>Downtime Clinical Diary (App v${APP_VERSION})</span><span>Bed ${esc(bedLbl)} · Stay ${esc(sc)} · Printed ${esc(stamp())}</span><span class="no"></span></div></div>`, 'pg');
@@ -501,17 +621,21 @@ function renderCoursePrint(bed, ep) {
   flow(blocks, makeCoursePage);
 }
 
+function clipBrief(s, max, moreLbl = 'see Daily Note') {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}… (${moreLbl})` : t;
+}
 function bedClinicalBrief(ep) {
   const dn = typeof dailyNoteOf === 'function' ? dailyNoteOf(ep) : null;
   const f = (dn && dn.f) || {};
-  const cc = String(f.cc || '').trim();
-  const pmh = String(f.pmh || '').trim();
+  const cc = clipBrief(f.cc, 160, 'see Daily Note');
+  const pmh = clipBrief(f.pmh, 240, 'see Daily Note');
   const entries = typeof courseOf === 'function' ? courseOf(ep) : [];
   let events = '', eventsDay = '', plan = '', planDay = '';
   for (let i = entries.length - 1; i >= 0; i--) {
-    const e = entries[i];
-    if (!events && e.events && String(e.events).trim()) { events = String(e.events).trim(); eventsDay = e.day || ''; }
-    if (!plan && e.plan && String(e.plan).trim()) { plan = String(e.plan).trim(); planDay = e.day || ''; }
+    const e = entries[i], evTxt = courseEventText(e), stmp = courseStamp(e);
+    if (!events && evTxt) { events = clipBrief(evTxt, 260, 'see Course'); eventsDay = stmp; }
+    if (!plan && e.plan && String(e.plan).trim()) { plan = clipBrief(e.plan, 240, 'see Course'); planDay = stmp; }
     if (events && plan) break;
   }
   return { cc, pmh, events, eventsDay, plan, planDay, courseCount: entries.length };
@@ -527,8 +651,8 @@ function renderRoundingWorksheet() {
       ? `${br.cc ? `<div><b>CC:</b> ${esc(br.cc)}</div>` : ''}${br.pmh ? `<div><b>PMH:</b> ${esc(br.pmh)}</div>` : ''}`
       : '<span class="covsub">CC / PMH not entered</span>';
     const courseLine = (br.events || br.plan)
-      ? `${br.events ? `<b>Major events${br.eventsDay ? ` (${esc(br.eventsDay)})` : ''}:</b> ${esc(br.events)}` : ''}${br.events && br.plan ? ' &nbsp;·&nbsp; ' : ''}${br.plan ? `<b>Overall plan / dispo${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}` : ''}`
-      : `<span class="covsub"><b>Major events:</b> ____________________________ &nbsp;&nbsp; <b>Overall plan / dispo:</b> ____________________________</span>`;
+      ? `${br.events ? `<b>${br.eventsDay ? esc(br.eventsDay) : 'Event'}:</b> ${esc(br.events)}` : ''}${br.events && br.plan ? ' &nbsp;·&nbsp; ' : ''}${br.plan ? `<b>Plan/to-do${br.planDay && br.planDay !== br.eventsDay ? ` (${esc(br.planDay)})` : ''}:</b> ${esc(br.plan)}` : ''}`
+      : `<span class="covsub"><b>Event:</b> ____________________________ &nbsp;&nbsp; <b>Plan/to-do:</b> ____________________________</span>`;
     return `<tr class="rmain"><td style="height:0.9in"></td><td><b>Bed ${esc(b.bed)}</b><br>Stay ${esc(sc)}<br><span class="covsub">Verify wristband</span></td><td>${factsHtml}</td><td class="diarytxt">${ccPmhHtml}</td><td></td></tr><tr class="rcourse"><td colspan="5" class="diarytxt">${courseLine}</td></tr>`;
   });
   paginateTable(root, rows, () => el(`<div class="covhd"><b>ROUNDING WORKSHEET — VERIFY AGAINST CURRENT PAPER CHART</b><span class="pgnum"></span></div>
@@ -657,9 +781,10 @@ function renderNurseHandoffPrint() {
       return `${p.code} (${p.orders.length} ord${st.staleRev ? ': REVISED—re-verify' : tags ? ': ' + tags : ''})`;
     }).join('; ') || 'None on this device';
     const rnNotes = courseOf(b.ep).filter(e => e.role === 'RN').slice(-2).map(e => {
-      const parts = [e.events && `Events: ${e.events}`, e.progress && `Progress: ${e.progress}`, e.plan && `Plan: ${e.plan}`].filter(Boolean).join(' | ');
+      const evTxt = courseEventText(e);
+      const parts = [evTxt, e.plan && `Plan/to-do: ${e.plan}`].filter(Boolean).join(' | ');
       const clipped = parts.length > 240 ? parts.slice(0, 237) + '... (see full Hospital Course)' : parts;
-      return `${e.day}: ${clipped}`;
+      return `${courseStamp(e)}: ${clipped}`;
     }).join('\n');
     return `<tr><td style="height:.85in"></td><td><b>Bed ${esc(b.bed)}</b><br>Stay ${esc(sc)}</td><td><b>Allergies:</b> ${esc(allergyPrint(b.all))}<br><b>Wt:</b> ${b.wt ? esc(b.wt) + ' kg' : 'Not recorded'}</td><td>${esc(pkTxt)}${rnNotes ? `<div class="diarytxt"><b>Shift notes:</b> ${esc(rnNotes)}</div>` : ''}</td><td></td></tr>`;
   });
@@ -671,17 +796,19 @@ function renderNurseHandoffPrint() {
 function collectPrintedReceipts(epsSet) {
   return packets()
     .filter(p => wasPrinted(p) && hasContent(p) && (!epsSet || epsSet.has(p.ep)))
-    .map(p => ({ id: p.id, ep: p.ep, sig: ordersSig(p), done: p.done || p.made }));
+    .sort((a, b) => (b.done || b.made || 0) - (a.done || a.made || 0))
+    .map(p => ({ id: p.id, ep: p.ep, sig: ordersSig(p), f: crc32(facts(p)), done: p.done || p.made }));
 }
 function mergePrintedReceipts(list, opts) {
   let marked = 0, failed = 0;
   const isStn = !!document.querySelector('meta[name="icu-station"]');
   const skipEps = (opts && opts.skipEps) || null;
   for (const r of (list || [])) {
-    if (!r || !r.id || !r.sig) continue;
+    if (!r || !r.id || !r.sig || !r.f || !Number.isFinite(r.done) || r.done <= 0) continue;
     if (skipEps && skipEps.has(r.ep)) continue;
     const local = stored(r.id);
-    if (!local || wasPrinted(local) || ordersSig(local) !== r.sig) continue;
+    if (!local || wasPrinted(local) || ordersSig(local) !== r.sig || crc32(facts(local)) !== r.f) continue;
+    if ((local.made || 0) > r.done) continue; // never let an older or invalid receipt archive a newer edit
     // On Offline Station, never bypass the local print ledger for unprinted outbox orders
     if (isStn && local.stage !== 'archived') continue;
     const next = { ...local, stage: 'archived', disposition: 'printed', sent: false, done: Math.max(local.done || 0, r.done || clock()) };
@@ -706,8 +833,7 @@ function allDailyNotes(activeOnly = false) {
   } catch {}
   return out.sort((a, b) => (a.bed || '').localeCompare(b.bed || '', 'en', { numeric: true }));
 }
-async function sendExtraQR(title, extra, pkList = []) {
-  stopTransfer();
+async function sendExtraQR(title, extra, pkList = [], opts = null) {
   const omit = [];
   let bedsOut = extra && Array.isArray(extra.beds) ? extra.beds : [];
   let courseOut = extra && Array.isArray(extra.course) ? extra.course : [];
@@ -717,29 +843,36 @@ async function sendExtraQR(title, extra, pkList = []) {
   let printedOut = extra && Array.isArray(extra.printed) ? extra.printed : [];
   const pksOut = (pkList || []).filter(Boolean);
   if (bedsOut.some(b => idHits({ ...b, orders:[], notes:{} }).length)) {
-    return alert('REMOVE THE PATIENT IDENTIFIER from bed details (e.g. allergies/kidneys) before sharing via QR.');
+    alert('REMOVE THE PATIENT IDENTIFIER from bed details (e.g. allergies/kidneys) before sharing via QR.');
+    return false;
   }
   if (pksOut.some(p => idHits(p).length)) {
-    return alert('REMOVE THE PATIENT IDENTIFIER from unprinted packets before sharing via QR.');
+    alert('REMOVE THE PATIENT IDENTIFIER from unprinted packets before sharing via QR.');
+    return false;
   }
   if (dnotesOut.length && typeof cleanDailyNote === 'function') {
     const cleanedDn = dnotesOut.map(cleanDailyNote).filter(Boolean);
     if (cleanedDn.length < dnotesOut.length) {
-      return alert('REMOVE THE PATIENT IDENTIFIER from the Daily Note before sharing via QR.');
+      alert('REMOVE THE PATIENT IDENTIFIER from the Daily Note before sharing via QR.');
+      return false;
     }
     dnotesOut = cleanedDn;
   }
   if (pksOut.length) {
     const again = pksOut.filter(p => p.printed && p.printed.length);
-    if (again.length && !confirm(`Already sent to a printer: ${again.map(p => `${label(p)} (${ago(p.printed.at(-1).t)})`).join('; ')}.\n\nSending these orders via QR can put the same orders on paper twice. Include them anyway?`)) return;
+    if (again.length && !confirm(`Already sent to a printer: ${again.map(p => `${label(p)} (${ago(p.printed.at(-1).t)})`).join('; ')}.\n\nSending these orders via QR can put the same orders on paper twice. Include them anyway?`)) return false;
     const sentBefore = pksOut.filter(p => typeof sentAt === 'function' && sentAt(p));
-    if (sentBefore.length && !confirm(`Already sent via QR earlier: ${sentBefore.map(p => `${label(p)} (${ago(sentAt(p))})`).join('; ')}.\n\nSend them again?`)) return;
+    if (sentBefore.length && !confirm(`Already sent via QR earlier: ${sentBefore.map(p => `${label(p)} (${ago(sentAt(p))})`).join('; ')}.\n\nSend them again?`)) return false;
   }
   if (courseOut.length > 60) omit.push(`${courseOut.length - 60} oldest Hospital Course entries`);
   if (labsOut.length > 300) omit.push(`${labsOut.length - 300} oldest lab entries`);
   if (nurseOut.length > 80) omit.push(`${nurseOut.length - 80} older RN status records`);
   if (bedsOut.length > 40) omit.push(`${bedsOut.length - 40} bed summaries`);
-  if (dnotesOut.length > 12) omit.push(`${dnotesOut.length - 12} Daily Notes`);
+  if (dnotesOut.length > 12) {
+    const droppedBeds = dnotesOut.slice(12).map(x => x.bed).filter(Boolean);
+    omit.push(`${dnotesOut.length - 12} Daily Notes${droppedBeds.length ? ` (beds ${droppedBeds.join(', ')})` : ''}`);
+    dnotesOut = dnotesOut.slice(0, 12);
+  }
   let body;
   const payloadExtra = () => ({
     ...(bedsOut.length ? { beds: bedsOut } : {}),
@@ -769,11 +902,13 @@ async function sendExtraQR(title, extra, pkList = []) {
       }
       try { body = await encodePackets(pksOut, payloadExtra()); break; } catch {}
     }
-    if (!body) return alert(`${e.message}. Try unchecking extra tabs or use each patient's individual QR Sync button.`);
+    if (!body) { alert(`${e.message}. Try unchecking extra tabs or use each patient's individual QR Sync button.`); return false; }
     if (trimmedC) omit.push('older Hospital Course entries (trimmed to fit QR size limit)');
     if (trimmedL) omit.push('older lab entries (trimmed to fit QR size limit)');
     if (trimmedD) omit.push(`${trimmedD} Daily Note${trimmedD === 1 ? '' : 's'} (trimmed to fit QR size limit — use single-patient QR Sync)`);
   }
+  if (opts && opts.seq && typeof qrDrawSeq === 'number' && opts.seq !== qrDrawSeq) return 'stale';
+  stopTransfer();
   const fr = frames(body), canLow = Math.ceil(body.length / LOW_CHUNK) <= MAX_FRAMES;
   const pkIds = pksOut.map(p => p.id);
   const pkSnaps = Object.fromEntries(pksOut.map(p => [p.id, snapKey(p)]));
@@ -783,11 +918,11 @@ async function sendExtraQR(title, extra, pkList = []) {
   const dupOrderWarn = pksOut.length ? `<p class="warn"><b>Includes ${plural(pksOut.length, 'unprinted outbox packet')}:</b> once the receiving device accepts them, press <b>Receiver has orders: mark handed off</b> so the same orders are not printed on both devices.</p>` : '';
   const liveLabsOut = labsOut.filter(x => !x.del).length;
   const summaryBits = [
-    bedsOut.length && `${bedsOut.length} bed${bedsOut.length === 1 ? '' : 's'}`,
-    liveLabsOut ? `${liveLabsOut} lab result${liveLabsOut === 1 ? '' : 's'}` : (labsOut.length ? `${labsOut.length} lab removal${labsOut.length === 1 ? '' : 's'}` : ''),
-    courseOut.length && `${courseOut.length} course entr${courseOut.length === 1 ? 'y' : 'ies'}`,
+    bedsOut.length && `${Math.min(bedsOut.length, 40)} bed${Math.min(bedsOut.length, 40) === 1 ? '' : 's'}`,
+    liveLabsOut ? `${Math.min(liveLabsOut, 300)} lab result${Math.min(liveLabsOut, 300) === 1 ? '' : 's'}` : (labsOut.length ? `${Math.min(labsOut.length, 300)} lab removal${Math.min(labsOut.length, 300) === 1 ? '' : 's'}` : ''),
+    courseOut.length && `${Math.min(courseOut.length, 60)} course entr${Math.min(courseOut.length, 60) === 1 ? 'y' : 'ies'}`,
     dnotesOut.length && `${dnotesOut.length} Daily Note${dnotesOut.length === 1 ? '' : 's'}`,
-    nurseOut.length && `${nurseOut.length} RN status`,
+    nurseOut.length && `${Math.min(nurseOut.length, 80)} RN status`,
     pksOut.length && `${pksOut.length} outbox packet${pksOut.length === 1 ? '' : 's'}`
   ].filter(Boolean).join(' · ');
   $('#main').innerHTML = `<div id="txbox"><h2>${esc(title)}</h2>${summaryBits ? `<p class="small"><b>Included:</b> ${esc(summaryBits)}</p>` : ''}${largeWarn}${dupOrderWarn}${omitWarn}<p>On the receiving device press <b>Receive QR</b> and scan this code.</p>
@@ -801,6 +936,7 @@ async function sendExtraQR(title, extra, pkList = []) {
   me.rebuild = () => { me.fr = frames(me.body, me.low ? LOW_CHUNK : CHUNK); me.i = 0; me.pass = 0; me.draw(); me.run(); };
   tick(); me.run(); $('#main').scrollIntoView();
   if (typeof auditLog === 'function') auditLog(`Opened Send QR: ${title}${summaryBits ? ` (${summaryBits})` : ''}`, bedsOut.length === 1 ? bedsOut[0].bed : '');
+  return true;
 }
 
 function renderCalibrationPage() {
@@ -848,13 +984,22 @@ const DAILY_SCHEMAS = {
   hp:   { title:'ICU Admission H&P', short:'Admission H&P', keys:['cc','hpi','pmh','meds','allergies','sh','ros','vitals','exam','data','assess','plan','code','cctime'] }
 };
 const dailyTodayStr = () => new Date(clock()).toLocaleDateString('en-CA');
+const dailyNowTimeStr = () => new Date(clock()).toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+const isDailyDateOk = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '').trim());
+const isDailyTimeOk = s => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s || '').trim());
+function fmtDailyDateTime(dateStr, timeStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+  const d = m ? `${m[2]}/${m[3]}/${m[1]}` : String(dateStr || '').trim();
+  const t = String(timeStr || '').trim();
+  return [d, t].filter(Boolean).join(' ');
+}
 function dailyNoteOf(ep) {
-  if (!ep) return { ep:'', bed:'', type:'prog', date:dailyTodayStr(), upd:0, by:'', f:{} };
+  if (!ep) return { ep:'', bed:'', type:'prog', date:dailyTodayStr(), time:'', upd:0, by:'', f:{} };
   try {
     const x = JSON.parse(localStorage.getItem(DNOTE + ep) || 'null');
-    if (x && typeof x === 'object') return { ep, bed:x.bed || '', type:x.type === 'hp' ? 'hp' : 'prog', date:x.date || dailyTodayStr(), upd:x.upd || 0, by:x.by || '', f:(x.f && typeof x.f === 'object') ? { ...x.f } : {} };
+    if (x && typeof x === 'object') return { ep, bed:x.bed || '', type:x.type === 'hp' ? 'hp' : 'prog', date:typeof x.date === 'string' ? x.date : dailyTodayStr(), time:isDailyTimeOk(x.time) ? x.time : '', upd:x.upd || 0, by:x.by || '', f:(x.f && typeof x.f === 'object') ? { ...x.f } : {} };
   } catch {}
-  return { ep, bed:'', type:'prog', date:dailyTodayStr(), upd:0, by:'', f:{} };
+  return { ep, bed:'', type:'prog', date:dailyTodayStr(), time:'', upd:0, by:'', f:{} };
 }
 function dailyFilledCount(rec) {
   return Object.values((rec && rec.f) || {}).filter(v => String(v || '').trim()).length;
@@ -869,9 +1014,10 @@ function saveDailyNote(ep, rec) {
       const v = stripXmlCtrl(rec.f && rec.f[k] || '');
       if (v.trim()) cleanF[k] = v.slice(0, DAILY_MAX_FIELD);
     }
-    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rec.date || '') ? rec.date : dailyTodayStr();
+    const validDate = isDailyDateOk(rec.date) ? rec.date : '';
+    const validTime = isDailyTimeOk(rec.time) ? rec.time : '';
     const updNow = clock();
-    const row = { ep, bed:rec.bed || '', type:rec.type === 'hp' ? 'hp' : 'prog', date:validDate, upd:updNow, by:me() || rec.by || 'USER', f:cleanF, ...(!SYNC && !document.querySelector('meta[name="icu-station"]') ? { localOnly:true } : {}) };
+    const row = { ep, bed:rec.bed || '', type:rec.type === 'hp' ? 'hp' : 'prog', date:validDate, ...(validTime ? { time:validTime } : {}), upd:updNow, by:me() || rec.by || 'USER', f:cleanF, ...(!SYNC && !document.querySelector('meta[name="icu-station"]') ? { localOnly:true } : {}) };
     localStorage.setItem(DNOTE + ep, JSON.stringify(row));
     markVaultDirty();
     const frm = $('#dnform');
@@ -916,14 +1062,35 @@ function mergeDailyNotes(dnotesIn, opts) {
         if (String(v || '').trim()) nextF[k] = v;
       }
     }
-    const nextDate = mode === 'fill' ? (local.date || dailyTodayStr()) : (d.date || local.date || dailyTodayStr());
-    const nextRec = { ep:targetEp, bed:targetBed, type: mode === 'replace' ? d.type : local.type, date: nextDate, upd:clock(), by:d.by || local.by || '', f:nextF };
+    const nextDate = mode === 'fill' ? (local.date || d.date || dailyTodayStr()) : (d.date || local.date || dailyTodayStr());
+    const nextTime = mode === 'fill' ? (local.time || d.time || '') : (d.time || local.time || '');
+    const nextRec = { ep:targetEp, bed:targetBed, type: mode === 'replace' ? d.type : local.type, date: nextDate, time: nextTime, upd:clock(), by:d.by || local.by || '', f:nextF };
     if (saveDailyNote(targetEp, nextRec)) { if (hasLocal) merged++; else added++; }
     else failed++;
   }
   return { added, merged, kept, failed, held };
 }
 
+function fitDailyBox(t) {
+  if (!t) return;
+  const sy = window.scrollY;
+  t.style.height = 'auto';
+  if (t.scrollHeight > 0) t.style.height = Math.max(t.scrollHeight + 4, 42) + 'px';
+  if (window.scrollY !== sy) window.scrollTo(window.scrollX, sy);
+}
+function fitDailyBoxes() {
+  document.querySelectorAll('#dnform textarea[data-dnk], #cform textarea[data-cd]').forEach(fitDailyBox);
+}
+function hasPositiveCcTime(val) {
+  const s = String(val || '').trim();
+  if (!s) return false;
+  if (/\bprocedure(?:s)?\s+only\b/i.test(s)) return false;
+  if (/\b0+(?:\.0+)?\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m\b|h\b)/i.test(s) && !/\b(?:critical\s+care|cc)(?:\s+time)?\s*[:=]?\s*(?:0*[1-9]\d*(?:\.\d+)?|0?\.[1-9]\d*)\s*(?:min|hr|hour|m\b|h\b)/i.test(s)) return false;
+  const rest = s.replace(/^(?:(?:total|approx\.?|approximately|about|critical\s+care(?:\s+time)?|cc\s+time)\s*:?\s*|~\s*)+/i, '');
+  if (/^-/.test(rest)) return false;
+  const m = /^(\d+(?:\.\d+)?|\.\d+)(?:\s*$|\s*(?:min(?:s|utes?)?|hr(?:s)?|hour(?:s)?|m|h)\b(?:\s+(?!procedure\b|procedures\b)[\w\s,/().:-]*)?$)/i.exec(rest);
+  return !!(m && parseFloat(m[1]) > 0);
+}
 function renderDailyNoteTab(m) {
   dnDirty = false;
   if (!loc() && !S.bed) {
@@ -941,7 +1108,7 @@ function renderDailyNoteTab(m) {
   const savedStamp = rec.upd ? `Saved ${ago(rec.upd)}${rec.by ? ` by ${rec.by}` : ''}` : 'Not saved yet';
 
   m.innerHTML = `<div class="dn-head">
-      <div><h2 style="margin:0">Bed ${esc(S.bed)}: Daily Note</h2><div class="small dn-meta"><span>Stay ${esc(stayCode(S.ep))}</span><label for="dndate" style="display:inline-flex;align-items:center;gap:4px;margin:0">Date: <input type="date" id="dndate" value="${esc(rec.date || dailyTodayStr())}" style="width:auto;min-height:28px;padding:2px 6px;font-size:13px" ${isDemo ? 'disabled' : ''}></label><span id="dnstatus">${esc(savedStamp)}</span></div></div>
+      <div><h2 style="margin:0">Bed ${esc(S.bed)}: Daily Note</h2><div class="small dn-meta"><span>Stay ${esc(stayCode(S.ep))}</span><label for="dndate" class="dn-dtlbl">Date<b class="dn-req">*</b>: <input type="date" id="dndate" required class="${isDailyDateOk(rec.date) ? '' : 'dn-req-miss'}" value="${esc(rec.date || '')}" ${isDemo ? 'disabled' : ''}></label><label for="dntime" class="dn-dtlbl">Time<b class="dn-req">*</b>: <input type="time" id="dntime" required class="${isDailyTimeOk(rec.time) ? '' : 'dn-req-miss'}" value="${esc(rec.time || '')}" ${isDemo ? 'disabled' : ''}></label><button type="button" class="ghost dn-nowbtn" id="dnnow" ${isDemo ? 'disabled' : ''}>Now</button><span id="dnstatus">${esc(savedStamp)}</span></div></div>
       <div class="dn-seg" role="group" aria-label="Note type">
         <button type="button" data-dntype="prog" aria-pressed="${rec.type === 'prog'}">Daily Progress Note (APSO)</button>
         <button type="button" data-dntype="hp" aria-pressed="${rec.type === 'hp'}">Admission H&amp;P</button>
@@ -962,7 +1129,7 @@ function renderDailyNoteTab(m) {
     <div id="dnform" data-dnep="${esc(S.ep)}" data-dnupd="${rec.upd || 0}">${schema.keys.map(k => {
       const def = DAILY_FIELDS[k];
       const ph = k === 'allergies' && S.all ? `Bed allergy header: ${S.all} (add reaction details here if needed)` : def.ph;
-      const autoLabs = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(S.ep, false) : '';
+      const autoLabs = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(S.ep, false, rec.date) : '';
       const ccFine = k === 'cctime' ? `<p class="dn-attest"><b>Auto-included on print/.docx when time is entered:</b> ${esc(CC_TIME_ATTEST)}</p>` : '';
       return `<div class="dn-sec"><label for="dnf_${k}">${esc(def.l)}${sharedKeys.has(k) ? '<span>Shared between H&amp;P &amp; Progress Note</span>' : ''}</label>${autoLabs}<textarea id="dnf_${k}" data-dnk="${k}" maxlength="${DAILY_MAX_FIELD}" class="${def.tall ? 'tall' : ''}" rows="${def.rows}" placeholder="${esc(ph)}" ${isDemo ? 'disabled' : ''}>${esc(rec.f[k] || '')}</textarea>${ccFine}</div>`;
     }).join('')}</div>
@@ -971,6 +1138,8 @@ function renderDailyNoteTab(m) {
       <p class="small" style="margin:0 0 6px">Still saved with this bed so nothing is lost when switching note type. Use <b>Copy</b> to pull any text into today's note.</p>
       ${extraFilled.map(k => `<div class="dn-ref"><div class="dn-ref-h"><span>${esc(DAILY_FIELDS[k].l)}</span><button type="button" data-dncopy="${k}">Copy</button></div><pre>${esc(rec.f[k])}</pre></div>`).join('')}
     </div>` : ''}`;
+  fitDailyBoxes();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitDailyBoxes);
 }
 
 function collectDailyForm(ep) {
@@ -983,8 +1152,20 @@ function collectDailyForm(ep) {
     if (v.trim()) f[k] = v.slice(0, DAILY_MAX_FIELD); else delete f[k];
   });
   const dtVal = $('#dndate') ? $('#dndate').value : '';
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(dtVal) ? dtVal : (cur.date || dailyTodayStr());
-  return { ...cur, ep, bed: S.bed || cur.bed || '', date, f };
+  const tmVal = $('#dntime') ? $('#dntime').value : '';
+  const date = isDailyDateOk(dtVal) ? dtVal : '';
+  const time = isDailyTimeOk(tmVal) ? tmVal : '';
+  return { ...cur, ep, bed: S.bed || cur.bed || '', date, time, f };
+}
+function requireDailyDateTime(rec, actionWord) {
+  const okD = isDailyDateOk(rec && rec.date), okT = isDailyTimeOk(rec && rec.time);
+  if ($('#dndate')) $('#dndate').classList.toggle('dn-req-miss', !okD);
+  if ($('#dntime')) $('#dntime').classList.toggle('dn-req-miss', !okT);
+  if (okD && okT) return '';
+  if (!okD && !okT) { $('#dndate')?.focus(); return `Enter Note Date and Time (or tap Now) before ${actionWord}.`; }
+  if (!okD) { $('#dndate')?.focus(); return `Enter Note Date before ${actionWord}.`; }
+  $('#dntime')?.focus();
+  return `Enter Note Time (or tap Now) before ${actionWord}.`;
 }
 function renderDailyNotePrint(bed, ep, noteType) {
   const rec = dailyNoteOf(ep);
@@ -993,37 +1174,38 @@ function renderDailyNotePrint(bed, ep, noteType) {
   // Look up bed facts strictly by stay ep so a reassigned bed never mixes two patients
   const r = beds().find(x => x.ep === ep) || (S.ep === ep ? S : { bed, wt:'', all:'', renal:'' });
   const bedLbl = r.bed || bed || '?';
+  const dtDisp = fmtDailyDateTime(rec.date, rec.time);
+  const f = formFor('note');
   const blocks = [
-    el(`<h1>${esc(schema.title)}</h1><p><b>Bed ${esc(bedLbl)}</b> · Stay ${esc(stayCode(ep))} · Date: ${esc(rec.date || dailyTodayStr())} · Printed ${esc(stamp())}</p><p><b>Weight:</b> ${esc(r.wt ? r.wt + ' kg' : 'Not entered')} · <b>Allergies:</b> ${esc(allergyPrint(r.all))} · <b>Kidneys:</b> ${esc(r.renal || 'Not entered')}</p>`, 'cp')
+    el(`${f && f.frame ? `<div class="dn-prt-top"><h1>${esc(schema.title)}</h1><span class="dn-prt-dt"><b>Date/Time:</b> ${esc(dtDisp)}</span></div>` : ''}<p><b>Bed ${esc(bedLbl)}</b> · Stay ${esc(stayCode(ep))} · <b>Weight:</b> ${esc(r.wt ? r.wt + ' kg' : 'Not entered')} · <b>Allergies:</b> ${esc(allergyPrint(r.all))} · <b>Kidneys:</b> ${esc(r.renal || 'Not entered')}</p>`, 'cp')
   ];
   let count = 0;
   for (const k of schema.keys) {
     const val = String((rec.f && rec.f[k]) || '').trim();
-    const autoLabsHtml = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(ep, true) : '';
+    const autoLabsHtml = k === 'data' && typeof render24hLabsHtml === 'function' ? render24hLabsHtml(ep, true, rec.date) : '';
     if (!val && !autoLabsHtml) continue;
     count++;
     blocks.push(el(`<h4>${esc(DAILY_FIELDS[k].l)}</h4>`, 'hh'));
     if (autoLabsHtml) blocks.push(el(autoLabsHtml, 'cp'));
     if (val) val.split(/\r?\n/).forEach(line => { const p = el('', 't cp'); p.textContent = line || ' '; blocks.push(p); });
-    if (k === 'cctime' && val) { const att = el('', 't cp dn-attest-prt'); att.textContent = CC_TIME_ATTEST; blocks.push(att); }
+    if (k === 'cctime' && hasPositiveCcTime(val)) { const att = el('', 't cp dn-attest-prt'); att.textContent = CC_TIME_ATTEST; blocks.push(att); }
   }
   if (!count) blocks.push(el('<i>No sections filled in for this note type.</i>', 'cp'));
   blocks.push(el('<p style="margin-top:10px"><b>Provider Name / Signature / Date &amp; Time:</b> ____________________________________________</p>', 'cp'));
-  const f = formFor('note');
   if (f && f.frame) {
     const pg = [], [x0, y0, x1, y1] = f.frame;
     flow(blocks, () => {
       const p = noteSheet(f, true), d = el('', 'z cert');
       Object.assign(d.style, { left:x0 + 'in', top:y0 + 'in', width:(x1 - x0) + 'in', height:(y1 - y0) + 'in' });
-      p.append(d, el(`Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))} · ${esc(schema.short)} · Printed ${esc(stamp())}<span class="no" hidden></span>`, 'strip nf'));
+      p.append(d, el(`Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))} · ${esc(schema.short)}<span class="no" hidden></span>`, 'strip nf'));
       pg.push(p);
       return { p, b:d };
     });
     numberSheets(f, pg);
   } else {
     const makeDnPage = () => {
-      const p = el(`<div class="hd"><div><h1>${esc(schema.title)}</h1><p>EMR DOWNTIME NOTE. Not valid until signed, dated and timed.</p></div><div class="stk">PATIENT LABEL (verify wristband)<br><b style="font-size:12pt">Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))}</b></div></div><div class="bd"></div>
-      <div class="sg"><p>Provider signature ______________________________ &nbsp; Printed name / ID ____________________________</p><p>Date ______________ &nbsp; Time ____________</p><div class="ft"><span>Downtime Daily Note (App v${APP_VERSION})</span><span>Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))} · Printed ${esc(stamp())}</span><span class="no"></span></div></div>`, 'pg');
+      const p = el(`<div class="hd"><div><div class="dn-prt-top"><h1>${esc(schema.title)}</h1><span class="dn-prt-dt"><b>Date/Time:</b> ${esc(dtDisp)}</span></div><p>EMR DOWNTIME NOTE. Not valid until signed, dated and timed.</p></div><div class="stk">PATIENT LABEL (verify wristband)<br><b style="font-size:12pt">Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))}</b></div></div><div class="bd"></div>
+      <div class="sg"><p>Provider signature ______________________________ &nbsp; Printed name / ID ____________________________</p><p>Date ______________ &nbsp; Time ____________</p><div class="ft"><span>Downtime Daily Note (App v${APP_VERSION})</span><span>Bed ${esc(bedLbl)} · Stay ${esc(stayCode(ep))}</span><span class="no"></span></div></div>`, 'pg');
       return { p, b: p.querySelector('.bd') };
     };
     flow(blocks, makeDnPage);
@@ -1043,13 +1225,14 @@ function buildDailyNoteDocx(bed, ep, rec) {
   const demoBar = isDemo ? para('EDUCATIONAL DEMO — FAKE PATIENTS — NOT FOR CLINICAL USE', true, 24) : '';
   const secs = schema.keys.map(k => {
     const v = String((rec.f && rec.f[k]) || '').trim();
-    const autoTxt = k === 'data' && typeof format24hLabsText === 'function' ? format24hLabsText(ep) : '';
-    const attestTxt = k === 'cctime' && v ? CC_TIME_ATTEST : '';
+    const autoTxt = k === 'data' && typeof format24hLabsText === 'function' ? format24hLabsText(ep, rec.date) : '';
+    const attestTxt = k === 'cctime' && hasPositiveCcTime(v) ? CC_TIME_ATTEST : '';
     const combined = [autoTxt && `Last 24h Labs:\n${autoTxt}`, v, attestTxt].filter(Boolean).join('\n');
     return combined ? para(DAILY_FIELDS[k].l, true, 24) + para(combined, false, 20) : '';
   }).join('') || para('No sections filled in for this note type.', false, 21);
-  const body = demoBar + para(schema.title, true, 28)
-    + para(`Bed ${bed || '____'} · Stay ${stayCodeOf(ep)} · Date ${rec.date || dailyTodayStr()} · Exported ${stamp()}`, false, 18)
+  const dtDisp = fmtDailyDateTime(rec.date, rec.time);
+  const body = demoBar + para(`${schema.title}   —   Date/Time: ${dtDisp}`, true, 28)
+    + para(`Bed ${bed || '____'} · Stay ${stayCodeOf(ep)}`, false, 18)
     + secs
     + para('Clinician Signature: ______________________________   Date / Time: __________________', false, 21);
   const isA4 = typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.paper === 'a4';
@@ -1091,7 +1274,8 @@ function saveDailyFromUI(quiet, forceOverwrite = false) {
   }
   if (!saveDailyNote(S.ep, rec)) return { err:'Browser storage is full or locked. Could not save note.' };
   if ($('#dnerr')) $('#dnerr').textContent = '';
-  if ($('#dnstatus')) $('#dnstatus').textContent = `Saved just now${me() ? ` by ${me()}` : ''}`;
+  document.querySelectorAll('.dn-inline-err').forEach(x => x.remove());
+  if ($('#dnstatus')) { $('#dnstatus').classList.remove('dn-unsaved'); $('#dnstatus').textContent = `Saved just now${me() ? ` by ${me()}` : ''}`; }
   return { ok:true, rec };
 }
 function flushDailyNote(interactive = false) {
@@ -1651,7 +1835,7 @@ async function lockScreen(opts = {}) {
       if (res && res.err) {
         if (!auto && !confirm(`Your unsaved Daily Note edit could NOT be saved yet (${res.err}).\n\nOK: Lock screen and keep your typed text in memory until you unlock.\nCancel: Stay here and fix it now.`)) return;
         const curRec = collectDailyForm(S.ep);
-        inMemDailyDraft = curRec ? { ep: S.ep, date: curRec.date, f: curRec.f, err: res.err } : null;
+        inMemDailyDraft = curRec ? { ep: S.ep, date: curRec.date, time: curRec.time, f: curRec.f, err: res.err } : null;
       } else { inMemDailyDraft = null; dnDirty = false; }
     } else if (!flushDailyNote(!auto)) { return; }
     // Stash open order editor draft for same-user unlock
@@ -1693,8 +1877,10 @@ function hideVeil() {
   // Restore stashed same-user Daily Note draft or open order editor
   if (inMemDailyDraft && S && S.ep === inMemDailyDraft.ep && tab === 'notes' && $('#dnform')) {
     const st = inMemDailyDraft; inMemDailyDraft = null;
-    if ($('#dndate') && st.date) $('#dndate').value = st.date;
+    if ($('#dndate') && typeof st.date === 'string') $('#dndate').value = st.date;
+    if ($('#dntime') && typeof st.time === 'string') $('#dntime').value = st.time;
     Object.entries(st.f || {}).forEach(([k, v]) => { const ta = $(`#dnform textarea[data-dnk="${CSS.escape(k)}"]`); if (ta) ta.value = v; });
+    fitDailyBoxes();
     dnDirty = true;
     if ($('#dnerr') && st.err) $('#dnerr').textContent = st.err;
   }
@@ -1978,11 +2164,16 @@ document.addEventListener('input', ev => {
     return;
   }
   if (t.dataset && t.dataset.cd && S && S.ep && !bedProblem(S.bed)) {
-    const ok = saveCourseDraft(S.ep, { day:$('#cday')?.value || '', events:$('#cevents')?.value || '', progress:$('#cprog')?.value || '', plan:$('#cplan')?.value || '' });
+    if (t.tagName === 'TEXTAREA') fitDailyBox(t);
+    const curEditId = $('#cform')?.dataset?.ceditId || '';
+    const ok = saveCourseDraft(S.ep, { day:$('#cday')?.value || '', ampm:$('#campm')?.value || '', events:$('#cevents')?.value || '', plan:$('#cplan')?.value || '', editId:curEditId, isNew:curEditId ? 0 : 1 });
     if ($('#cerr')) $('#cerr').textContent = ok ? '' : 'Browser storage is full — this draft could not be saved locally.';
     return;
   }
-  if (t.matches && (t.matches('#dnform textarea[data-dnk]') || t.id === 'dndate')) {
+  if (t.matches && (t.matches('#dnform textarea[data-dnk]') || t.id === 'dndate' || t.id === 'dntime')) {
+    if (t.tagName === 'TEXTAREA') fitDailyBox(t);
+    if (t.id === 'dndate') t.classList.toggle('dn-req-miss', !isDailyDateOk(t.value));
+    if (t.id === 'dntime') t.classList.toggle('dn-req-miss', !isDailyTimeOk(t.value));
     if (isDemoPack()) return;
     dnDirty = true;
     clearTimeout(window._dnSaveT);
@@ -1990,6 +2181,9 @@ document.addEventListener('input', ev => {
     const res = saveDailyFromUI(true);
     if (res && res.err) {
       if ($('#dnerr')) $('#dnerr').textContent = res.err;
+      if ($('#dnstatus')) { $('#dnstatus').classList.add('dn-unsaved'); $('#dnstatus').textContent = 'NOT SAVED — see error'; }
+      document.querySelectorAll('.dn-inline-err').forEach(x => x.remove());
+      if (t.tagName === 'TEXTAREA') t.insertAdjacentHTML('afterend', `<div class="dn-inline-err" role="alert">Not saved: ${esc(res.err)}</div>`);
     } else if (t.value && t.value.length >= DAILY_MAX_FIELD && $('#dnerr')) {
       $('#dnerr').textContent = `Section reached the ${DAILY_MAX_FIELD.toLocaleString()}-character limit.`;
     }
@@ -1997,12 +2191,20 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   const t = ev.target;
-  if (t && t.id === 'dndate' && !isDemoPack()) {
+  if (t && (t.id === 'dndate' || t.id === 'dntime') && !isDemoPack()) {
+    if (t.id === 'dndate') t.classList.toggle('dn-req-miss', !isDailyDateOk(t.value));
+    if (t.id === 'dntime') t.classList.toggle('dn-req-miss', !isDailyTimeOk(t.value));
     dnDirty = true;
     const res = saveDailyFromUI(true);
-    if (res && res.err && $('#dnerr')) $('#dnerr').textContent = res.err;
+    if (res && res.err) {
+      if ($('#dnerr')) $('#dnerr').textContent = res.err;
+      if ($('#dnstatus')) { $('#dnstatus').classList.add('dn-unsaved'); $('#dnstatus').textContent = 'NOT SAVED — see error'; }
+    } else if (t.id === 'dndate' && tab === 'notes') {
+      renderMain();
+    }
   }
 });
+addEventListener('resize', () => { if ($('#dnform') || $('#cform')) fitDailyBoxes(); }, { passive: true });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target && ENTER_BTN_MAP[ev.target.id]) { ev.preventDefault(); $(ENTER_BTN_MAP[ev.target.id])?.click(); }
 });
@@ -2157,28 +2359,41 @@ document.addEventListener('click', async ev => {
   }
   if (d.favOrd) { ev.stopPropagation(); toggleFav('orders', d.favOrd); renderMain(); return; }
   if (d.favSet) { ev.stopPropagation(); toggleFav('sets', d.favSet); renderMain(); return; }
+  if (d.campm) {
+    if (isDemoPack()) return;
+    const ap = normAmPm(d.campm); if (!ap) return;
+    if ($('#campm')) $('#campm').value = ap;
+    document.querySelectorAll('#campmseg [data-campm]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.campm === ap)));
+    const curEditId = $('#cform')?.dataset?.ceditId || '';
+    if (S && S.ep && !bedProblem(S.bed)) saveCourseDraft(S.ep, { day:$('#cday')?.value || '', ampm:ap, events:$('#cevents')?.value || '', plan:$('#cplan')?.value || '', editId:curEditId, isNew:curEditId ? 0 : 1 });
+    return;
+  }
   if (b.id === 'cadd') {
     const activeEditId = $('#cform')?.dataset?.ceditId || '';
-    const res = addCourseEntry(S.ep, S.bed, { day:$('#cday')?.value, events:$('#cevents')?.value, progress:$('#cprog')?.value, plan:$('#cplan')?.value }, activeEditId);
+    const res = addCourseEntry(S.ep, S.bed, { day:$('#cday')?.value, ampm:$('#campm')?.value, events:$('#cevents')?.value, plan:$('#cplan')?.value }, activeEditId);
     if (res.err) { if ($('#cerr')) $('#cerr').textContent = res.err; return; }
-    msg = res.mode === 'updated' ? 'Hospital Course entry updated.' : res.mode === 'addended' ? `Hospital Course entry addended (${res.entry.day}).` : 'Hospital Course entry appended.';
+    msg = res.mode === 'updated' ? 'Hospital Course entry updated.' : res.mode === 'addended' ? `Hospital Course entry addended (${courseStamp(res.entry)}).` : 'Hospital Course entry saved.';
     renderBedBar(); renderMain(); return;
   }
   if (d.cedit) {
     if (isDemoPack()) return;
+    if (d.cedit === ($('#cform')?.dataset?.ceditId || '')) return;
+    if (courseFormDirty() && !confirm('Discard unsaved Course edits and open that entry?')) return;
     courseEditEp = S.ep; courseEditId = d.cedit; courseNewMode = false;
-    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    saveCourseDraft(S.ep, { day:'', ampm:'', events:'', plan:'' });
     renderMain(); $('#cevents')?.focus(); return;
   }
   if (b.id === 'cnewday') {
     if (isDemoPack()) return;
+    if (courseFormDirty() && !confirm('Discard unsaved Course edits and start a new entry?')) return;
     courseEditEp = S.ep; courseEditId = ''; courseNewMode = true;
-    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    saveCourseDraft(S.ep, { day:'', ampm:'', events:'', plan:'' });
     renderMain(); $('#cday')?.focus(); $('#cday')?.select(); return;
   }
   if (b.id === 'ccanceledit') {
+    if (courseFormDirty() && !confirm('Discard unsaved Course edits?')) return;
     courseEditEp = S.ep; courseEditId = ''; courseNewMode = false;
-    saveCourseDraft(S.ep, { day:'', events:'', progress:'', plan:'' });
+    saveCourseDraft(S.ep, { day:'', ampm:'', events:'', plan:'' });
     renderMain(); return;
   }
   if (b.id === 'cprint') { if (bedQuestion()) return alert(bedQuestion()); prev = { t:'course', bed:S.bed, ep:S.ep }; render(); return; }
@@ -2240,6 +2455,16 @@ document.addEventListener('click', async ev => {
     if (!saveDailyNote(S.ep, rec)) { if ($('#dnerr')) $('#dnerr').textContent = 'Browser storage is full or locked. Could not switch note type.'; return; }
     renderMain(); return;
   }
+  if (b.id === 'dnnow') {
+    if (isDemoPack()) return;
+    if ($('#dndate')) { $('#dndate').value = dailyTodayStr(); $('#dndate').classList.remove('dn-req-miss'); }
+    if ($('#dntime')) { $('#dntime').value = dailyNowTimeStr(); $('#dntime').classList.remove('dn-req-miss'); }
+    dnDirty = true;
+    const res = saveDailyFromUI(true);
+    if (res && res.err && $('#dnerr')) $('#dnerr').textContent = res.err;
+    else if (tab === 'notes') renderMain();
+    return;
+  }
   if (b.id === 'dnsave') {
     const res = saveDailyFromUI(false);
     if ($('#dnerr')) $('#dnerr').textContent = res.err || '';
@@ -2249,8 +2474,11 @@ document.addEventListener('click', async ev => {
     const isDemo = typeof PACK_CONFIG !== 'undefined' && !!PACK_CONFIG.demo;
     const rec = isDemo ? dailyNoteOf(S.ep) : (() => { const r = saveDailyFromUI(false); if (r.err) { if ($('#dnerr')) $('#dnerr').textContent = r.err; return null; } return r.rec; })();
     if (!rec) return;
+    const dtErr = requireDailyDateTime(rec, 'printing');
+    if (dtErr) { if ($('#dnerr')) $('#dnerr').textContent = dtErr; return; }
     const schema = DAILY_SCHEMAS[rec.type] || DAILY_SCHEMAS.prog;
-    const hasAutoLabs = schema.keys.includes('data') && typeof collect24hLabs === 'function' && !!collect24hLabs(S.ep);
+    const autoData = schema.keys.includes('data') && typeof collect24hLabs === 'function' ? collect24hLabs(S.ep, rec.date) : null;
+    const hasAutoLabs = !!(autoData && !autoData.skippedDate);
     if (!hasAutoLabs && !schema.keys.some(k => String((rec.f && rec.f[k]) || '').trim())) { if ($('#dnerr')) $('#dnerr').textContent = 'Enter at least one section in this note type before printing.'; return; }
     prev = { t:'dnote', bed:S.bed, ep:S.ep, noteType:rec.type }; render(); return;
   }
@@ -2258,6 +2486,8 @@ document.addEventListener('click', async ev => {
     const isDemo = typeof PACK_CONFIG !== 'undefined' && !!PACK_CONFIG.demo;
     const rec = isDemo ? dailyNoteOf(S.ep) : (() => { const r = saveDailyFromUI(false); if (r.err) { if ($('#dnerr')) $('#dnerr').textContent = r.err; return null; } return r.rec; })();
     if (!rec) return;
+    const dtErr = requireDailyDateTime(rec, 'downloading Word (.docx)');
+    if (dtErr) { if ($('#dnerr')) $('#dnerr').textContent = dtErr; return; }
     const bytes = buildDailyNoteDocx(S.bed, S.ep, rec);
     saveFile(bytes, `Bed-${S.bed || 'chart'}-${rec.type === 'hp' ? 'HP' : 'Progress-Note'}-${rec.date || dailyTodayStr()}.docx`, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
     return;
@@ -2306,7 +2536,10 @@ document.addEventListener('click', async ev => {
     if (saved.err) { if ($('#dnerr')) $('#dnerr').textContent = saved.err; return; }
     const rec = saved.rec;
     const targetKey = rec.type === 'hp' ? 'hpi' : 'subj';
-    const summary = entries.map(e => `${e.day}: ${[e.events, e.progress, e.plan].filter(Boolean).join(' | ')}`).join('\n');
+    const summary = entries.map(e => {
+      const evTxt = courseEventText(e), l1 = `${courseStamp(e)}${evTxt ? ' ' + evTxt : ''}`;
+      return e.plan ? `${l1}\nPlan/to-do: ${e.plan}` : l1;
+    }).join('\n');
     const existing = String(rec.f[targetKey] || '').trim();
     const sep = '\n\n--- From Hospital Course ---\n';
     let combined = summary, clipped = false;
@@ -2348,7 +2581,7 @@ document.addEventListener('click', async ev => {
     const rec = collectDailyForm(S.ep);
     if (!rec || !dailyFilledCount(rec)) return;
     if (!confirm(`Clear ALL saved Daily Note sections for Bed ${S.bed}? This cannot be undone.`)) return;
-    if (!saveDailyNote(S.ep, { ...rec, date: dailyTodayStr(), f:{} })) { if ($('#dnerr')) $('#dnerr').textContent = 'Browser storage is full or locked. Could not clear note.'; return; }
+    if (!saveDailyNote(S.ep, { ...rec, date: dailyTodayStr(), time: '', f:{} })) { if ($('#dnerr')) $('#dnerr').textContent = 'Browser storage is full or locked. Could not clear note.'; return; }
     if (typeof auditLog === 'function') auditLog('Cleared Daily Note', S.bed);
     renderMain(); return;
   }
