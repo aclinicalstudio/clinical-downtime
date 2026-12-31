@@ -12,7 +12,7 @@ async function pipeLimit(bytes, stream, max) {
 async function encodePackets(list, extra = null) { // first character says whether the rest is deflated
   if (list.length > MAX_PACKETS) throw new Error(`Too many packets in one transfer (max ${MAX_PACKETS})`);
   if (list.some(p => (p.orders || []).length > MAX_ORDERS)) throw new Error(`Too many orders in one packet (max ${MAX_ORDERS})`);
-  const payload = { v:1, lib: typeof LIB_HASH === 'string' ? LIB_HASH : '', packets: list.map(({ stage, done, sent, disposition, sentCode, notes, localOnly, ...p }) => p) };
+  const payload = { v:1, lib: typeof LIB_HASH === 'string' ? LIB_HASH : '', packets: list.map(({ stage, done, sent, disposition, sentCode, notes, localOnly, rx: _rx, rxAt: _rxAt, ...p }) => p) };
   if (extra && Array.isArray(extra.course) && extra.course.length) {
     const sorted = extra.course.map(cleanCourseEntry).filter(Boolean).sort((a, b) => a.t - b.t);
     if (sorted.length) payload.course = sorted.slice(-60);
@@ -39,12 +39,13 @@ function cleanCourseEntry(e) {
   if (!e || typeof e !== 'object') return null;
   const s = (v, n) => typeof v === 'string' ? stripXmlCtrl(v).slice(0, n) : '';
   if (!/^[a-z0-9]{8,24}$/.test(e.entryId) || !/^[a-z0-9]{8,24}$/.test(e.ep)) return null;
-  const t = Number.isFinite(e.t) && e.t > 0 && e.t <= clock() + 864e5 ? e.t : clock();
-  const upd = Number.isFinite(e.upd) && e.upd > 0 && e.upd <= clock() + 864e5 ? e.upd : 0;
+  const t = Number.isFinite(e.t) && e.t > 0 && e.t <= TS_MAX ? e.t : clock();
+  const upd = Number.isFinite(e.upd) && e.upd > 0 && e.upd <= TS_MAX ? e.upd : 0;
   const edBy = /^[A-Z]{2,4}$/.test(e.edBy) ? e.edBy : '';
   const ampm = e.ampm === 'AM' || e.ampm === 'PM' ? e.ampm : '';
-  const slotT = Number.isFinite(e.slotT) && e.slotT > 0 && e.slotT <= clock() + 366 * 864e5 ? e.slotT : 0;
-  const out = { entryId:e.entryId, ep:e.ep, bed:s(e.bed, 10), day:s(e.day, 20), ...(ampm ? { ampm } : {}), ...(slotT ? { slotT } : {}), ...(e.conflict ? { conflict: 1 } : {}), t, ...(upd ? { upd } : {}), ...(edBy ? { edBy } : {}), by: /^[A-Z]{2,4}$/.test(e.by) ? e.by : '', role: e.role === 'RN' ? 'RN' : 'MD/APP', events:s(e.events, 1500), ...(e.progress ? { progress:s(e.progress, 1200) } : {}), plan:s(e.plan, 1000) };
+  const slotT = Number.isFinite(e.slotT) && e.slotT > 0 && e.slotT <= TS_MAX ? e.slotT : 0;
+  const vc = cleanVc(e.vc);
+  const out = { entryId:e.entryId, ep:e.ep, bed:s(e.bed, 10), day:s(e.day, 20), ...(ampm ? { ampm } : {}), ...(slotT ? { slotT } : {}), ...(e.conflict ? { conflict: 1 } : {}), t, ...(upd ? { upd } : {}), ...(edBy ? { edBy } : {}), ...(vc ? { vc } : {}), by: /^[A-Z]{2,4}$/.test(e.by) ? e.by : '', role: e.role === 'RN' ? 'RN' : 'MD/APP', events:s(e.events, 1500), ...(e.progress ? { progress:s(e.progress, 1200) } : {}), plan:s(e.plan, 1000) };
   if (!out.events && !out.progress && !out.plan) return null;
   const probe = { bed:out.bed, wt:'', ht:'', all:'', renal:'', orders:[{ n:'', v:{ a:out.events, b:out.progress, c:out.plan, d:out.day } }], notes:{} };
   if (typeof idHits === 'function' && idHits(probe).length) return null; // drop identifier-flagged course entries (including day)
@@ -55,23 +56,24 @@ function cleanNurseRec(r) {
   if (!r || typeof r !== 'object' || !/^[a-z0-9]{8,24}$/.test(r.pid) || !/^[a-z0-9]{8,24}$/.test(r.ep) || !/^[0-9a-f]{8}$/.test(r.rev)) return null;
   const fields = {};
   if (r.fields && typeof r.fields === 'object') {
-    const maxT = clock() + 300e3;
     for (const k of NURSE_FIELDS) {
       const f = r.fields[k];
       if (f && typeof f === 'object' && typeof f.v === 'boolean' && Number.isFinite(f.t) && f.t > 0) {
-        fields[k] = { v:f.v, t:Math.min(f.t, maxT), by:/^[A-Z]{2,4}$/.test(f.by) ? f.by : '' };
+        const vc = cleanVc(f.vc);
+        fields[k] = { v:f.v, t:f.t <= TS_MAX ? f.t : clock(), by:/^[A-Z]{2,4}$/.test(f.by) ? f.by : '', ...(vc ? { vc } : {}) };
       }
     }
   }
   if (!Object.keys(fields).length) return null;
-  return { pid:r.pid, ep:r.ep, bed:typeof r.bed === 'string' ? r.bed.slice(0, 10) : '', rev:r.rev, fields };
+  const pvc = cleanVc(r.pvc);
+  return { pid:r.pid, ep:r.ep, bed:typeof r.bed === 'string' ? r.bed.slice(0, 10) : '', rev:r.rev, ...(pvc ? { pvc } : {}), fields };
 }
 function cleanBedSummary(b) {
   if (!b || typeof b !== 'object' || typeof b.bed !== 'string' || bedProblem(b.bed) || !/^[a-z0-9]{8,24}$/.test(b.ep)) return null;
   const s = (v, n) => typeof v === 'string' ? stripXmlCtrl(v).slice(0, n) : '';
-  const rec = { bed:s(b.bed, 10), ep:b.ep, wt:s(b.wt, 8), ht:s(b.ht, 8), sex:['M','F'].includes(b.sex) ? b.sex : '', all:s(b.all, 300), renal:s(b.renal, 100), upd:Number.isFinite(b.upd) && b.upd > 0 && b.upd <= clock() + 864e5 ? b.upd : clock() };
+  const rec = { bed:s(b.bed, 10), ep:b.ep, wt:s(b.wt, 8), ht:s(b.ht, 8), sex:['M','F'].includes(b.sex) ? b.sex : '', all:s(b.all, 300), renal:s(b.renal, 100), upd:Number.isFinite(b.upd) && b.upd > 0 && b.upd <= TS_MAX ? b.upd : clock() };
   if (b.factAt && typeof b.factAt === 'object') {
-    const fa = {}; for (const k of ['wt','all','renal']) fa[k] = Number.isFinite(b.factAt[k]) && b.factAt[k] > 0 && b.factAt[k] <= clock() + 864e5 ? b.factAt[k] : 0;
+    const fa = {}; for (const k of ['wt','all','renal']) fa[k] = Number.isFinite(b.factAt[k]) && b.factAt[k] > 0 && b.factAt[k] <= TS_MAX ? b.factAt[k] : 0;
     rec.factAt = fa;
   }
   if (typeof idHits === 'function' && idHits({ ...rec, orders:[], notes:{} }).length) return null;
@@ -91,14 +93,15 @@ function cleanDailyNote(d) {
   const rawTime = s(d.time, 8);
   const timeOk = /^([01]\d|2[0-3]):[0-5]\d$/.test(rawTime) ? rawTime : '';
   const byClean = s(d.by, 10).replace(/[^A-Za-z0-9/_ -]/g, '');
-  const noteObj = { ep:d.ep, bed:s(d.bed, 10), type: d.type === 'hp' ? 'hp' : 'prog', date:dateOk, ...(timeOk ? { time:timeOk } : {}), upd:Number.isFinite(d.upd) && d.upd > 0 && d.upd <= clock() + 864e5 ? d.upd : clock(), by:byClean, f };
+  const noteObj = { ep:d.ep, bed:s(d.bed, 10), type: d.type === 'hp' ? 'hp' : 'prog', date:dateOk, ...(timeOk ? { time:timeOk } : {}), upd:Number.isFinite(d.upd) && d.upd > 0 && d.upd <= TS_MAX ? d.upd : clock(), by:byClean, f };
   if (typeof idHits === 'function' && idHits({ bed:noteObj.bed, wt:'', ht:'', all:'', renal:'', orders:[], notes:{ dnote: { ...f, _by: byClean } } }).length) return null;
   return noteObj;
 }
 function cleanPrintedReceipt(r) {
   if (!r || typeof r !== 'object' || !/^[a-z0-9]{8,24}$/.test(r.id) || !/^[a-z0-9]{8,24}$/.test(r.ep) || !/^[0-9a-f]{8}$/.test(r.sig) || !/^[0-9a-f]{8}$/.test(r.f)) return null;
-  if (!Number.isFinite(r.done) || r.done <= 0 || r.done > clock() + 864e5) return null;
-  return { id:r.id, ep:r.ep, sig:r.sig, f:r.f, done:r.done };
+  if (!Number.isFinite(r.done) || r.done <= 0 || r.done > TS_MAX) return null;
+  const vc = cleanVc(r.vc);
+  return { id:r.id, ep:r.ep, sig:r.sig, f:r.f, done:r.done, ...(vc ? { vc } : {}) };
 }
 async function decodePackets(body) {
   if (typeof body !== 'string' || body.length < 2 || body.length > MAX_BODY || !'zu'.includes(body[0])) throw new Error('Transfer is too large or not readable');
@@ -128,9 +131,10 @@ function frames(body, chunk = CHUNK) {
 const cleanMarks = a => (Array.isArray(a) ? a : []).filter(x => x && Number.isFinite(x.t)).slice(-20).map(x => ({ t:x.t, by:String(x.by || '').slice(0, 6), d:String(x.d || '').slice(0, 24), ...(/^[0-9a-f]{8}$/.test(x.c) ? { c:x.c } : {}), ...(typeof x.ok === 'boolean' ? { ok:x.ok } : {}) }));
 function cleanPacket(p, maxOrders = MAX_ORDERS) { // rebuild from known fields only; anything unknown is refused, never guessed
   const str = (x, n) => { if (typeof x !== 'string') return ''; if (x.length > n) throw new Error('text too long'); return x; }, // refuse, never cut
-     t = x => Number.isFinite(x) && x > 0 && x <= clock() + 864e5 ? x : clock();
+     t = x => Number.isFinite(x) && x > 0 && x <= TS_MAX ? x : clock();
   if (!p || !/^[a-z0-9]{8,24}$/.test(p.id) || !/^[A-Z0-9]{3}$/.test(p.code)) throw new Error('bad packet');
-  const o = { ...fresh(), id:p.id, code:p.code, ep: /^[a-z0-9]{8,24}$/.test(p.ep) ? p.ep : p.id, made:t(p.made), bed:str(p.bed, 10), wt:str(p.wt, 8), ht:str(p.ht, 8), by: /^[A-Z]{2,4}$/.test(p.by) ? p.by : '', sex: ['M','F'].includes(p.sex) ? p.sex : '', all:str(p.all, 300), renal:str(p.renal, 100), printed:cleanMarks(p.printed), edDev:str(p.edDev, 24), orders:[], notes:{} };
+  const vc = cleanVc(p.vc);
+  const o = { ...fresh(), id:p.id, code:p.code, ep: /^[a-z0-9]{8,24}$/.test(p.ep) ? p.ep : p.id, made:t(p.made), bed:str(p.bed, 10), wt:str(p.wt, 8), ht:str(p.ht, 8), by: /^[A-Z]{2,4}$/.test(p.by) ? p.by : '', sex: ['M','F'].includes(p.sex) ? p.sex : '', all:str(p.all, 300), renal:str(p.renal, 100), printed:cleanMarks(p.printed), edDev:str(p.edDev, 24), ...(vc ? { vc } : {}), orders:[], notes:{} };
   if (typeof p.revises === 'string' && /^[A-Z0-9]{3}$/.test(p.revises)) o.revises = p.revises;
   const rawOrders = Array.isArray(p.orders) ? p.orders : []; if (rawOrders.length > maxOrders) throw new Error(`Too many orders in one packet (max ${maxOrders})`);
   for (const x of rawOrders) {
@@ -165,23 +169,29 @@ function collect(r, text) { // returns true when a complete, checksum-verified t
 }
 const ordersSig = p => crc32(JSON.stringify(p.orders.map(o => [o.n, Object.entries(o.v).sort()])));
 function badOrders(p) { const mine = S; S = p; try { return p.orders.some(o => problems(o).length); } finally { S = mine; } } // doses are judged by the packet's own weight
-const editedHere = (old, p) => !!old.edDev && old.edDev !== p.edDev && core(old) !== core(p); // last changed on another device than the sender's: here, or by a teammate
+const packetRel = (inc, loc) => (inc && loc && hasVc(inc.vc) && hasVc(loc.vc)) ? cmpVc(inc.vc, loc.vc) : '';
+const editedHere = (old, p) => { const rel = packetRel(p, old); return rel ? rel === 'concurrent' : !!old.edDev && old.edDev !== p.edDev && core(old) !== core(p); }; // causal concurrency via version vector when present; device fallback for legacy packets
 function dupRevision(old, p) { // detect an already-imported or already-printed revision copy so rescanning never duplicates or re-offers printed orders
   const sameEp = old && old.ep === p.ep, rev = sameEp ? (old.revises || old.code) : '';
   return packets().find(x => x.id !== (old && old.id) && !wasHandedOff(x) && x.ep === p.ep && ordersSig(x) === ordersSig(p) && sameFacts(x, p) && (sameEp ? x.revises === rev : x.sentCode === p.code)) || null;
 }
 function plan(p) { // what accepting this packet would do
   const old = packets().find(x => x.id === p.id), sameClin = old && old.ep === p.ep && ordersSig(old) === ordersSig(p) && sameFacts(old, p);
+  const rel = packetRel(p, old);
   // Already printed on this device with exact same orders AND patient facts (weight/allergies/kidneys): never resurrect as active even if stay merged
-  if (old && old.stage === 'archived' && wasPrinted(old) && ordersSig(old) === ordersSig(p) && sameFacts(old, p) && (old.ep === p.ep || p.made <= old.made + 1000)) return 'done';
+  if (old && old.stage === 'archived' && wasPrinted(old) && ordersSig(old) === ordersSig(p) && sameFacts(old, p) && (old.ep === p.ep || (rel ? rel !== 'after' : p.made <= old.made + 1000))) return 'done';
   if (old && old.ep !== p.ep) { const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
-  if (old && old.stage !== 'archived' && p.made <= old.made) { if (sameClin) return 'same'; const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
+  if (old && old.stage !== 'archived') {
+    if (rel === 'before' || (rel === 'eq' && sameClin)) return 'same';
+    if (rel === 'eq') { const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
+    if (!rel && p.made <= old.made) { if (sameClin) return 'same'; const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs'; }
+  }
   const cur = bedRec(p.bed);
   if ((!old || old.stage !== 'archived') && cur && cur.ep !== p.ep) return 'ask';
   if (!old) { if (cur && cur.ep === p.ep && !sameFacts(cur, p)) return 'facts'; return bedProblem(p.bed) || badOrders(p) || idHits(p).length || !hasContent(p) ? 'draft' : 'new'; }
   if (old.stage === 'archived') {
-    if (wasHandedOff(old)) return sameClin ? (cur && cur.ep !== p.ep ? 'ask' : cur && cur.ep === p.ep && !sameFacts(cur, p) ? 'facts' : 'returned') : ((d => d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs')(dupRevision(old, p)));
-    if (sameClin) return 'done';
+    if (wasHandedOff(old)) return sameClin ? (cur && cur.ep !== p.ep ? 'ask' : cur && cur.ep === p.ep && !sameFacts(cur, p) ? 'facts' : 'returned') : rel === 'before' ? 'done' : ((d => d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs')(dupRevision(old, p)));
+    if (sameClin || rel === 'before') return 'done';
     const d = dupRevision(old, p); return d ? (d.stage === 'archived' ? 'done' : 'same') : 'differs';
   }
   if (cur && cur.ep === p.ep && !sameFacts(cur, p) && !editedHere(old, p)) return 'facts';
@@ -195,7 +205,7 @@ function accept(list) {
     if (a === 'differs' || (a === 'ask' && old && old.ep !== p.ep)) { // never overwrite an existing differing, archived, or different-patient packet
       if (dupRevision(old, p)) return;
       const sameEp = old && old.ep === p.ep, rev = sameEp ? (old.revises || old.code) : '';
-      const copy = { ...p, id:newId(), sentCode:p.code, code:newCode(), ...(sameEp ? { revises:rev, printed:marks(old.printed || [], p.printed) } : {}), stage:'draft' };
+      const copy = { ...p, id:newId(), sentCode:p.code, code:newCode(), ...(sameEp ? { revises:rev, printed:marks(old.printed || [], p.printed) } : {}), stage:'draft', rxAt:clock() };
       if (put(copy)) n++; else rxAcceptFailed++;
       return;
     }
@@ -209,7 +219,7 @@ function accept(list) {
     if (a === 'returned' || (a === 'ask' && old && wasHandedOff(old))) { delete p.disposition; delete p.done; p.sent = false; }
     const hold = libMismatch || a === 'ask' || a === 'facts' || factsClash || idHits(p).length > 0;
     const ready = !hold && !bedProblem(p.bed) && hasContent(p) && !badOrders(p);
-    p.stage = ready ? 'outbox' : 'draft'; if (put(p)) { n++; if (ready) rememberBed(p, false, true); if (S.id === p.id) S = fresh(); } else rxAcceptFailed++; });
+    p.stage = ready ? 'outbox' : 'draft'; p.rxAt = clock(); if (put(p)) { n++; if (ready) rememberBed(p, false, true); if (S.id === p.id) S = fresh(); } else rxAcceptFailed++; });
   if (!rxAcceptFailed) rxLibWarn = null;
   return n;
 }
@@ -343,7 +353,12 @@ function renderReceivedView(list) {
   if (rxExtra && rxExtra.dnotes && rxExtra.dnotes.length) extraBits.push(`${rxExtra.dnotes.length} Daily Note${rxExtra.dnotes.length === 1 ? '' : 's'} (${rxExtra.dnotes.map(d => `Bed ${d.bed} ${d.type === 'hp' ? 'H&P' : 'APSO'}`).join(', ')})`);
   if (rxExtra && rxExtra.nurse && rxExtra.nurse.length) extraBits.push(`${rxExtra.nurse.length} nursing follow-up status update${rxExtra.nurse.length === 1 ? '' : 's'}`);
   if (rxExtra && rxExtra.printed && rxExtra.printed.length) {
-    const matchN = rxExtra.printed.filter(r => { const locP = stored(r.id); return locP && !wasPrinted(locP) && ordersSig(locP) === r.sig; }).length;
+    const matchN = rxExtra.printed.filter(r => {
+      const locP = stored(r.id);
+      if (!locP || wasPrinted(locP) || ordersSig(locP) !== r.sig || crc32(facts(locP)) !== r.f) return false;
+      const rel = hasVc(locP.vc) && hasVc(r.vc) ? cmpVc(r.vc, locP.vc) : '';
+      return rel ? (rel === 'eq' || rel === 'after') : (locP.made || 0) <= r.done;
+    }).length;
     if (matchN) extraBits.push(`${matchN} printed-order confirmation${matchN === 1 ? '' : 's'}`);
   }
   const conflicts = typeof rxBedConflicts === 'function' ? rxBedConflicts(list, rxExtra) : [];

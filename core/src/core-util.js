@@ -25,9 +25,72 @@ function idb(fn) { return new Promise((ok, no) => { const r = indexedDB.open(STO
 const core = p => JSON.stringify([p.bed, p.wt, p.ht, p.sex, p.all, p.renal, p.orders.map(o => [o.n, Object.entries(o.v).sort()]), NOTES.flatMap(([n, secs]) => secs.map(([l,, st]) => { const t = ((p.notes[n] || {})[l] || '').trim(); return t && t !== (st || '').trim() ? [n, l, t] : null; }).filter(Boolean))]); // opening a note without writing is not an edit
 const marks = (a, b) => { const m = new Map(); for (const x of [...a, ...b]) { const k = x.t + x.d, prev = m.get(k); m.set(k, prev && prev.ok !== false && x.ok === false ? prev : x); } return [...m.values()].sort((x, y) => x.t - y.t).slice(-20); };
 const device = () => { try { let d = localStorage.getItem(STORE_PFX + 'dev'); if (!d) localStorage.setItem(STORE_PFX + 'dev', d = newId()); return d; } catch { return ''; } };
+const SEQ_KEY = META.replace(/meta$/, 'seq');
+let _memDev = '', _memSeq = 0;
+function devId() {
+  const d = device();
+  if (d) return d;
+  if (!_memDev) _memDev = 'm' + Math.random().toString(36).slice(2, 10);
+  return _memDev;
+}
+function nextSeq(minVal = 0) {
+  let cur = _memSeq;
+  try { const s = Number(localStorage.getItem(SEQ_KEY) || 0); if (Number.isSafeInteger(s) && s > cur) cur = s; } catch {}
+  if (Number.isSafeInteger(minVal) && minVal > cur) cur = minVal;
+  const n = cur + 1;
+  _memSeq = n;
+  try { if (!wiped()) localStorage.setItem(SEQ_KEY, String(n)); } catch {}
+  return n;
+}
+const VC_KEY_RE = /^[a-z0-9_-]{4,24}$/i;
+const TS_MAX = 4102444800000; // 2100-01-01 upper display bound (tolerant of multi-day air-gapped clock drift)
+const vcKeyOk = k => VC_KEY_RE.test(k) && !(k in Object.prototype) && k !== '__proto__' && k !== 'prototype';
+function cleanVc(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const keys = Object.keys(v);
+  if (!keys.length || keys.length > 64) return null; // refuse oversized/malformed vectors rather than truncating newest devices
+  const out = {};
+  let count = 0;
+  for (const k of keys) {
+    if (!vcKeyOk(k)) continue;
+    const n = v[k];
+    if (Number.isSafeInteger(n) && n > 0 && n <= 1e12) { out[k] = n; count++; }
+  }
+  return count ? out : null;
+}
+const hasVc = v => !!(v && typeof v === 'object' && Object.keys(v).length > 0);
+function mergeVc(a, b) {
+  const out = {};
+  for (const src of [a, b]) {
+    if (!src || typeof src !== 'object') continue;
+    for (const k of Object.keys(src)) {
+      if (!vcKeyOk(k)) continue;
+      const n = src[k];
+      if (Number.isSafeInteger(n) && n > 0 && (!Object.hasOwn(out, k) || n > out[k])) out[k] = n;
+    }
+  }
+  return out;
+}
+function bumpVc(a, b) {
+  const m = mergeVc(a, b), d = devId();
+  m[d] = nextSeq(Object.hasOwn(m, d) ? m[d] : 0);
+  return m;
+}
+function cmpVc(a, b) {
+  let gt = false, lt = false;
+  const keys = new Set([...(a ? Object.keys(a) : []), ...(b ? Object.keys(b) : [])]);
+  for (const k of keys) {
+    if (!vcKeyOk(k)) continue;
+    const av = a && Object.hasOwn(a, k) ? a[k] : 0, bv = b && Object.hasOwn(b, k) ? b[k] : 0;
+    if (av > bv) gt = true;
+    else if (av < bv) lt = true;
+    if (gt && lt) return 'concurrent';
+  }
+  return gt ? 'after' : lt ? 'before' : 'eq';
+}
 const me = () => { try { return (localStorage.getItem(ME_KEY) || '').slice(0, 6); } catch { return ''; } };
 const setMe = v => { try { if (v) localStorage.setItem(ME_KEY, String(v).slice(0, 6)); else localStorage.removeItem(ME_KEY); } catch {} };
-const isOwnStoreKey = k => new RegExp('^' + STORE_PFX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(:|bed:|del:|course:|coursedraft:|dnote:|labs:|nurse:|meta$|wipe$|fav$|vault|audit$|me$|role$|_recon_optin$|_seeded_v\\d+$|dev$|local$|sent$|team$|in$|new$|out$|current$|opened$)').test(k);
+const isOwnStoreKey = k => new RegExp('^' + STORE_PFX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(:|bed:|del:|course:|coursedraft:|dnote:|labs:|nurse:|meta$|wipe$|fav$|vault|audit$|me$|role$|_recon_optin$|_seeded_v\\d+$|dev$|seq$|local$|sent$|team$|in$|new$|out$|current$|opened$)').test(k);
 async function clearLocalAppData({ keepAppCache = true, clearFavorites = false, resumeHere = false } = {}) {
   // Immediately invalidate, abort network (if sync enabled), and wipe local app keys BEFORE waiting on any lock (structurally incapable of deleting team server records).
   stopped = true; clearTimeout(syncTimer);
@@ -38,7 +101,7 @@ async function clearLocalAppData({ keepAppCache = true, clearFavorites = false, 
     try { localStorage.setItem(WIPE, nextGen); } catch {}
     Object.keys(localStorage).filter(k => isOwnStoreKey(k) && k !== WIPE && (clearFavorites || k !== FAV)).forEach(k => localStorage.removeItem(k));
     Object.keys(sessionStorage).filter(k => isOwnStoreKey(k)).forEach(k => sessionStorage.removeItem(k));
-    S = fresh(); storeOK = true; keys = null;
+    S = fresh(); storeOK = true; keys = null; _memDev = ''; _memSeq = 0;
     if (typeof clearVaultMemory === 'function') clearVaultMemory();
     try { await idb(s => s.delete('keys')); if (await idb(s => s.get('keys')) !== undefined) idbOk = false; } catch { idbOk = false; }
     if (!keepAppCache) try { for (const k of await caches.keys()) await caches.delete(k); } catch {}

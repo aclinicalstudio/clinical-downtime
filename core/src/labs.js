@@ -155,20 +155,22 @@ function cleanLabEntry(e) {
   const flag = ['L','H','C'].includes(e.flag) ? e.flag : '';
   const note = s(e.note, 80);
   const bed = s(e.bed, 10);
-  const now = clock(), cap = now + 864e5;
-  const t = Number.isFinite(e.t) && e.t > 0 && e.t <= cap ? e.t : now;
-  const colT = Number.isFinite(e.colT) && e.colT > 0 && e.colT <= cap ? labFloorMin(e.colT) : labFloorMin(t);
-  const upd = Number.isFinite(e.upd) && e.upd >= t && e.upd <= cap ? e.upd : t;
+  const now = clock();
+  const t = Number.isFinite(e.t) && e.t > 0 && e.t <= TS_MAX ? e.t : now;
+  const colT = Number.isFinite(e.colT) && e.colT > 0 && e.colT <= TS_MAX ? labFloorMin(e.colT) : labFloorMin(t);
+  const upd = Number.isFinite(e.upd) && e.upd > 0 && e.upd <= TS_MAX ? e.upd : t;
+  const vc = cleanVc(e.vc);
   const by = /^[A-Z]{2,4}$/.test(e.by || '') ? e.by : '';
   const role = e.role === 'RN' ? 'RN' : 'MD/APP';
   const probe = { bed, wt:'', ht:'', all:'', renal:'', orders:[{ n:'', v:{ a:lbl, b:v, c:note, d:u } }], notes:{} };
   if (typeof idHits === 'function' && idHits(probe).length) return null;
-  return { entryId:e.entryId, ep:e.ep, bed, colT, k:rawK, lbl, u, kind, v, flag, note, t, upd, by, role, ...(del ? { del:1 } : {}) };
+  return { entryId:e.entryId, ep:e.ep, bed, colT, k:rawK, lbl, u, kind, v, flag, note, t, upd, ...(vc ? { vc } : {}), by, role, ...(del ? { del:1 } : {}) };
 }
 function mergeLabEntries(incomingEntries, opts) {
   let added = 0, updated = 0, failed = 0, held = 0;
   const epMap = (opts && opts.epMap) || null, skipEps = (opts && opts.skipEps) || null, bedMap = (opts && opts.bedMap) || null;
   const byEp = new Map();
+  const sameLabVal = (a, b) => !!a.del === !!b.del && a.v === b.v && (a.flag || '') === (b.flag || '') && (a.note || '') === (b.note || '') && a.colT === b.colT;
   for (const raw of (incomingEntries || [])) {
     if (!raw || !raw.ep || !raw.entryId) continue;
     if (skipEps && skipEps.has(raw.ep)) { held++; continue; }
@@ -179,14 +181,55 @@ function mergeLabEntries(incomingEntries, opts) {
     const rec = byEp.get(e.ep);
     const cur = rec.map.get(e.entryId);
     if (!cur) {
+      // Avoid ping-pong duplicate when a conflict copy comes back to the device that already holds the same live value under the original entryId
+      if (e.entryId.startsWith('cf') && !e.del && [...rec.map.values()].some(x => !x.del && x.k === e.k && sameLabVal(x, e))) continue;
       rec.map.set(e.entryId, e);
       if (!e.del) rec.deltaAdd++;
       else rec.deltaUpd++;
     } else {
-      const curUpd = cur.upd || cur.t || 0, inUpd = e.upd || e.t || 0;
-      if (inUpd > curUpd || (inUpd === curUpd && e.del && !cur.del)) {
-        rec.map.set(e.entryId, e);
-        rec.deltaUpd++;
+      const rel = hasVc(e.vc) && hasVc(cur.vc) ? cmpVc(e.vc, cur.vc) : '';
+      if (rel) {
+        if (rel === 'after') {
+          rec.map.set(e.entryId, e);
+          rec.deltaUpd++;
+        } else if (rel === 'concurrent' || (rel === 'eq' && !sameLabVal(cur, e))) {
+          if (sameLabVal(cur, e)) {
+            const mv = mergeVc(cur.vc, e.vc);
+            if (cmpVc(mv, cur.vc) !== 'eq') { rec.map.set(e.entryId, { ...cur, vc: mv }); rec.deltaUpd++; }
+          } else if (cur.del && !e.del) {
+            const mv = mergeVc(cur.vc, e.vc);
+            // If an identical live value already exists in this slot (e.g. resolved conflict copy), keep tombstone deleted and absorb causal vector instead of creating a duplicate live value
+            if ([...rec.map.values()].some(x => !x.del && x.k === e.k && sameLabVal(x, e))) {
+              if (cmpVc(mv, cur.vc) !== 'eq') { rec.map.set(e.entryId, { ...cur, vc: mv }); rec.deltaUpd++; }
+            } else {
+              rec.map.set(e.entryId, { ...e, vc: mv });
+              rec.deltaUpd++;
+            }
+          } else if (!cur.del && e.del) {
+            const mv = mergeVc(cur.vc, e.vc);
+            if (cmpVc(mv, cur.vc) !== 'eq') { rec.map.set(e.entryId, { ...cur, vc: mv }); rec.deltaUpd++; }
+          } else {
+            // Stable author-origin conflict slot so repeated edits from the same peer update one conflict entry instead of proliferating copies
+            const cfOrig = Object.keys(e.vc).filter(k => e.vc[k] > ((cur.vc && Object.hasOwn(cur.vc, k)) ? cur.vc[k] : 0)).sort().join(',') || e.by || 'r';
+            const cfId = 'cf' + crc32(e.entryId + '|' + cfOrig);
+            const prevCf = rec.map.get(cfId);
+            if (!prevCf) {
+              if (![...rec.map.values()].some(x => !x.del && x.k === e.k && sameLabVal(x, e))) {
+                rec.map.set(cfId, { ...e, entryId: cfId });
+                rec.deltaAdd++;
+              }
+            } else if (hasVc(prevCf.vc) && cmpVc(e.vc, prevCf.vc) === 'after') {
+              rec.map.set(cfId, { ...e, entryId: cfId });
+              rec.deltaUpd++;
+            }
+          }
+        }
+      } else {
+        const curUpd = cur.upd || cur.t || 0, inUpd = e.upd || e.t || 0;
+        if (inUpd > curUpd || (inUpd === curUpd && e.del && !cur.del)) {
+          rec.map.set(e.entryId, e);
+          rec.deltaUpd++;
+        }
       }
     }
   }
@@ -235,7 +278,7 @@ function addLabBatch(ep, bed, colT, items) {
     const kHash = crc32(lbl.toLowerCase() + '|' + u.toLowerCase()).slice(0, 5);
     const k = built ? built.k : (/^c:[a-z0-9_-]{1,24}$/.test(it.k || '') ? it.k : ('c:' + ((slug || 'lab') + '_' + kHash).slice(0, 24)));
     const flag = ['L','H','C'].includes(it.flag) ? it.flag : labAutoFlag(built || { kind }, v);
-    const rec = { entryId: newId(), ep, bed: bed || '', colT: col, k, lbl, u, kind, v, flag, note, t: now, upd: now, by: /^[A-Z]{2,4}$/.test(who) ? who : '', role };
+    const rec = { entryId: newId(), ep, bed: bed || '', colT: col, k, lbl, u, kind, v, flag, note, t: now, upd: now, vc: bumpVc(null), by: /^[A-Z]{2,4}$/.test(who) ? who : '', role };
     next.push(rec);
     addedList.push(rec);
   }
@@ -255,7 +298,7 @@ function updateLabEntry(ep, bed, entryId, patch) {
   if (idx < 0) return { err: 'Lab entry not found.' };
   const old = all[idx], now = clock();
   if (patch.del) {
-    all[idx] = { ...old, del: 1, upd: Math.max(now, (old.upd || old.t || 0) + 1) };
+    all[idx] = { ...old, del: 1, upd: Math.max(now, (old.upd || old.t || 0) + 1), vc: bumpVc(old.vc) };
     if (!saveLabs(ep, all)) return { err: 'Could not save deletion (storage full or locked).' };
     if (typeof log === 'function' && document.querySelector('meta[name="icu-station"]')) log(`Removed lab ${old.lbl}=${old.v}`, bed);
     return { ok: true };
@@ -269,7 +312,7 @@ function updateLabEntry(ep, bed, entryId, patch) {
   const flag = ['','L','H','C'].includes(patch.flag) ? patch.flag : old.flag;
   const colT = Number.isFinite(patch.colT) ? labFloorMin(patch.colT) : old.colT;
   const who = me() || old.by || '';
-  all[idx] = { ...old, v, note, flag, colT, upd: Math.max(now, (old.upd || old.t || 0) + 1), by: /^[A-Z]{2,4}$/.test(who) ? who : old.by, role: currentRole() };
+  all[idx] = { ...old, v, note, flag, colT, upd: Math.max(now, (old.upd || old.t || 0) + 1), vc: bumpVc(old.vc), by: /^[A-Z]{2,4}$/.test(who) ? who : old.by, role: currentRole() };
   if (!saveLabs(ep, all)) return { err: 'Could not save lab change (storage full or locked).' };
   if (typeof log === 'function' && document.querySelector('meta[name="icu-station"]')) log(`Updated lab ${old.lbl}=${v}${flag ? ` (${flag})` : ''}`, bed);
   return { ok: true };
@@ -757,7 +800,7 @@ async function launchListQR(opts = {}) {
   const liveLabsN = labs.filter(x => !x.del).length;
   const courseAll = typeof allCourses === 'function' ? allCourses(true).map(x => bedByEp.has(x.ep) ? { ...x, bed: bedByEp.get(x.ep) } : x) : [];
   const cutoff = clock() - 3 * 24 * H;
-  const course3d = courseAll.filter(e => Math.max(e.t || 0, e.upd || 0) >= cutoff);
+  const course3d = courseAll.filter(e => Math.max(e.t || 0, e.upd || 0, e.rxAt || 0) >= cutoff);
   const dnotes = !isStn && typeof allDailyNotes === 'function' ? allDailyNotes(true) : [];
   const nurse = !isStn && typeof allNurseRecs === 'function' ? allNurseRecs() : [];
   const outAll = !isStn ? packets().filter(p => p.stage === 'outbox' && hasContent(p)).sort(byBed) : [];

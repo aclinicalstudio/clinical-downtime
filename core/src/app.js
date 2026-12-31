@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const byName = new Map(LIB.map(e => [e.n, e]));
 
-// Every device uses the server's clock, so a wrong device clock cannot reorder or expire the team's work.
+// Display clock (uses optional --sync server offset when enabled; air-gapped QR merges use per-record IDs + per-device version vectors, never wall clocks).
 const clock = () => Date.now() + (loadMeta().off || 0);
 const ago = t => { const h = (clock() - t) / 3600e3; return h < 1 ? `${Math.max(1, Math.round(h * 60))} min ago` : h < 48 ? `${Math.round(h)} h ago` : `${Math.round(h / 24)} days ago`; };
 /* ---- packets: one patient's orders and notes, kept only in this browser, one storage key each ---- */
@@ -33,8 +33,8 @@ function rememberBed(p, force, isImport) { // force: this person has just said w
   if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) return 0;
   if (wiped() || (typeof vaultBlocked === 'function' && vaultBlocked())) return 0;
   if (!force && beds().some(b => b.ep === p.ep && bedKey(b.bed) !== bedKey(p.bed))) return 0; // orders arriving from a phone never move a patient: strayed() stops them from printing until a person says which bed
-  const old = bedRec(p.bed); if (!force && old && (old.ep !== p.ep || old.upd > p.made)) return 0;
-  const upd = Math.max(force ? clock() : p.made, old ? old.upd + 1 : 0);
+  const old = bedRec(p.bed); if (!force && old && (old.ep !== p.ep || (isImport ? sameFacts(old, p) : old.upd > p.made))) return 0;
+  const upd = Math.max(force || isImport ? clock() : p.made, old ? old.upd + 1 : 0);
   beds().forEach(b => { if (b.ep === p.ep && bedKey(b.bed) !== bedKey(p.bed)) forgetBed(b.bed); });
   try { const k = bedKey(p.bed), factAt = typeof stampFactAt === 'function' ? stampFactAt(p, old, !!isImport) : undefined, rec = { bed:p.bed, ep:p.ep, wt:p.wt, ht:p.ht, sex:p.sex, all:p.all, renal:p.renal, upd, ...(factAt ? { factAt } : {}), ...(!SYNC && !document.querySelector('meta[name="icu-station"]') ? { localOnly:true } : {}) }; localStorage.setItem(k, JSON.stringify(rec)); clearTeamDeleteBed(k); syncSoon(); if (typeof markVaultDirty === 'function') markVaultDirty(); return upd; }
   catch { storeOK = false; return 0; }
@@ -350,11 +350,11 @@ function reconcile() { // before saving: never write over a newer stored copy
   const mine = core(S) !== core(JSON.parse(seen.json)), now = json && JSON.parse(json);
   if (now && core(now) === core(S) && now.stage === 'draft') return adopt(now);
   if (!mine) { if (now && now.stage === 'draft') { carryOpened(S, now); adopt(now); msg = 'This packet was just updated in another tab or device.'; } else { startNew(); msg = 'The packet you had open was finished or removed elsewhere.'; } }
-  else if (now) { S = { ...S, id:newId(), code:newCode(), stage:'draft' }; seen = { id:'', json:'' }; msg = `This packet was changed elsewhere at the same time. Your version is kept as packet ${S.code}. Compare the two before printing.`; }
+  else if (now) { S = { ...S, id:newId(), code:newCode(), stage:'draft', vc: bumpVc(S.vc) }; seen = { id:'', json:'' }; msg = `This packet was changed elsewhere at the same time. Your version is kept as packet ${S.code}. Compare the two before printing.`; }
   else seen = { id:'', json:'' };
   swapped = true; renderStory();
 }
-const save = () => { if (wiped()) return; reconcile(); if (S.bed || hasContent(S)) { const was = packets().find(p => p.id === S.id); if (!was || core(was) !== core(S)) { S.ed = me(); S.edDev = device(); S.edAt = clock(); } if (JSON.stringify(S) !== localStorage.getItem(KEY + S.id)) put(S); try { sessionStorage.setItem(KEY + 'current', S.id); } catch {} } };
+const save = () => { if (wiped()) return; reconcile(); if (S.bed || hasContent(S)) { const was = packets().find(p => p.id === S.id); if (!was || was.ep !== S.ep || core(was) !== core(S)) { S.ed = me(); S.edDev = device(); S.edAt = clock(); S.vc = bumpVc(S.vc, was && was.vc); } if (JSON.stringify(S) !== localStorage.getItem(KEY + S.id)) put(S); try { sessionStorage.setItem(KEY + 'current', S.id); } catch {} } };
 function render() {
   if (typeof vaultBlocked === 'function' && vaultBlocked()) return;
   stopTransfer(); incoming = []; rxExtra = null; rxLibWarn = null;
@@ -485,7 +485,7 @@ function doMove() { if (typeof PACK_CONFIG !== 'undefined' && PACK_CONFIG.demo) 
   if (typeof labsOf === 'function' && typeof saveLabs === 'function') { const lArr = labsOf(cur.ep, true); if (lArr.length) saveLabs(cur.ep, lArr.map(x => ({ ...x, bed:to }))); }
   if (typeof courseOf === 'function' && typeof saveCourse === 'function') { const cArr = courseOf(cur.ep); if (cArr.length) saveCourse(cur.ep, cArr.map(x => ({ ...x, bed:to }))); }
   if (typeof dailyNoteOf === 'function' && typeof saveDailyNote === 'function') { const dn = dailyNoteOf(cur.ep); if (dn && typeof dailyFilledCount === 'function' && dailyFilledCount(dn) > 0) saveDailyNote(cur.ep, { ...dn, bed:to }); }
-  const left = mine.filter(p => { const q = stored(p.id); if (!q || q.stage === 'archived') return false; const x = { ...q, bed:to, made:q.made + 1, ed:me(), edDev:device() }; delete x.newIn; return !put(x); }).filter(hasContent); // marked as changed here, so a phone sending its old copy again cannot quietly undo the move, and a hair newer, so a laptop that already has them takes the new bed. The time written does not change to now: old orders must still look old. edAt stays: nobody is writing it now
+  const left = mine.filter(p => { const q = stored(p.id); if (!q || q.stage === 'archived') return false; const x = { ...q, bed:to, made:q.made + 1, ed:me(), edDev:device(), vc: bumpVc(q.vc) }; delete x.newIn; return !put(x); }).filter(hasContent); // marked as changed here, so a phone sending its old copy again cannot quietly undo the move, and a hair newer, so a laptop that already has them takes the new bed. The time written does not change to now: old orders must still look old. edAt stays: nobody is writing it now
   if (typeof auditLog === 'function') auditLog(`Moved bed ${cur.bed} to ${to}`, to);
   moveTo = null; msg = `Bed ${cur.bed} is now bed ${to}.${busy.length ? ` ${who} is writing for this patient now and will be asked to change the bed.` : ''}${left.length ? ` NOT changed, this device is full: ${left.map(p => p.code).join(', ')}.` : ''}`;
   if (m.back) { const said = msg; switchBed(key); msg = said; } render(); scrollTo(0, 0); land(m.back ? '#movebed' : `[data-bmove="${CSS.escape(to)}"]`);
@@ -706,7 +706,7 @@ function renderArchive(m) {
 function expire(id, key) { const m = loadMeta(); if (id && m.m[id]) { delete m.m[id]; saveMeta(m); } else if (key.startsWith(BED) && Object.keys(m.m).length) return; localStorage.removeItem(key); if (typeof markVaultDirty === 'function') markVaultDirty(); } // forget here without telling the team to delete
 function purge() {
   if (typeof vaultBlocked === 'function' && vaultBlocked()) return;
-  packets().forEach(p => { if (p.stage === 'draft' && !hasContent(p) && clock() - p.made > 24 * H) return expire('p' + p.id, KEY + p.id); if (p.stage === 'archived' ? clock() - p.done > KEEP_DAYS * 24 * H : p.id !== S.id && clock() - Math.max(p.made, p.edAt || 0) > 14 * 24 * H) expire('p' + p.id, KEY + p.id); });
+  packets().forEach(p => { if (p.stage === 'draft' && !hasContent(p) && clock() - Math.max(p.made || 0, p.rxAt || 0) > 24 * H) return expire('p' + p.id, KEY + p.id); if (p.stage === 'archived' ? clock() - p.done > KEEP_DAYS * 24 * H : p.id !== S.id && clock() - Math.max(p.made || 0, p.edAt || 0, p.rxAt || 0) > 14 * 24 * H) expire('p' + p.id, KEY + p.id); });
   beds().forEach(b => {
     const courseLast = typeof courseOf === 'function' ? Math.max(0, ...courseOf(b.ep).map(e => e.t || 0)) : 0;
     const noteLast = typeof dailyNoteOf === 'function' ? (dailyNoteOf(b.ep).upd || 0) : 0;
@@ -764,6 +764,8 @@ function toOutbox() { // returns the packet id, or '' when something still needs
   const same = packets().find(p => p.id !== S.id && p.stage !== 'archived' && hasContent(p) && p.bed.toLowerCase() === S.bed.toLowerCase());
   if (same && !confirm(`Bed ${S.bed} already has a packet waiting (${same.code}: ${contents(same)}). ${(d => d.length ? `IN BOTH, so they would be ordered twice: ${d.join(', ')}. ` : '')([...new Set(S.orders.map(o => o.n))].filter(n => same.orders.some(x => x.n === n)))}Save this as a second packet for the same bed?`)) return '';
   if (!S.all && S.orders.some(o => byName.get(o.n).kind !== 'other') && !confirm(`Allergies are not entered for bed ${S.bed}. The form will print with that line blank. Save anyway?`)) return '';
+  const wasOut = stored(S.id);
+  if (!hasVc(S.vc) || !wasOut || wasOut.ep !== S.ep || core(wasOut) !== core(S)) S.vc = bumpVc(S.vc, wasOut && wasOut.vc);
   S.stage = 'outbox'; S.made = S.mergedMade ? Math.min(S.mergedMade, clock()) : clock(); delete S.mergedMade;
   if (!put(S)) { S.stage = 'draft'; noStore = true; msg = 'This browser could not save it. Print it now, or leave private browsing.'; renderCart(); return ''; }
   const savedAt = rememberBed(S, true);
@@ -1348,14 +1350,15 @@ document.addEventListener('click', ev => {
     const pNow = stored(d.merge); if (!pNow || !['draft','outbox'].includes(pNow.stage) || pNow.ep !== S.ep) { alert('That packet changed or was already printed while the prompt was open. Check the outbox.'); return render(); }
     const res = mergeOrdersInto(S.orders, pNow.orders, false);
     if (res.orders.length > MAX_ORDERS) return alert(`Combined packet would exceed ${MAX_ORDERS} orders. Keep them as separate packets.`);
-    const prevOrders = S.orders, prevPrinted = S.printed, prevRev = S.revises, prevMade = S.made, prevMergedMade = S.mergedMade, prevBy = S.by;
+    const prevOrders = S.orders, prevPrinted = S.printed, prevRev = S.revises, prevMade = S.made, prevMergedMade = S.mergedMade, prevBy = S.by, prevVc = S.vc;
     S.orders = res.orders;
     S.printed = marks(S.printed || [], pNow.printed || []);
     S.made = Math.min(S.made || clock(), pNow.made || clock());
     S.mergedMade = Math.min(S.mergedMade || S.made, pNow.made || clock());
+    S.vc = bumpVc(S.vc, pNow.vc);
     if (!S.by && pNow.by) S.by = pNow.by;
     if (!S.revises && (pNow.revises || (pNow.printed && pNow.printed.length))) S.revises = pNow.revises || pNow.code;
-    if (!put(S)) { S.orders = prevOrders; S.printed = prevPrinted; S.revises = prevRev; S.made = prevMade; S.mergedMade = prevMergedMade; S.by = prevBy; return alert('Could not save combined orders (storage full or locked). The source packet was NOT deleted.'); }
+    if (!put(S)) { S.orders = prevOrders; S.printed = prevPrinted; S.revises = prevRev; S.made = prevMade; S.mergedMade = prevMergedMade; S.by = prevBy; S.vc = prevVc; return alert('Could not save combined orders (storage full or locked). The source packet was NOT deleted.'); }
     drop(pNow.id);
     msg = `Combined ${plural(res.added, 'order')} from packet ${pNow.code}${res.duped ? ` (${res.duped} duplicate skipped)` : ''}. Review and save to outbox when ready.`;
     renderMain(); renderCart();
@@ -1377,7 +1380,8 @@ document.addEventListener('click', ev => {
       if (!rev && (p.revises || (p.printed && p.printed.length))) rev = p.revises || p.code;
     }
     if (combinedOrders.length > MAX_ORDERS) return alert(`Combined packet would have ${combinedOrders.length} orders (max ${MAX_ORDERS}). Keep separate.`);
-    const merged = { ...group[0], by: group[0].by || me(), made: Math.min(...group.map(p => p.made || clock())), orders: combinedOrders, printed: combinedPrinted, ...(rev ? { revises: rev } : {}), ed: me(), edDev: device(), edAt: clock() };
+    const combinedVc = group.reduce((acc, p) => hasVc(p.vc) ? mergeVc(acc, p.vc) : acc, {});
+    const merged = { ...group[0], by: group[0].by || me(), made: Math.min(...group.map(p => p.made || clock())), orders: combinedOrders, printed: combinedPrinted, ...(rev ? { revises: rev } : {}), ed: me(), edDev: device(), edAt: clock(), vc: bumpVc(combinedVc) };
     const overMsg = offPaperFor(merged);
     if (overMsg) return alert(`Cannot combine: ${overMsg}.`);
     if (!put(merged)) return alert('Could not save combined packet (storage full or locked).');
@@ -1461,7 +1465,15 @@ document.addEventListener('click', ev => {
       if (!epMap.has(p.ep)) return p;
       const targetEp = epMap.get(p.ep), targetBed = bedMap.get(p.ep) || p.bed;
       const heldOld = stored(p.id);
-      if (heldOld && heldOld.stage === 'draft' && heldOld.ep === p.ep && !editedHere(heldOld, p)) drop(heldOld.id);
+      if (heldOld && heldOld.stage === 'draft' && heldOld.ep === p.ep) {
+        const hRel = packetRel(p, heldOld);
+        if (hRel === 'before') {
+          // Local held draft strictly supersedes incoming QR: preserve local edits under the merged stay instead of dropping them
+          put({ ...heldOld, ep: targetEp, bed: targetBed });
+        } else if (hRel !== 'concurrent' && !editedHere(heldOld, p)) {
+          drop(heldOld.id);
+        }
+      }
       return { ...p, ep: targetEp, bed: targetBed };
     });
     rxAcceptFailed = 0;
@@ -1472,7 +1484,7 @@ document.addEventListener('click', ev => {
     if (ex) {
       if (ex.course && typeof mergeCourseEntries === 'function') cRes = mergeCourseEntries(ex.course, { epMap, bedMap, skipEps });
       if (ex.labs && typeof mergeLabEntries === 'function') lRes = mergeLabEntries(ex.labs, { epMap, bedMap, skipEps });
-      if (ex.nurse && typeof mergeNurseRecs === 'function') rRes = mergeNurseRecs(ex.nurse, { epMap });
+      if (ex.nurse && typeof mergeNurseRecs === 'function') rRes = mergeNurseRecs(ex.nurse, { epMap, skipEps });
       if (ex.printed && typeof mergePrintedReceipts === 'function') prRes = mergePrintedReceipts(ex.printed, { epMap, skipEps });
       if (ex.dnotes && typeof mergeDailyNotes === 'function') {
         const noteChoices = new Map();

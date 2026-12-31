@@ -257,7 +257,7 @@ function addCourseEntry(ep, bed, fieldsObj, editId = '') {
   if (editIdx >= 0) {
     const { progress: _dropP, conflict: _dropC, ...prevE } = cur[editIdx];
     const nextSlotT = parseCourseSlotT(targetDay, targetAmPm, prevE.t || nowT);
-    entry = { ...prevE, bed: bed || prevE.bed || '', day: targetDay, ...(targetAmPm ? { ampm: targetAmPm } : { ampm: '' }), slotT: nextSlotT, upd: nowT, edBy: whoNow, events, plan: planTxt };
+    entry = { ...prevE, bed: bed || prevE.bed || '', day: targetDay, ...(targetAmPm ? { ampm: targetAmPm } : { ampm: '' }), slotT: nextSlotT, upd: nowT, edBy: whoNow, vc: bumpVc(prevE.vc), events, plan: planTxt };
     if (!entry.ampm) delete entry.ampm;
     cur[editIdx] = entry;
     mode = 'updated';
@@ -272,14 +272,14 @@ function addCourseEntry(ep, bed, fieldsObj, editId = '') {
       if (mPl.err) return { err: mPl.err };
       const effAp = prevE.ampm || targetAmPm;
       entry = {
-        ...prevE, bed: bed || prevE.bed || '', day: prevE.day, ...(effAp ? { ampm: effAp } : {}), slotT: parseCourseSlotT(prevE.day, effAp, prevE.t || nowT), upd: nowT, edBy: whoNow,
+        ...prevE, bed: bed || prevE.bed || '', day: prevE.day, ...(effAp ? { ampm: effAp } : {}), slotT: parseCourseSlotT(prevE.day, effAp, prevE.t || nowT), upd: nowT, edBy: whoNow, vc: bumpVc(prevE.vc),
         events: mEv.text, plan: mPl.text
       };
       cur[sameIdx] = entry;
       mode = 'addended';
     } else {
       const slotT = parseCourseSlotT(targetDay, targetAmPm, nowT);
-      entry = { entryId: newId(), ep, bed: bed || '', day: targetDay, ...(targetAmPm ? { ampm: targetAmPm } : {}), slotT, t: nowT, by: whoNow, role: roleNow, events, plan: planTxt };
+      entry = { entryId: newId(), ep, bed: bed || '', day: targetDay, ...(targetAmPm ? { ampm: targetAmPm } : {}), slotT, t: nowT, vc: bumpVc(null), by: whoNow, role: roleNow, events, plan: planTxt };
       cur.push(entry);
     }
   }
@@ -365,27 +365,57 @@ function mergeCourseEntries(incomingEntries, opts) {
     if (!byEp.has(e.ep)) byEp.set(e.ep, { list: courseOf(e.ep), delta: 0 });
     const rec = byEp.get(e.ep);
     const idx = rec.list.findIndex(x => x.entryId === e.entryId);
-    if (idx < 0) { rec.list.push(e); rec.delta++; }
-    else {
+    const stampedE = { ...e, rxAt: clock() };
+    if (idx < 0) {
+      if (e.conflict && rec.list.some(x => sameCourseBody(x, e))) continue;
+      rec.list.push(stampedE); rec.delta++;
+    } else {
       const loc = rec.list[idx];
-      const locTs = loc.upd || loc.t || 0, incTs = e.upd || e.t || 0;
-      if (sameCourseBody(loc, e)) {
-        if (incTs > locTs) { rec.list[idx] = e; rec.delta++; }
-      } else {
-        const locEdited = !!(loc.upd && loc.upd > (loc.t || 0));
-        const incEdited = !!(e.upd && e.upd > (e.t || 0));
-        if (incTs > locTs && (!locEdited || isCleanAddendum(loc, e))) {
-          rec.list[idx] = e; rec.delta++;
-        } else if (locTs >= incTs && (!incEdited || isCleanAddendum(e, loc))) {
-          // Local already supersedes incoming cleanly
-        } else {
-          // Concurrent divergent edits on both devices: NEVER silently overwrite — keep newer on entryId and preserve other as a separate idempotent conflict copy
-          const keep = incTs >= locTs ? e : loc, other = incTs >= locTs ? loc : e;
-          const cfId = 'cf' + crc32([other.entryId, courseStamp(other), courseEventText(other), other.plan || '', other.edBy || other.by || ''].join('|'));
-          if (incTs >= locTs) { rec.list[idx] = keep; rec.delta++; }
-          if (!rec.list.some(x => x.entryId === cfId)) {
-            rec.list.push({ ...other, entryId: cfId, conflict: 1 });
+      const rel = hasVc(loc.vc) && hasVc(e.vc) ? cmpVc(e.vc, loc.vc) : '';
+      if (rel) {
+        if (sameCourseBody(loc, e)) {
+          if (rel === 'after') { rec.list[idx] = stampedE; rec.delta++; }
+          else if (rel === 'concurrent') {
+            const mv = mergeVc(loc.vc, e.vc);
+            if (cmpVc(mv, loc.vc) !== 'eq') { rec.list[idx] = { ...loc, vc: mv }; rec.delta++; }
+          }
+        } else if (rel === 'after') {
+          rec.list[idx] = stampedE; rec.delta++;
+        } else if (rel !== 'before') {
+          // Concurrent divergent edits on both devices: keep local on entryId and preserve/update incoming in a stable per-peer conflict slot (clock-free)
+          const cfOrig = Object.keys(e.vc).filter(k => e.vc[k] > ((loc.vc && Object.hasOwn(loc.vc, k)) ? loc.vc[k] : 0)).sort().join(',') || e.edBy || e.by || 'r';
+          const cfId = 'cf' + crc32(e.entryId + '|' + cfOrig);
+          const cfIdx = rec.list.findIndex(x => x.entryId === cfId);
+          if (cfIdx < 0) {
+            if (!rec.list.some(x => sameCourseBody(x, e))) {
+              rec.list.push({ ...stampedE, entryId: cfId, conflict: 1 });
+              rec.delta++;
+            }
+          } else if (hasVc(rec.list[cfIdx].vc) && cmpVc(e.vc, rec.list[cfIdx].vc) === 'after') {
+            rec.list[cfIdx] = { ...stampedE, entryId: cfId, conflict: 1 };
             rec.delta++;
+          }
+        }
+      } else {
+        const locTs = loc.upd || loc.t || 0, incTs = e.upd || e.t || 0;
+        if (sameCourseBody(loc, e)) {
+          if (incTs > locTs) { rec.list[idx] = stampedE; rec.delta++; }
+        } else {
+          const locEdited = !!(loc.upd && loc.upd > (loc.t || 0));
+          const incEdited = !!(e.upd && e.upd > (e.t || 0));
+          if (incTs > locTs && (!locEdited || isCleanAddendum(loc, e))) {
+            rec.list[idx] = stampedE; rec.delta++;
+          } else if (locTs >= incTs && (!incEdited || isCleanAddendum(e, loc))) {
+            // Local already supersedes incoming cleanly
+          } else {
+            // Concurrent divergent edits on both devices: NEVER silently overwrite — keep newer on entryId and preserve other as a separate idempotent conflict copy
+            const keep = incTs >= locTs ? stampedE : loc, other = incTs >= locTs ? loc : stampedE;
+            const cfId = 'cf' + crc32([other.entryId, courseStamp(other), courseEventText(other), other.plan || '', other.edBy || other.by || ''].join('|'));
+            if (incTs >= locTs) { rec.list[idx] = keep; rec.delta++; }
+            if (!rec.list.some(x => x.entryId === cfId)) {
+              rec.list.push({ ...other, entryId: cfId, conflict: 1 });
+              rec.delta++;
+            }
           }
         }
       }
@@ -423,7 +453,7 @@ function mergeExtraBeds(bedsIn, opts) {
       }
       if (vaultBlocked()) { failed++; continue; }
       try {
-        writeBed(bedKey(b.bed), { ...b, factAt: stampFactAt(b, null, true), ...(!SYNC && !isStn ? { localOnly:true } : {}) }, b.ep);
+        writeBed(bedKey(b.bed), { ...b, upd: clock(), factAt: stampFactAt(b, null, true), ...(!SYNC && !isStn ? { localOnly:true } : {}) }, b.ep);
         markVaultDirty(); added++;
       } catch { storeOK = false; failed++; }
     } else if (cur.ep !== b.ep) {
@@ -733,11 +763,13 @@ function allNurseRecs() {
   return out;
 }
 const maxFieldT = f => Math.max(0, ...Object.values(f || {}).map(x => x && Number.isFinite(x.t) ? x.t : 0));
+const unionFieldsVc = f => Object.values(f || {}).reduce((acc, x) => x && hasVc(x.vc) ? mergeVc(acc, x.vc) : acc, {});
 function mergeNurseRecs(list, opts) {
   let added = 0, failed = 0;
-  const epMap = (opts && opts.epMap) || null;
+  const epMap = (opts && opts.epMap) || null, skipEps = (opts && opts.skipEps) || null;
   for (const raw of (list || [])) {
     if (!raw || !raw.ep || !raw.rev) continue;
+    if (skipEps && skipEps.has(raw.ep)) continue;
     const targetEp = (epMap && epMap.get(raw.ep)) || raw.ep;
     const r = targetEp !== raw.ep ? { ...raw, ep: targetEp } : raw;
     const pkt = stored(r.pid);
@@ -745,16 +777,36 @@ function mergeNurseRecs(list, opts) {
     const cur = nurseRec(r.pid, pkt);
     if (cur.ep && cur.ep !== r.ep) continue; // never mix encounters
     if (cur.rev && cur.rev !== r.rev) {
-      // Different order revisions: NEVER merge fields across revisions; keep only the newer revision wholesale
-      if (maxFieldT(r.fields) > maxFieldT(cur.fields)) { if (saveNurseRec(r)) added++; else failed++; }
+      // Different order revisions: NEVER merge fields across revisions; prefer packet revision causality (pvc), then field vc union, then legacy timestamps
+      let newer = false;
+      if (hasVc(r.pvc) && hasVc(cur.pvc)) newer = cmpVc(r.pvc, cur.pvc) === 'after';
+      else {
+        const inU = unionFieldsVc(r.fields), curU = unionFieldsVc(cur.fields);
+        newer = hasVc(inU) && hasVc(curU) ? cmpVc(inU, curU) === 'after' : maxFieldT(r.fields) > maxFieldT(cur.fields);
+      }
+      if (newer) { if (saveNurseRec(r)) added++; else failed++; }
       continue;
     }
-    const merged = { pid:r.pid, ep:r.ep, bed:(pkt && pkt.bed) || r.bed || cur.bed, rev:r.rev, fields:{ ...(cur.fields || {}) } };
+    const pvc = (pkt && hasVc(pkt.vc)) ? pkt.vc : (hasVc(r.pvc) ? r.pvc : (hasVc(cur.pvc) ? cur.pvc : null));
+    const merged = { pid:r.pid, ep:r.ep, bed:(pkt && pkt.bed) || r.bed || cur.bed, rev:r.rev, ...(pvc ? { pvc } : {}), fields:{ ...(cur.fields || {}) } };
     let changed = false;
     for (const k of NURSE_FIELDS) {
       const inc = r.fields && r.fields[k]; if (!inc) continue;
       const old = merged.fields[k];
-      if (!old || inc.t > old.t) { merged.fields[k] = inc; changed = true; }
+      if (!old) { merged.fields[k] = inc; changed = true; continue; }
+      const rel = hasVc(inc.vc) && hasVc(old.vc) ? cmpVc(inc.vc, old.vc) : '';
+      if (rel) {
+        if (rel === 'after') { merged.fields[k] = inc; changed = true; }
+        else if (rel === 'concurrent') {
+          const mv = mergeVc(old.vc, inc.vc);
+          if (inc.v === old.v) {
+            if (cmpVc(mv, old.vc) !== 'eq') { merged.fields[k] = { ...old, vc: mv }; changed = true; }
+          } else {
+            // Concurrent opposite toggles across air-gapped devices: fail safe to unchecked (needs re-verification) with merged causal vector
+            merged.fields[k] = { v: false, t: clock(), by: old.by || inc.by || '', vc: mv }; changed = true;
+          }
+        }
+      } else if (inc.t > old.t) { merged.fields[k] = inc; changed = true; }
     }
     if (changed) { if (saveNurseRec(merged)) added++; else failed++; }
   }
@@ -798,21 +850,24 @@ function collectPrintedReceipts(epsSet) {
   return packets()
     .filter(p => wasPrinted(p) && hasContent(p) && (!epsSet || epsSet.has(p.ep)))
     .sort((a, b) => (b.done || b.made || 0) - (a.done || a.made || 0))
-    .map(p => ({ id: p.id, ep: p.ep, sig: ordersSig(p), f: crc32(facts(p)), done: p.done || p.made }));
+    .map(p => ({ id: p.id, ep: p.ep, sig: ordersSig(p), f: crc32(facts(p)), done: p.done || p.made, ...(hasVc(p.vc) ? { vc: p.vc } : {}) }));
 }
 function mergePrintedReceipts(list, opts) {
   let marked = 0, failed = 0;
   const isStn = !!document.querySelector('meta[name="icu-station"]');
-  const skipEps = (opts && opts.skipEps) || null;
+  const epMap = (opts && opts.epMap) || null, skipEps = (opts && opts.skipEps) || null;
   for (const r of (list || [])) {
     if (!r || !r.id || !r.sig || !r.f || !Number.isFinite(r.done) || r.done <= 0) continue;
     if (skipEps && skipEps.has(r.ep)) continue;
+    const targetEp = (epMap && epMap.get(r.ep)) || r.ep;
     const local = stored(r.id);
-    if (!local || wasPrinted(local) || ordersSig(local) !== r.sig || crc32(facts(local)) !== r.f) continue;
-    if ((local.made || 0) > r.done) continue; // never let an older or invalid receipt archive a newer edit
+    if (!local || local.ep !== targetEp || wasPrinted(local) || ordersSig(local) !== r.sig || crc32(facts(local)) !== r.f) continue;
+    const rel = hasVc(local.vc) && hasVc(r.vc) ? cmpVc(r.vc, local.vc) : '';
+    if (rel) { if (rel === 'before' || rel === 'concurrent') continue; }
+    else if ((local.made || 0) > r.done) continue; // legacy fallback when either side predates version vectors
     // On Offline Station, never bypass the local print ledger for unprinted outbox orders
     if (isStn && local.stage !== 'archived') continue;
-    const next = { ...local, stage: 'archived', disposition: 'printed', sent: false, done: Math.max(local.done || 0, r.done || clock()) };
+    const next = { ...local, stage: 'archived', disposition: 'printed', sent: false, done: clock() };
     if (put(next)) {
       marked++;
       if (S.id === local.id) { if (typeof setOpened === 'function') setOpened(null); S = fresh(); }
@@ -2432,9 +2487,11 @@ document.addEventListener('click', async ev => {
   if (b.id === 'calsheet') { prev = { t:'cal' }; render(); return; }
   if (d.rntick) {
     const [pid, k] = d.rntick.split('|'), p = stored(pid); if (!p) return;
-    const st = nurseRec(pid, p);
-    const nextFields = { ...(st.fields || {}), [k]: { v: !(st.fields && st.fields[k] && st.fields[k].v), t: clock(), by: me() || 'RN' } };
-    saveNurseRec({ pid, ep:p.ep, bed:p.bed, rev:inked(p), fields:nextFields });
+    const st = nurseRec(pid, p), curF = st.fields && st.fields[k];
+    let priorRevVc = null;
+    if (st.staleRev) { try { const rawPrev = JSON.parse(localStorage.getItem(NURSE_ST + pid) || 'null'); if (rawPrev && rawPrev.fields) priorRevVc = unionFieldsVc(rawPrev.fields); } catch {} }
+    const nextFields = { ...(st.fields || {}), [k]: { v: !(curF && curF.v), t: clock(), by: me() || 'RN', vc: bumpVc(curF ? curF.vc : priorRevVc) } };
+    saveNurseRec({ pid, ep:p.ep, bed:p.bed, rev:inked(p), ...(hasVc(p.vc) ? { pvc:p.vc } : {}), fields:nextFields });
     renderMain(); return;
   }
   if (b.id === 'rnprint') { prev = { t:'rnhandoff' }; render(); return; }
