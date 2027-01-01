@@ -83,6 +83,7 @@ Each output ships with a `hash.json` recording both `htmlSha256` and inline `scr
 - **Brand & Trademarks ([NOTICE](NOTICE)):** GNU AGPLv3 licenses the code, not the brand. **A Clinical Workspace**, **AClinical Studio**, `aclinicaltool.com`, `aclinicalstudio.com`, and associated logos are reserved. Modified forks and hospital deployments must use their own name/branding (so customized clinical content is never mistaken for an official release) while optionally crediting *"Based on Clinical Downtime by A Clinical Workspace / AClinical Studio."*
 
 ## Documentation
+- **[Design Case Report](docs/DESIGN-CASE-REPORT.md)** — Why paper downtime breaks down, the HIPAA trap, safety refusals, and architecture on a napkin
 - **[Reviewer & Security Audit Guide](docs/REVIEWER-GUIDE.md)** — 5-minute code tour & zero-network verification commands
 - [How to Customize for Your Hospital](docs/HOW-TO-CUSTOMIZE.md)
 - [Security & Data Handling Limitations](docs/SECURITY-LIMITATIONS.md)
