@@ -4,15 +4,17 @@
 [![Offline-First](https://img.shields.io/badge/Architecture-Offline--First_%C2%B7_Zero_Cloud-0f766e.svg)](docs/SECURITY-LIMITATIONS.md)
 [![Runtime Dependencies](https://img.shields.io/badge/Runtime_Dependencies-Zero-1e6b3a.svg)](docs/REVIEWER-GUIDE.md)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-30s_Interactive_Tour-b91c1c.svg)](https://downtime-demo.aclinicaltool.com)
+[![Video Walkthroughs](https://img.shields.io/badge/YouTube-Video_Walkthroughs-cc0000.svg)](https://www.youtube.com/playlist?list=PLHx_gL9xiM0o)
 
-**Free & Open Source (GNU AGPLv3)** · Built by **[A Clinical Workspace](https://aclinicaltool.com/?from=clinical-downtime-readme)** & **[AClinical Studio](https://aclinicalstudio.com/?from=clinical-downtime-readme)** · **[Try the Live Educational Demo](https://downtime-demo.aclinicaltool.com)**
+**Free & Open Source (GNU AGPLv3)** · Built by **[A Clinical Workspace](https://aclinicaltool.com/?from=clinical-downtime-readme)** & **[AClinical Studio](https://aclinicalstudio.com/?from=clinical-downtime-readme)** · **[Try the Live Educational Demo](https://downtime-demo.aclinicaltool.com)** · **[Watch Video Walkthroughs](https://www.youtube.com/playlist?list=PLHx_gL9xiM0o)**
 
 An offline-capable, single-file browser assistant for hospital EHR downtime workflows: structured paper order printing with packet completeness manifests, optical QR sync between phones, laptops, and nurse devices (zero Wi-Fi or cloud required), lab results flowsheets, templated Daily Notes, landscape Rounding Worksheets, daily Hospital Course diaries with one-click `.docx` export, and guided End-of-Downtime reconciliation & wipe.
 
 > **Start Here — 5-Minute Review Path**
-> 1. **See it live (30 seconds):** Open the read-only **[Educational Demo](https://downtime-demo.aclinicaltool.com)** and tap **Take 30s Tour** (4 fictional beds, zero real data).
-> 2. **Audit the architecture & code:** Follow the **[Reviewer & Security Audit Guide](docs/REVIEWER-GUIDE.md)** for the exact 6-file reading order and zero-network verification commands.
-> 3. **Build & verify locally:** Run `npm run build:all && npm run verify` (Node.js 20.15+) to rebuild all 3 single-file HTML bundles and verify SHA-256 CSP integrity.
+> 1. **Watch it in action (2 minutes):** See the timed **[3 AM Paper Binder vs. Clinical Downtime race](https://youtu.be/qn39rb4h2-c)** and the full **[YouTube walkthrough playlist](https://www.youtube.com/playlist?list=PLHx_gL9xiM0o)**.
+> 2. **See it live (30 seconds):** Open the read-only **[Educational Demo](https://downtime-demo.aclinicaltool.com)** and tap **Take 30s Tour** (4 fictional beds, zero real data).
+> 3. **Audit the architecture & code:** Follow the **[Reviewer & Security Audit Guide](docs/REVIEWER-GUIDE.md)** for the exact 6-file reading order and zero-network verification commands.
+> 4. **Build & verify locally:** Run `npm run build:all && npm run verify` (Node.js 20.15+) to rebuild all 3 single-file HTML bundles and verify SHA-256 CSP integrity.
 
 > **TECHNICAL DEMO & STARTING POINT — NOT A TURNKEY HIPAA-COMPLIANT PRODUCT:** Clinical Downtime is shared publicly as a **functional technical demo and open-source starting point** for local hospital IT, clinical informatics, and frontline teams to build a more efficient downtime procedure and minimize the harm of prolonged EMR downtime. It is **not** a turnkey HIPAA-compliant product, full-featured production downtime system, or validated/cleared medical device. The included `packs/generic/` formulary contains **fictional educational placeholders only** — every adopting hospital must independently author, validate, and obtain Pharmacy & Therapeutics, Medical Staff, Privacy, and IT Security approval before any clinical use.
 
